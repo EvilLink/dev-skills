@@ -33,4 +33,5 @@ nos "Dados do plano" do `<PLAN>.md`.
    por um uso concreto do sistema real.
 10. **O escopo é o do item.** Não se altera além do trecho que o item toca; os desvios vistos e não corrigidos são
     listados no fim, e não consertados.
-11. **Datas são absolutas**, em `dd/mm/aaaa` (nunca "ontem" ou "semana passada").
+11. **Datas são absolutas**, em `dd/mm/aaaa` (nunca "ontem" ou "semana passada"; exceção: `AAAA-MM-DD` nos títulos de
+    versão do `CHANGELOG.md`, pelo Keep a Changelog).

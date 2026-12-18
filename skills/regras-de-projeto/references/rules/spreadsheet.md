@@ -71,7 +71,9 @@ Armadilhas:
 ## Criar a planilha
 
 A planilha de um plano. A IA cria a planilha **uma vez**, só quando o usuário pede, e depois não mexe mais nela. Use o
-skill de planilhas (`.xlsx`), porque ela fica no repositório, ao lado dos documentos. Modelo (o do Sistema Exemplo):
+skill de planilhas (`.xlsx`), se o agente tiver um, ou um script Python com `openpyxl` (com o comando aprovado na
+proposta, como manda [item-flow.md](item-flow.md)), porque ela fica no repositório, ao lado dos documentos. Modelo (o
+do Sistema Exemplo):
 
 - **Aba "Avanço total":** data do retrato em `C4` (data de verdade, não texto); uma linha por fase, com `D`
   Resolvidos, `E` Pendentes, `F` Bloqueados e `G` Adiados em azul, e `C` Itens, `H` Itens principais, `I` Principal
@@ -82,17 +84,19 @@ skill de planilhas (`.xlsx`), porque ela fica no repositório, ao lado dos docum
   `D`/`E` Plano inicial, `G`/`H` Plano atual, `J`/`K` bloco principal, `P` Bloqueados e `Q`/`R` Pendências em azul;
   "No dia", percentuais, Δ e em aberto em fórmula; notas "Como usar" abaixo da tabela; gráficos da evolução. A tabela
   é **só acrescentada**.
-- Sem bloco principal, as colunas dele (`H` a `J` na primeira aba, `J`/`K` na segunda) saem. Sem o módulo A, saem as
-  de Pendências.
+- Sem bloco principal, as colunas dele (`H` a `J` na primeira aba, `J`/`K` na segunda) saem — na segunda aba, as
+  colunas seguintes se deslocam para a esquerda, e o `DAILY_COLUMNS` e o "Mapa da planilha" seguem as letras reais da
+  planilha criada. Sem o módulo A, saem as de Pendências.
 - Com a planilha criada, configure as células azuis no script (`DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS` de
-  `CONFIGS["<PLAN>"]`, em rules/counting.md), para a saída dizer onde digitar cada valor, e escreva o "Mapa da
+  `CONFIGS["<PLAN>"]`, em [counting.md](counting.md)), para a saída dizer onde digitar cada valor, e escreva o "Mapa da
   planilha" no `<PLAN>-PROGRESS.md`.
 
 ## Criar a planilha geral
 
 A planilha do projeto inteiro, `<DOCS>PROGRESS.xlsx`. Por padrão o projeto não tem: na montagem do primeiro plano,
 pergunte ao usuário se ele a quer. Como a do plano, a IA a cria **uma vez**, só quando o usuário pede, pelo skill de
-planilhas, e depois não mexe mais nela. Modelo:
+planilhas (`.xlsx`), se disponível, ou por script Python com `openpyxl` (com o comando aprovado na proposta), e depois
+não mexe mais nela. Modelo:
 
 - **Aba "Avanço total":** data do retrato em `C4` (data de verdade, não texto); uma linha por plano, numa tabela do
   Excel, com `B` Plano, `C` Status, `D` Itens, `E` Resolvidos e `F` Bloqueados em azul, e `G` % resolvido em

@@ -68,7 +68,7 @@ ao segui-las, a IA lê o valor das do projeto nos "Dados do projeto" do `<DOCS>I
 |---|---|---|
 | `<DOCS>` | Pasta dos documentos, com a barra no fim | `docs/` |
 | `<ARCHITECTURE>` | Documento de arquitetura: padrão alvo, camadas, decisões deliberadas | `ARCHITECTURE.md`, na pasta `<DOCS>` |
-| `<CONVENTIONS>` | Documento de convenções: idioma, nomes, estilo, build, testes, lançamento e regras de código | `CONVENTIONS.md`, na pasta `<DOCS>` |
+| `<CONVENTIONS>` | Documento de convenções: idioma, nomes, estilo, build, testes e lançamento | `CONVENTIONS.md`, na pasta `<DOCS>` |
 | `<PY>` | Comando do Python 3.8+ | `py` (Windows sem `python` no PATH) |
 | Idioma | Dos documentos e das respostas | Português |
 | Fonte da versão | Arquivo de projeto ou de pacote que a ferramenta de build lê ([versions-and-release.md](versions-and-release.md)) | `<Projeto>.csproj` (`<Version>`) |
@@ -98,9 +98,9 @@ do plano.
 Nas regras e nos modelos, o que pertence a um módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)".
 
 - **Nos arquivos do plano** (`<PLAN>.md`, `<PLAN>-PROGRESS.md` e a seção do plano no `INDEX.md`): tire tudo o que
-  for de módulo que o plano não usa e apague a marcação do que fica. Sem o módulo A, a coluna `P` fica com `—`, não
-  há `<PLAN>-PENDING.md`, e a entrada do plano no script usa `"PENDING_FILE": None`. Sem o módulo B, não há status
-  `Adiado` nem fase dos adiados, e a entrada usa `"DEFERRED_PHASE": None`.
+  for de módulo que o plano não usa e apague a marcação do que fica. Sem o módulo A, a coluna `P` sai da tabela de
+  fase, não há `<PLAN>-PENDING.md`, e a entrada do plano no script usa `"PENDING_FILE": None`. Sem o módulo B, não há
+  status `Adiado` nem fase dos adiados, e a entrada usa `"DEFERRED_PHASE": None`.
 - **Nas regras deste skill**, o texto dos módulos fica **com a marcação**. Ele vale só para os planos que usam o
   módulo, como dizem os "Dados do plano"; assim, um plano novo pode usar um módulo sem mexer nas regras.
 

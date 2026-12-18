@@ -13,7 +13,7 @@ os planos e para o registro geral.
 | Onde parou e o "Ao retomar" | `<PLAN>-LOG.md` | `<DOCS>LOG.md` |
 | Pendências e pontos em aberto | `<PLAN>-PENDING.md` (módulo A) | `<DOCS>PENDING.md` |
 | Regra ou preferência nova de trabalho | — | `<DOCS>PENDING.md`, seção "Para o padrão" |
-| Avanço | `<PLAN>-PROGRESS.md` | `<DOCS>PROGRESS.md` |
+| Avanço | `<PLAN>-PROGRESS.md` | `<DOCS>PROGRESS.md` (projeto inteiro: todos os planos + registro geral) |
 
 - **Trabalho de um plano** é o que serve ao objetivo de um plano ativo: vai só para os arquivos dele.
 - **Registro geral** é o que vale para o sistema e não serve a nenhum plano ativo: correção avulsa, mudança de

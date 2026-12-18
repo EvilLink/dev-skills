@@ -49,7 +49,8 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
   edição não produz (a planilha `.xlsx`, por exemplo) entram na proposta com o comando escrito; o usuário roda ele
   mesmo ou dá o "ok" para a IA rodar.
 - **Apagar ou mover arquivo** (renomear também é mover): avise qual arquivo e por quê, e espere o "ok" antes, mesmo
-  que a proposta aprovada já o previsse.
+  que a proposta aprovada já o previsse. Com o "ok", mover/renomear (`git mv`, para preservar o histórico do git) ou
+  apagar pode ser feito pelo usuário ou por comando no terminal aprovado por ele.
 - **Imprevisto, pare e pergunte antes de seguir:** um erro inesperado, uma regra do `<ARCHITECTURE>`, do
   `<CONVENTIONS>` ou do `BUSINESS-RULES.md` que a implementação contrariaria, ou um arquivo que não está na tabela da proposta. Explique o que
   encontrou e o que propõe, e espere a resposta. Não contorne sozinho, nem com a intenção de explicar depois.

@@ -53,7 +53,9 @@ consulte-o antes de propor mudar ou simplificar uma delas.
   minúsculas da linguagem do projeto.
 - Arquivos de documentação do projeto com nome em inglês e maiúsculas: `ARCHITECTURE.md`, `MIGRATION-LOG.md`. Os
   arquivos deste skill também têm nome em inglês, em minúsculas com hífen (`item-flow.md`).
-- Datas nos documentos em `DD/MM/AAAA`; no código e no banco, UTC. Versões em SemVer (`MAIOR.MENOR.CORREÇÃO`).
+- Datas nos documentos em `DD/MM/AAAA` (exceção: `AAAA-MM-DD` nos títulos de versão do `CHANGELOG.md`, pelo Keep a
+  Changelog, e na flag `--date` do `count_progress.py`); no código e no banco, UTC. Versões em SemVer
+  (`MAIOR.MENOR.CORREÇÃO`).
 - Status dos itens do plano: `Pendente` · `Em análise` · `Aprovado` · `Feito` · `Adiado` · `Bloqueado` · `Cancelado`.
 
 ## Estrutura de um projeto

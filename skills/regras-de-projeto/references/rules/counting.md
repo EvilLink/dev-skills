@@ -19,7 +19,7 @@ Contando as linhas das tabelas de fase do `<PLAN>.md` **no fim do dia**. A plani
 | **No dia** | Resolvidos naquele dia: a diferença para a linha anterior do plano atual |
 | **Plano inicial** | Os <INITIAL_ITEMS> itens da <START_DATE>: denominador fixo, que compara os dias. Os criados depois ficam de fora |
 | **Plano atual** | Todos os itens que existem no fim do dia (o denominador cresce quando um item é criado) |
-| **Δ** | Diferença, em pontos percentuais, para a linha anterior (dos percentuais já arredondados) |
+| **Δ** | Diferença, em pontos percentuais, para a linha anterior (dos percentuais já arredondados); na primeira linha da tabela, `—` |
 | **Em aberto** | Itens não resolvidos, no formato "5 (3 + 2 bloqueados)" |
 | **Resolvido** (com blocos; última coluna do Avanço total) | Resolvidos sobre os itens que contam na fase: nas fases principais, sem os adiados; na fase dos adiados, com eles; nas outras, todos. Por isso a coluna soma o total do plano |
 | **Pendências** (módulo A) | Linhas removidas da tabela de Pendências do `<PLAN>-PENDING.md`, do total que existia no dia |
@@ -32,8 +32,9 @@ inicial deixa de bater, e o script avisa.
 
 ### Pendências do <PLAN>-PENDING.md (módulo A)
 
-Removidas = total do dia − linhas que ainda restam na tabela. Conte **linhas**, não números `Pxx`: uma linha pode
-citar mais de um `P`. Pendência nova aumenta o total; as linhas dos dias anteriores não mudam.
+Removidas = total do dia − linhas que ainda restam na tabela de Pendências do `<PLAN>-PENDING.md`. Conte as
+**linhas restantes** dessa tabela, não ocorrências de `Pxx` no `<PLAN>.md`: um item do plano pode citar mais de um `P`,
+e mais de um item pode citar o mesmo `P`. Pendência nova aumenta o total; as linhas dos dias anteriores não mudam.
 
 ## Montagem
 
@@ -108,8 +109,10 @@ Uso: `<PY> <DOCS>count_progress.py --plan <PLAN>` (hoje) ou `<PY> <DOCS>count_pr
 2026-12-10`. Com um plano só em `CONFIGS`, o `--plan` é dispensável; com mais de um, o script para e pede o plano.
 Os documentos sempre o escrevem, para o comando continuar valendo quando o projeto ganhar outro plano. Ele imprime o Avanço
 total, os valores da aba diária, a **linha do dia sugerida** (pronta para colar na tabela) e a conferência com a linha
-que já estiver no PROGRESS.md. Termina com código 1 se houver avisos: item novo fora do `CREATED_LATER`; `Adiado` sem
-o módulo B (conta como pendente), fora das fases principais ou sem a marca; pendência que nenhum item cita.
+que já estiver no PROGRESS.md. Termina com código 1 se houver avisos ou divergência na conferência (mantém 0 quando
+ainda não existe a linha do dia): item novo fora do `CREATED_LATER`; `DEFERRED_PHASE` sem `MAIN_BLOCK` ou fase
+configurada ausente no plano; `Adiado` sem o módulo B (conta como pendente), fora das fases principais ou sem a marca;
+pendência que nenhum item cita.
 
 A linha do dia sugerida já sai no formato da tabela: o script lê o cabeçalho e preenche as colunas que conhece
 (`Data`, `No dia`, `Plano inicial`, `Plano atual`, o nome do bloco, `Δ...`, `Falta...`/`Em aberto`, `Pendências`).
@@ -134,8 +137,10 @@ Regras de contagem:
 
 Uso: `<PY> <DOCS>count_progress.py --all` (hoje) ou com `--date AAAA-MM-DD`. Não combina com o `--plan`. O script
 imprime o avanço por plano e o total, o registro geral, a **linha do dia sugerida** (com `—` no Δ da primeira linha)
-e a conferência com a linha do `<DOCS>PROGRESS.md`. Avisa quando um plano está no `INDEX.md` e não em `CONFIGS`, ou o
-contrário, e quando o `<DOCS>PROGRESS.md` não existe. Sem `--plan` e com mais de um plano em `CONFIGS`, a mensagem de
+e a conferência com a linha do `<DOCS>PROGRESS.md` (termina com código 1 em avisos ou divergência, mantendo 0 quando
+ainda não existe a linha do dia). Avisa quando um plano está no `INDEX.md` e não em `CONFIGS`, ou o
+contrário, quando a configuração de algum plano cita fase inexistente ou `DEFERRED_PHASE` sem `MAIN_BLOCK`, e quando o
+`<DOCS>PROGRESS.md` não existe. Sem `--plan` e com mais de um plano em `CONFIGS`, a mensagem de
 erro sugere o `--all`.
 
 ## Arquivo não encontrado

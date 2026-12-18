@@ -1,8 +1,8 @@
 # Regras: branches, versões e lançamento
 
 **Para:** ler ao preparar ou lançar uma versão, ou ao montar o workflow de lançamento. Vale direto deste skill: não é
-copiado para o projeto. O `CHANGELOG.md` do projeto tem só as versões (modelo em references/repository.md, seção 3);
-os dados do projeto que o lançamento usa (a fonte da versão e o workflow) estão nos "Dados do projeto" do
+copiado para o projeto. O `CHANGELOG.md` do projeto tem só as versões (modelo em [../repository.md](../repository.md),
+seção 3); os dados do projeto que o lançamento usa (a fonte da versão e o workflow) estão nos "Dados do projeto" do
 `<DOCS>INDEX.md`.
 
 ## Branches e versões

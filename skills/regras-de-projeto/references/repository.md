@@ -233,7 +233,7 @@ Desenvolvido por **<autor>**
 Mudanças relevantes do <Projeto>, da mais recente para a mais antiga. Formato baseado no
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), com versões no padrão
 [SemVer](https://semver.org/lang/pt-BR/) (MAIOR.MENOR.CORREÇÃO). Como lançar uma versão: skill
-`regras-de-projeto`, rules/versions-and-release.md.
+`regras-de-projeto`, references/rules/versions-and-release.md.
 
 ## [Não lançado]
 
@@ -307,7 +307,7 @@ Descreva brevemente o objetivo deste Pull Request.
 
 ## 🧪 Como foi validado
 
-- [ ] Revisão conforme [<DOCS><ARCHITECTURE>](../../<DOCS><ARCHITECTURE>), [<DOCS><CONVENTIONS>](../../<DOCS><CONVENTIONS>) e [<DOCS>BUSINESS-RULES.md](../../<DOCS>BUSINESS-RULES.md)
+- [ ] Revisão conforme `<DOCS><ARCHITECTURE>`, `<DOCS><CONVENTIONS>` e `<DOCS>BUSINESS-RULES.md`
 - [ ] Nenhuma dependência entre camadas foi violada
 - [ ] Nenhuma migration ou alteração de banco foi necessária
 - [ ] Nenhuma senha, hash ou connection string foi exposta
@@ -323,7 +323,8 @@ Liste riscos, limitações, pendências ou comportamentos que merecem atenção 
 ```
 
 Ajuste as áreas de "O que foi modificado" e os itens de validação às camadas do projeto. Sem o
-`BUSINESS-RULES.md`, ele sai da primeira linha de validação.
+`BUSINESS-RULES.md`, ele sai da primeira linha de validação. Na descrição do PR no GitHub, caminhos relativos com
+`../../` quebram (404); use o caminho em código ou a URL completa (`blob/<branch>/...`) se quiser link clicável.
 
 ---
 
