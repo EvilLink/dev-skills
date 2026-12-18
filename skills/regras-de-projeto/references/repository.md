@@ -258,16 +258,19 @@ Mudanças relevantes do <Projeto>, da mais recente para a mais antiga. Formato b
 
 ## 4. .gitignore e dados locais
 
-Configuração local com segredo (conexão do banco com senha, chaves) fica em `data/`, que não vai para o git. O
-modelo com valores de exemplo (`*.example.json`) só é versionado quando **alguém edita o arquivo à mão**: ele mostra
-o formato a quem vai preencher.
+Configuração local com segredo (conexão do banco com senha, chaves) fica em `data/` (ou em `.env`, conforme o padrão
+da stack), fora do git. O modelo com valores de exemplo (`*.example.json` ou `.env.example`) só é versionado quando
+**alguém edita o arquivo à mão**: ele mostra o formato a quem vai preencher.
 
 - **Alguém edita o arquivo à mão:**
 
   ```gitignore
-  # Dados locais do <Projeto> (configurações e conexão do banco, com senha): só os modelos *.example.json são versionados
+  # Dados locais do <Projeto> (configurações e conexão do banco, com senha): só os modelos são versionados
   data/*
   !data/*.example.json
+  # Se a stack usar .env:
+  # .env
+  # !.env.example
   ```
 
 - **Quem grava é o próprio programa** (ex.: uma tela de configuração): nada de `data/` é versionado.

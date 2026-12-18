@@ -44,9 +44,22 @@ item, revisão), para conferir.
 - [ ] `<PY> <DOCS>count_progress.py --plan <PLAN>`: "Confere", sem avisos.
 - [ ] Módulo C: a planilha **não** foi alterada, porque é do usuário.
 
-**Trabalho fora dos planos:** segue o mesmo caminho do item, sem status ([item-flow.md](item-flow.md)): proposta,
-"ok", entrada no `<DOCS>HISTORY.md` e menção no `<DOCS>LOG.md` no fim da sessão. Se ele resolveu uma linha do
-`<DOCS>PENDING.md`, copie o texto dela para a entrada antes de a linha sair. Os arquivos do plano e o script não mudam.
+**Mudança de status sem conclusão (`Cancelado`, `Bloqueado`, `Adiado`):**
+
+- **`Cancelado`:** registre o motivo na observação do `<PLAN>.md`, atualize o `<PLAN>-PROGRESS.md` e rode `--plan`
+  (`Cancelado` conta em `Resolvidos`). No módulo A, se esse for o último item aberto que cita uma pendência `Pxx`,
+  registre uma entrada curta no `<PLAN>-HISTORY.md` com o texto da pendência ("Pendência encerrada") antes de remover
+  a linha do `<PLAN>-PENDING.md`.
+- **`Bloqueado`:** registre o motivo na observação do `<PLAN>.md`, atualize o `<PLAN>-PROGRESS.md` e rode `--plan`.
+  Se o bloqueio for uma decisão em aberto, anote o tópico em "Pontos em aberto" do `<PLAN>-PENDING.md` (módulo A) ou
+  do `<DOCS>PENDING.md`.
+- **`Adiado` (módulo B):** coloque a `<MARK>` na observação do `<PLAN>.md`, atualize o `<PLAN>-PROGRESS.md` e rode
+  `--plan`.
+
+**Trabalho fora dos planos:** segue [item-flow.md](item-flow.md), sem status (proposta e "ok" — ou, em correção pequena
+e reversível, direto no diff da IDE para o usuário decidir), entrada no `<DOCS>HISTORY.md` e menção no `<DOCS>LOG.md`
+no fim da sessão. Se ele resolveu uma linha do `<DOCS>PENDING.md`, copie o texto dela para a entrada antes de a linha
+sair. Os arquivos do plano e o script não mudam.
 
 ### Decisão sem implementação
 
@@ -64,9 +77,10 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
   que trabalhou em mais de um plano: uma entrada no LOG de cada um, só com o que foi daquele plano.
 - **No `<DOCS>LOG.md`**, uma entrada só quando a sessão teve trabalho fora dos planos, só com esse trabalho. Sem ele,
   o `<DOCS>LOG.md` não recebe entrada.
-- **No `<DOCS>PROGRESS.md`**, em toda sessão que alterou algum arquivo: reescreva o Avanço total e acrescente ou
-  atualize a linha do dia ([counting.md](counting.md), "Projeto inteiro"). Rode `<PY> <DOCS>count_progress.py --all`:
-  tem de dar "Confere", sem avisos. Projeto ainda sem plano não tem esse arquivo.
+- **No `<DOCS>PROGRESS.md`**, em toda sessão que alterou algum arquivo (e também na mesma mudança em que um plano é
+  criado ou encerrado, [plans.md](plans.md)): reescreva o Avanço total e acrescente ou atualize a linha do dia
+  ([counting.md](counting.md), "Projeto inteiro"). Rode `<PY> <DOCS>count_progress.py --all`: tem de dar "Confere",
+  sem avisos. Projeto ainda sem plano não tem esse arquivo.
 - Se ficou algo sem commit, sugira a mensagem de commit do que ficou pendente ([commits.md](commits.md)).
 
 ## Como escrever uma entrada

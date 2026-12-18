@@ -4,8 +4,8 @@
 variáveis do projeto (`<DOCS>`, `<ARCHITECTURE>`...) estão nos "Dados do projeto" do `INDEX.md`; as de cada plano,
 nos "Dados do plano" do `<PLAN>.md`.
 
-1. **Nada é implementado sem o "ok" do usuário.** A IA lê, propõe e espera. O que custa caro desfazer (banco,
-   dependências, estrutura de pastas) sempre passa por ele.
+1. **Nada é implementado sem o "ok" do usuário.** A IA lê, propõe e espera. ([item-flow.md](item-flow.md)).
+   O que custa caro desfazer (banco, dependências, estrutura de pastas) sempre passa por ele.
 2. **Um item por vez, com ID estável.** IDs não são reaproveitados, e a linha de um item nunca é apagada.
 3. **O registro só é acrescentado.** Plano, histórico e log não perdem texto: o que deixou de valer é riscado
    (`~~texto~~`) ou anotado ("Revisto em dd/mm/aaaa"). Ao renomear ou dividir um arquivo, as entradas antigas

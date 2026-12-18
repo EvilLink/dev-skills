@@ -5,10 +5,12 @@ projeto.
 
 1. **Ler** o código do item e a seção do `<ARCHITECTURE>` ou do `<CONVENTIONS>` que ele cita, e as regras do
    `<DOCS>BUSINESS-RULES.md` que ele toca.
-2. **Propor** ao usuário, no formato da proposta (abaixo). Status → `Em análise`.
-3. **Implementar só com o "ok".** Status → `Aprovado` enquanto implementa. Faça a menor alteração coerente com o
-   item; o trecho que você escrever segue o padrão, e o resto do arquivo legado fica como está. Altere os arquivos
-   como manda a seção "Como alterar arquivos" (abaixo).
+2. **Propor** ao usuário, no formato da proposta (abaixo). Se a conversa pausar esperando resposta para outra sessão,
+   marque o status como `Em análise` no `<PLAN>.md`.
+3. **Implementar só com o "ok".** Se o item for feito em partes ou pausar no meio, marque `Aprovado` no `<PLAN>.md`; se
+   for concluído na mesma interação, o status vai direto para `Feito` no registro final (passo 5), evitando diffs
+   intermediários desnecessários. Faça a menor alteração coerente com o item; o trecho que você escrever segue o padrão,
+   e o resto do arquivo legado fica como está. Altere os arquivos como manda a seção "Como alterar arquivos" (abaixo).
 4. **Validar:** <VALIDATION>. Diga como validou e o que não foi possível validar (ex.: "não compilado").
 5. **Registrar**, logo depois de cada implementação (não só no fim da sessão), pelo checklist "Depois de cada
    implementação" de [record.md](record.md).
@@ -17,8 +19,9 @@ projeto.
    desvios do padrão que você viu e não corrigiu e os riscos que restam.
 
 Trabalho fora dos planos segue o mesmo caminho, sem status, e é registrado no registro geral ([record.md](record.md)).
-Fora do plano, uma correção pequena e reversível pode ir direto; mudança ampla, de persistência ou de design pede
-proposta e confirmação.
+Fora do plano, uma correção pequena e reversível pode ir direto — sempre pelas ferramentas de edição, para o usuário
+decidir no diff da IDE (uma alteração por vez ou várias); mudança ampla, de persistência ou de design pede proposta e
+confirmação antes.
 
 ### Formato da proposta
 

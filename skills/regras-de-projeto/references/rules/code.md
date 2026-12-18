@@ -12,8 +12,11 @@ leva, em "Regras essenciais", só as regras que mais se quebram, em uma linha ca
 - **Contratos e comportamento:** preserve os contratos públicos e o comportamento existente, salvo pedido explícito.
   Não reformate arquivos que a tarefa não toca.
 - **Segredos:** nunca exponha senha, hash ou connection string (log, mensagem, DTO, exceção). Segredo local fica em
-  `data/`, fora do git. O modelo `*.example.json` só é versionado quando alguém edita o arquivo à mão; se quem grava é
-  o próprio programa, nada de `data/` vai para o git. Trate autenticação, autorização, validação de
-  entrada e credenciais como pontos sensíveis.
+  `data/` (ou `.env`, conforme a stack), fora do git. O modelo (`*.example.json`, `.env.example`) só é versionado
+  quando alguém edita o arquivo à mão; se quem grava é o próprio programa, nada vai para o git. Trate autenticação,
+  autorização, validação de entrada e credenciais como pontos sensíveis.
 - **Erros:** específicos do contexto, com mensagem que o usuário entenda; não esconda erro com captura genérica.
 - **Escopo das peças:** prefira escopos separados (um service ou contexto próprio) a classes que fazem de tudo.
+- **Testes automatizados** (quando o projeto tem suíte de testes): crie ou atualize testes no mesmo item que muda o
+  comportamento — priorizando regras puras (policies, domínio) e casos de uso (services com dublês de repositório).
+  Declare na proposta e no resumo o que foi e o que não pôde ser testado.

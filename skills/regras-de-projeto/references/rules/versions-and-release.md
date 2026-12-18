@@ -70,8 +70,9 @@ Nesta ordem. Cada falha termina com uma mensagem em português dizendo o que cor
    combine com o usuário.
 2. Se a tag `vX.Y.Z` já existe: no push, a versão já foi lançada, e o workflow termina sem erro e sem lançar nada;
    na PR, é erro ("suba a versão").
-3. A versão precisa ser maior que a da última tag `vX.Y.Z`, comparando como versão e não como texto
-   (`1.10.0` é maior que `1.9.0`).
+3. Se já houver tag `vX.Y.Z` anterior, a versão precisa ser maior que a da última tag, comparando como versão e não
+   como texto (`1.10.0` é maior que `1.9.0`). Na primeira release do repositório (sem tags ainda), este passo passa
+   direto.
 4. Na PR, a branch de origem precisa ser `release/vX.Y.Z` ou `hotfix/vX.Y.Z`, e a versão no nome da branch precisa
    ser a mesma da fonte da verdade.
 5. O `CHANGELOG.md` precisa ter a seção `## [X.Y.Z]`.

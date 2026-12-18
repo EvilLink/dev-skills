@@ -63,3 +63,6 @@ Também é um item: proponha e espere o "ok".
 5. Acrescente no fim do `<PLAN>-LOG.md` a última entrada, "Plano encerrado", com o avanço final.
 6. Ideias para versões futuras: o usuário decide quais viram um plano novo. As outras ficam no `<DOCS>ROADMAP.md`
    ([roadmap.md](roadmap.md)).
+
+Plano encerrado **não reabre**: trabalho que surgir depois sobre o mesmo assunto vai para o registro geral (se for
+avulso) ou vira um plano novo (se pedir uma lista estruturada de itens).

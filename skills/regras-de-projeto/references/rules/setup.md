@@ -124,8 +124,10 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
      (os "Parâmetros do plano", o "Mapa da planilha", os "Dados do projeto").
 
    Nenhum arquivo é apagado antes desta comparação.
-2. **Simule numa cópia fora do repositório:** aplique a nova estrutura na cópia e rode o script antigo e o novo. Os
-   dois têm de dar os mesmos números (Avanço total, linha do dia e pendências) antes de mexer no repositório.
+2. **Simule numa cópia fora do repositório:** aplique a nova estrutura numa cópia temporária fora do repositório e rode
+   o script antigo e o novo. Os dois têm de dar os mesmos números (Avanço total, linha do dia e pendências) antes de
+   mexer no repositório. Como copiar e apagar a pasta temporária envolve comandos no terminal, proponha o comando para
+   o usuário rodar ou aprovar ([item-flow.md](item-flow.md)).
 3. **Primeiro commit, só mover:** a pasta do plano (`git mv`, para o histórico do arquivo continuar), as pendências
    na mesma ordem (a numeração `Pnn` é a posição delas), o script e os links. Nenhum texto de regra muda aqui. Sem
    nada a mover, este commit não existe.

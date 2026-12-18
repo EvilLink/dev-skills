@@ -232,6 +232,8 @@ cada um pode) é regra de negócio: fica no `BUSINESS-RULES.md` do projeto, e o 
 - [ ] Exceções de caso de uso herdando da base do Domain, uma por arquivo.
 - [ ] Nada de banco, interface, arquivo ou criptografia direto.
 - [ ] Registro na injeção de dependência (services por operação, managers como instância única).
+- [ ] Quando o projeto tem suíte de testes: testes unitários para as policies (funções puras) e para os casos de uso
+      (services com dublês de repositório e portas).
 
 ---
 
