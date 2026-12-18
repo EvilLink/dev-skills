@@ -1,11 +1,18 @@
 {
   "name": "evillink",
-  "owner": { "name": "EvilLink" },
+  "owner": {
+    "name": "EvilLink"
+  },
   "plugins": [
     {
-      "name": "skill-regras-de-projeto",
-      "source": "./",
-      "description": "Padrão dos projetos do usuário e regras de trabalho (DDD + N-Layered, docs/, planos, commits)."
+      "name": "regras-de-projeto",
+      "source": "./plugins/regras-de-projeto",
+      "description": "Governança de repositórios e regras de trabalho com agentes de IA (docs/, planos, histórico, log, avanço com script, commits e releases)."
+    },
+    {
+      "name": "arquitetura-ddd-n-layered",
+      "source": "./plugins/arquitetura-ddd-n-layered",
+      "description": "Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem (Domain, AppLayer, Infrastructure, Interface/MVP, Shared e checklists)."
     }
   ]
 }

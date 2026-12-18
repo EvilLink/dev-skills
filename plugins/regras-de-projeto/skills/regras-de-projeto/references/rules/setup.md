@@ -20,10 +20,9 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 4. **Convenções da linguagem e da stack** (nomes, estilo, formatação, build, testes, lançamento) não vêm do padrão:
    pergunte ao usuário, proponha com base no ecossistema do projeto e registre no `<CONVENTIONS>`. As regras de código
    do padrão ficam em [code.md](code.md), e não são copiadas.
-5. **Arquitetura:** sistema com regras de negócio e persistência → proponha a arquitetura de referência DDD +
-   N-Layered ([../architecture-ddd-n-layered.md](../architecture-ddd-n-layered.md)). Aceita, ela vira as seções de
-   camadas e as decisões deliberadas do `<ARCHITECTURE>`, adaptadas à linguagem. Outro tipo de projeto: proponha a
-   estrutura que couber.
+5. **Arquitetura:** proponha a estrutura que couber ao projeto (ou siga a skill de arquitetura adotada pelo usuário,
+   se houver). Aceita, registre no `<ARCHITECTURE>` a visão geral, as decisões deliberadas e as seções de módulos ou
+   camadas, com checklists de revisão.
 6. **Proponha a estrutura de arquivos:** os novos e o que muda nos existentes. Mover ou renomear arquivo do usuário é
    decisão dele.
 7. **Com o "ok", crie os arquivos** pelos modelos de [../repository.md](../repository.md) (raiz e `.github`) e de
@@ -42,8 +41,8 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 9. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice, as regras essenciais e os "Desvios do
    padrão" (num projeto novo, "Nenhum."); `CLAUDE.md` só com `@AGENTS.md`; `.github/copilot-instructions.md`
    apontando para o `AGENTS.md` (modelos em [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os
-   "Dados do projeto" (os valores das variáveis do projeto), "Onde está cada assunto" (inclusive a tabela de camadas),
-   a tabela "Planos" e o mapa dos arquivos criados ([../documents.md](../documents.md), seção 9).
+   "Dados do projeto" (os valores das variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou
+   camadas), a tabela "Planos" e o mapa dos arquivos criados ([../documents.md](../documents.md), seção 9).
 10. **Planilhas:** a do plano (módulo C), só se o usuário pedir ([spreadsheet.md](spreadsheet.md), "Criar a
     planilha"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
@@ -67,7 +66,7 @@ ao segui-las, a IA lê o valor das do projeto nos "Dados do projeto" do `<DOCS>I
 | Variável | O que é | Exemplo (Sistema Exemplo) |
 |---|---|---|
 | `<DOCS>` | Pasta dos documentos, com a barra no fim | `docs/` |
-| `<ARCHITECTURE>` | Documento de arquitetura: padrão alvo, camadas, decisões deliberadas | `ARCHITECTURE.md`, na pasta `<DOCS>` |
+| `<ARCHITECTURE>` | Documento de arquitetura: padrão alvo, módulos ou camadas, decisões deliberadas | `ARCHITECTURE.md`, na pasta `<DOCS>` |
 | `<CONVENTIONS>` | Documento de convenções: idioma, nomes, estilo, build, testes e lançamento | `CONVENTIONS.md`, na pasta `<DOCS>` |
 | `<PY>` | Comando do Python 3.8+ | `py` (Windows sem `python` no PATH) |
 | Idioma | Dos documentos e das respostas | Português |

@@ -44,7 +44,7 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 | Arquivo | Papel | Quem escreve | Quando |
 |---|---|---|---|
 | `INDEX.md` | Dados do projeto, mapa dos arquivos e tabela "Planos", com o status de cada plano | O agente | Quando um arquivo é criado, renomeado, dividido ou removido, quando um plano começa ou é encerrado e quando um dado do projeto muda |
-| `<ARCHITECTURE>` | Padrão alvo da arquitetura: visão geral, camadas, decisões deliberadas, uma seção por camada com checklist | O agente, só com decisão do usuário | Quando uma regra de arquitetura muda |
+| `<ARCHITECTURE>` | Padrão alvo da arquitetura: visão geral, módulos ou camadas, decisões deliberadas, uma seção por área com checklist | O agente, só com decisão do usuário | Quando uma regra de arquitetura muda |
 | `<CONVENTIONS>` | Convenções da linguagem e da stack: idioma, nomes, estilo, visibilidade, build, testes e lançamento | O agente, só com decisão do usuário | Quando uma convenção muda |
 | `BUSINESS-RULES.md` | Regras de negócio que valem sempre: níveis de acesso, quem pode fazer o quê e as regras que saíram dos planos. Só existe quando o sistema tem regra de negócio | O agente, só com decisão do usuário | Quando uma permissão é decidida e quando um plano é encerrado |
 | `<PLAN>-PENDING.md` (módulo A) | Tabelas de Pendências e Pontos em aberto | O agente | Uma pendência sai quando os itens que a citam são concluídos; um ponto sai quando o usuário decide |
@@ -104,9 +104,9 @@ Convenções de código em [<CONVENTIONS>](<CONVENTIONS>).
 
 <Stack e arquitetura em uma linha. Diagrama de dependências num bloco de código.>
 
-| Camada | Responsabilidade | Pode depender de |
+| Módulo ou camada | Responsabilidade | Pode depender de |
 |---|---|---|
-| `<Camada>` | <o que faz> | <de quem depende> |
+| `<Módulo ou camada>` | <o que faz> | <de quem depende> |
 
 ### Decisões deliberadas
 
@@ -118,19 +118,17 @@ Pontos que fogem do padrão clássico por escolha. **Não "corrija" estes pontos
 
 ---
 
-## 2. <Camada ou módulo>
+## 2. <Módulo ou camada>
 
 ### 2.1 Estrutura
 ### 2.2 Regras de dependência
 ### 2.x <Regra>, com um exemplo de código no padrão
-### 2.9 Checklist: <tarefa típica, ex.: novo contexto>
+### 2.9 Checklist: <tarefa típica, ex.: novo módulo ou recurso>
 
 - [ ] <item conferível na revisão>
 ```
 
-- Projeto em DDD + N-Layered: a visão geral, as decisões deliberadas e as seções de camada saem de
-  [architecture-ddd-n-layered.md](architecture-ddd-n-layered.md), adaptadas à linguagem e ao projeto.
-- Cada seção de camada termina num **checklist**: é o critério de revisão quando o build não serve (como
+- Cada seção de módulo ou camada termina num **checklist**: é o critério de revisão quando o build não serve (como
   durante uma migração) e a lista que o agente confere antes de dizer que terminou.
 - A numeração das seções (2.5, 3.8) é citada no plano, nas propostas e nos commits: evite renumerar.
 - **Não entra:** regra de negócio (`BUSINESS-RULES.md`); nomes, estilo e uso de ferramentas (`<CONVENTIONS>`); regra de
@@ -488,7 +486,7 @@ Os valores deste projeto para as variáveis das regras do skill.
 |---|---|
 | Começar, retomar ou encerrar uma sessão; propor, implementar e registrar um item; commit; planos | O skill `regras-de-projeto` (pré-requisito, no [AGENTS.md](../AGENTS.md)) |
 | Validar um item | "Validação", nos "Dados do plano" de cada plano |
-| Mexer em <camada> | [<ARCHITECTURE>, <n>](<ARCHITECTURE>#<âncora>) (checklist: <n.n>) |
+| Mexer em <módulo ou camada> | [<ARCHITECTURE>, <n>](<ARCHITECTURE>#<âncora>) (checklist: <n.n>) |
 | Idioma, nomes e estilo | [<CONVENTIONS>, 1 a 3](<CONVENTIONS>#1-idioma) |
 | Quem pode fazer o quê | [BUSINESS-RULES.md](BUSINESS-RULES.md) |
 | O que falta, onde paramos e por que algo é como é | Plano, LOG e HISTORY de cada plano; fora dos planos, [LOG.md](LOG.md) e [HISTORY.md](HISTORY.md) |
@@ -514,7 +512,7 @@ Os valores deste projeto para as variáveis das regras do skill.
 
 | Arquivo | O que tem | Quando ler |
 |---|---|---|
-| [<ARCHITECTURE>](<ARCHITECTURE>) | Padrão alvo da arquitetura: camadas, decisões deliberadas, checklists | Antes de mexer no código de uma camada |
+| [<ARCHITECTURE>](<ARCHITECTURE>) | Padrão alvo da arquitetura: módulos ou camadas, decisões deliberadas, checklists | Antes de mexer no código de um módulo ou camada |
 | [<CONVENTIONS>](<CONVENTIONS>) | Convenções da stack: idioma, nomes, estilo, build, testes e lançamento | Antes de escrever ou revisar código |
 | [ROADMAP.md](ROADMAP.md) | Versões futuras e ideias sem versão, com o que já foi decidido de cada uma | Antes de propor uma funcionalidade nova ou ao abrir um plano |
 | [HISTORY.md](HISTORY.md) | O trabalho fora dos planos e as decisões que não dependem de nenhum plano | Para saber por que algo é como é, fora dos planos |
@@ -541,8 +539,8 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
 - **Tabela "Dados do projeto":** os valores combinados na montagem, um por variável do projeto
   (rules/setup.md, "Variáveis"). Ao seguir as regras do skill, a IA lê aqui o valor de `<ARCHITECTURE>`,
   `<CONVENTIONS>`, `<PY>`...
-- **Tabela "Onde está cada assunto":** uma linha por assunto, apontando o arquivo e a seção, com âncora. A tabela de
-  camadas do projeto (uma linha "Mexer em <camada>" por camada ou módulo, com a seção e o checklist) mora aqui. Ela
+- **Tabela "Onde está cada assunto":** uma linha por assunto, apontando o arquivo e a seção, com âncora. O mapa de
+  módulos ou camadas do projeto (uma linha "Mexer em <módulo ou camada>" por área, com a seção e o checklist) mora aqui. Ela
   aponta, não repete a regra. Seção nova, renumerada ou movida num documento: atualize a linha na mesma mudança.
 - **Tabela "Planos":** uma linha por plano, ativo ou encerrado, na ordem em que começaram. O status é "Ativo desde
   dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa"; é o único lugar do status de um plano (o `AGENTS.md` aponta para cá).

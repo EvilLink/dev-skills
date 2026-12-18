@@ -1,6 +1,6 @@
 ---
 name: "regras-de-projeto"
-description: Padrão dos projetos do usuário e as regras de trabalho deles, que valem direto deste skill (sessão, proposta, registro, commit, planos; docs/ com índice, arquitetura, convenções e um ou mais planos em docs/plans/, cada um com pendências, histórico, log e avanço; README, CHANGELOG, DDD + N-Layered). Pré-requisito de todo projeto cujo AGENTS.md o cite: carregue antes de qualquer trabalho nele. Use também ao criar, retomar, registrar ou lançar projetos, ao criar ou encerrar um plano e ao atualizar um projeto para uma versão nova do padrão.
+description: Governança de repositórios e regras de trabalho do usuário com agentes de IA, que valem direto deste skill (sessão, proposta, registro, commit, planos; docs/ com índice, arquitetura, convenções, regras de negócio e um ou mais planos em docs/plans/, cada um com pendências, histórico, log e avanço; roadmap, README, CHANGELOG e releases). Pré-requisito de todo projeto cujo AGENTS.md o cite: carregue antes de qualquer trabalho nele. Use também ao criar, retomar, registrar ou lançar projetos, ao criar ou encerrar um plano e ao atualizar um projeto para uma versão nova do padrão.
 ---
 
 # Padrão de projetos
@@ -9,9 +9,9 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 18/12/2026, revisão 2.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
-volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` e os badges do
-`README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
+**Versão do padrão: 18/12/2026, revisão 3.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
+badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
 atualizado. Como identificar um projeto de versão anterior:
 
@@ -83,7 +83,7 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     ├── PENDING.md               registro geral: pendências gerais, pontos em aberto e "Para o padrão"
     ├── PROGRESS.md              avanço do projeto inteiro: todos os planos e o registro geral (com o primeiro plano)
     ├── PROGRESS.xlsx            painel do projeto inteiro, só do usuário (opcional; por padrão, não existe)
-    ├── ARCHITECTURE.md          padrão alvo da arquitetura: camadas, decisões deliberadas, checklists
+    ├── ARCHITECTURE.md          padrão alvo da arquitetura: módulos ou camadas, decisões deliberadas, checklists
     ├── CONVENTIONS.md           convenções da stack: idioma, nomes, estilo, build, testes e lançamento
     ├── BUSINESS-RULES.md        regras de negócio que valem sempre, como quem pode fazer o quê (se houver)
     ├── count_progress.py        um por projeto: conta o avanço de cada plano (--plan) ou do projeto (--all) e confere
@@ -143,10 +143,6 @@ de o skill carregar.
 | Código | [rules/code.md](references/rules/code.md) | Antes de escrever ou revisar código |
 | Branches, versões, como lançar uma versão e o workflow de lançamento | [rules/versions-and-release.md](references/rules/versions-and-release.md) | Ao preparar ou lançar uma versão, ou ao montar o workflow |
 
-Projeto em DDD + N-Layered: as regras de camadas, contextos e dependências estão em
-[references/architecture-ddd-n-layered.md](references/architecture-ddd-n-layered.md). O `ARCHITECTURE.md` do projeto,
-já adaptado, prevalece sobre elas.
-
 ## Onde está cada coisa
 
 | Para | Leia |
@@ -154,6 +150,5 @@ já adaptado, prevalece sobre elas.
 | Regras de trabalho (princípios, motivos, montagem, sessão, fluxo, registro, conduta, status, commit, planos, roadmap, contagem, planilha, memória, código, versões) | `references/rules/`, pela tabela de "Regras de trabalho" |
 | Criar README, CHANGELOG, AGENTS.md, CLAUDE.md, .gitignore e o modelo de PR | [references/repository.md](references/repository.md) |
 | Criar ou manter INDEX.md, ROADMAP.md, o registro geral (HISTORY.md, LOG.md, PENDING.md), ARCHITECTURE.md, CONVENTIONS.md, BUSINESS-RULES.md e os arquivos de cada plano (plano, pendências, histórico, log e avanço), com os modelos de entrada | [references/documents.md](references/documents.md) |
-| Arquitetura de referência DDD + N-Layered (camadas, contextos, dependências, checklists) | [references/architecture-ddd-n-layered.md](references/architecture-ddd-n-layered.md) |
 | Contar o avanço de um plano (`--plan`) ou do projeto inteiro (`--all`) | `scripts/count_progress.py`, criado no `docs/` do projeto |
 | Atualizar um projeto já montado para a versão atual do padrão | [references/rules/setup.md](references/rules/setup.md#atualizar-um-projeto-já-montado) |

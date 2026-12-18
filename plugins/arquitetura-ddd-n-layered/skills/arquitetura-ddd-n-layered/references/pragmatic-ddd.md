@@ -1,0 +1,25 @@
+# Decisões deliberadas (DDD pragmático) e racional
+
+## Decisões deliberadas
+
+O Sistema Exemplo se afasta do DDD clássico em alguns pontos, para manter o sistema simples. Num projeto novo, **proponha
+cada uma** ao usuário; as aceitas vão para a tabela "Decisões deliberadas" do `ARCHITECTURE.md`, com o motivo e o
+"Não faça".
+
+| Decisão | Motivo | Alternativa clássica, que fica de fora |
+|---|---|---|
+| **Modelo anêmico:** entidades sem regra de negócio; o service valida com as policies. Permitido método simples que só muda estado | Regras visíveis num lugar só, no caso de uso | Entidades ricas, com as invariantes dentro |
+| **Um repositório por entidade** persistida | Sem agregados com invariantes que justifiquem a fronteira | Repositório só por raiz de agregado |
+| **Consultas compostas na aplicação** sobre a leitura que o repositório expõe (filtro, ordem, projeção para DTO), com um conjunto pequeno e combinado de operações do ORM | Sem um método de repositório para cada consulta | CQRS, serviços de consulta separados |
+| **Gravação dentro do repositório**, a cada escrita | Casos de uso gravam, em geral, uma entidade por vez | Unit of Work. Gravação atômica de várias entidades: consulte o usuário |
+| **Mapeamento central**, num lugar só, e só entidade → DTO | Mapeamentos aninhados reaproveitados; um arquivo para conferir | Um mapper por contexto; mapeamento de volta para entidade |
+| **Camadas como pastas** de um projeto só | Projeto pequeno, um só deploy | Um projeto ou módulo por camada, com o compilador barrando dependências |
+
+## Racional das decisões da arquitetura
+
+Consulte antes de propor mudar ou simplificar um ponto desta arquitetura.
+
+| Decisão | Motivo |
+|---|---|
+| Ordem de escrita na aplicação mantida em `policies → autorização → banco` | Falha rápido em entrada malformada com validações puras antes de consultar sessão/permissão, preservando o padrão do Sistema Exemplo. Descartado inverter para `autorização → policies` (decisão do usuário em 18/12/2026) |
+| Separação desta arquitetura em skill própria (`arquitetura-ddd-n-layered`) | Permite adotar a arquitetura DDD + N-Layered em qualquer projeto sem acoplá-la às regras de governança de repositório (`regras-de-projeto`), além de manter os arquivos separados por camada para leitura sob demanda pela IA (decisão do usuário em 18/12/2026) |

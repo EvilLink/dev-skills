@@ -67,7 +67,7 @@ outros arquivos.
 ````
 
 - **Regras de código:** escolha as que mais se quebram no projeto, no `<CONVENTIONS>`, no `<ARCHITECTURE>` e em
-  [rules/code.md](rules/code.md) (dependências entre camadas, async, exceções, datas em UTC, idioma dos
+  [rules/code.md](rules/code.md) (regras de dependência, async, tratamento de erros, datas em UTC, idioma dos
   identificadores, segredos), em uma linha cada. A regra completa continua no documento dela ou no skill.
 - **Versão:** a do `SKILL.md` na montagem, com data e revisão (`dd/mm/aaaa, revisão n`). Sobe quando o projeto é
   atualizado para uma versão nova do padrão.
@@ -298,11 +298,10 @@ Descreva brevemente o objetivo deste Pull Request.
 ## ✨ O que foi modificado
 
 - [ ] **Funcionalidade:** descrição da alteração.
-- [ ] **Interface:** telas ou formulários alterados.
 - [ ] **Regras de negócio:** regras ou validações atualizadas.
-- [ ] **Persistência:** entidades, repositórios ou consultas modificados.
-- [ ] **Arquitetura:** mudanças organizacionais ou de dependências.
+- [ ] **Arquitetura:** mudanças estruturais ou de dependências.
 - [ ] **Documentação:** arquivos atualizados.
+- [ ] **<Outra área do projeto>:** ajuste às áreas do sistema (ex.: interface, API, persistência, CLI).
 
 ### Arquivos principais
 
@@ -311,9 +310,8 @@ Descreva brevemente o objetivo deste Pull Request.
 ## 🧪 Como foi validado
 
 - [ ] Revisão conforme `<DOCS><ARCHITECTURE>`, `<DOCS><CONVENTIONS>` e `<DOCS>BUSINESS-RULES.md`
-- [ ] Nenhuma dependência entre camadas foi violada
-- [ ] Nenhuma migration ou alteração de banco foi necessária
-- [ ] Nenhuma senha, hash ou connection string foi exposta
+- [ ] Nenhuma regra de dependência definida no `<DOCS><ARCHITECTURE>` foi violada
+- [ ] Nenhuma senha, token ou segredo foi exposto
 - [ ] Build e testes executados
 
 ## ⚠️ Pontos de atenção
@@ -325,9 +323,10 @@ Liste riscos, limitações, pendências ou comportamentos que merecem atenção 
 - Closes #numero
 ```
 
-Ajuste as áreas de "O que foi modificado" e os itens de validação às camadas do projeto. Sem o
-`BUSINESS-RULES.md`, ele sai da primeira linha de validação. Na descrição do PR no GitHub, caminhos relativos com
-`../../` quebram (404); use o caminho em código ou a URL completa (`blob/<branch>/...`) se quiser link clicável.
+Ajuste as áreas de "O que foi modificado" e os itens de validação à arquitetura do projeto (por exemplo, incluindo
+checagem de migrations/banco quando houver persistência). Sem o `BUSINESS-RULES.md`, ele sai da primeira linha de
+validação. Na descrição do PR no GitHub, caminhos relativos com `../../` quebram (404); use o caminho em código ou a
+URL completa (`blob/<branch>/...`) se quiser link clicável.
 
 ---
 

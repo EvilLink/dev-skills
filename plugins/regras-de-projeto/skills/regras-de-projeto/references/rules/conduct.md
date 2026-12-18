@@ -27,7 +27,7 @@
 - **Ponto em aberto** do `<PLAN>-PENDING.md` (módulo A) ou do `<DOCS>PENDING.md` não se resolve por conta própria:
   pergunte ao usuário ([record.md](record.md), "Pendências e pontos em aberto").
 - **Onde cada coisa ficou:** o usuário revisa logo depois de implementar, sobretudo onde as coisas ficaram. Deixe isso
-  explícito no relatório: em que camada, contexto e arquivo, e por quê.
+  explícito no relatório: em que módulo ou camada e arquivo, e por quê.
 - **Risco numa ideia do usuário:** mostre o risco concreto, com um exemplo, e proponha a alternativa mais segura. Ele
   decide.
 - **Efeito em números** (relatório, contagem, permissão): explique com um exemplo concreto, por pessoa ou por caso,

@@ -16,7 +16,8 @@ leva, em "Regras essenciais", só as regras que mais se quebram, em uma linha ca
   quando alguém edita o arquivo à mão; se quem grava é o próprio programa, nada vai para o git. Trate autenticação,
   autorização, validação de entrada e credenciais como pontos sensíveis.
 - **Erros:** específicos do contexto, com mensagem que o usuário entenda; não esconda erro com captura genérica.
-- **Escopo das peças:** prefira escopos separados (um service ou contexto próprio) a classes que fazem de tudo.
+- **Escopo das peças:** prefira módulos e unidades com responsabilidade clara e escopo separado a classes ou arquivos
+  que fazem de tudo.
 - **Testes automatizados** (quando o projeto tem suíte de testes): crie ou atualize testes no mesmo item que muda o
-  comportamento — priorizando regras puras (policies, domínio) e casos de uso (services com dublês de repositório).
-  Declare na proposta e no resumo o que foi e o que não pôde ser testado.
+  comportamento — priorizando lógica pura e fluxos críticos (com dublês para dependências externas). Declare na
+  proposta e no resumo o que foi e o que não pôde ser testado.
