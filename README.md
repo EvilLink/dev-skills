@@ -77,11 +77,13 @@ Guia de referência pragmático e agnóstico de linguagem para estruturar sistem
 
 ```mermaid
 flowchart TD
-    M["🧩 Marketplace dev-skills (evillink)"] --> P1["🧭 regras-de-projeto\nGovernança, planos, docs, commits, releases"]
-    M --> P2["🏛️ arquitetura-ddd-n-layered\nCamadas, contextos, DDD pragmático, checklists"]
-    P1 --> R["📦 Projeto com governança\n(qualquer arquitetura ou stack)"]
-    P2 --> A["📦 Projeto em DDD + N-Layered\n(com ou sem governança)"]
-    P1 -. "Opcional na montagem\n(preenche ARCHITECTURE.md)" .-> P2
+    M["🧩 Marketplace dev-skills (evillink)"] --> P1["🧭 regras-de-projeto — Governança de repositório"]
+    M --> P2["🏛️ arquitetura-ddd-n-layered — Arquitetura DDD + N-Layered"]
+
+    P1 --> C1["📦 Só governança (qualquer arquitetura ou stack)"]
+    P1 -- "Estrutura docs/, planos e esqueleto de ARCHITECTURE.md" --> C2["📦 Ambas juntas no mesmo projeto"]
+    P2 -- "Preenche camadas, contextos, decisões e checklists" --> C2
+    P2 --> C3["📦 Só DDD + N-Layered (sem governança)"]
 ```
 
 - **Só `regras-de-projeto`:** ideal para scripts, bibliotecas, sites estáticos, CLIs ou sistemas que adotam outra arquitetura (Hexagonal, Clean, MVC, etc.).
