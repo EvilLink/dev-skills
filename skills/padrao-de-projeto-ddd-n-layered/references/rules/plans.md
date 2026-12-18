@@ -1,0 +1,65 @@
+# Regras: vários planos
+
+**Para:** ler com mais de um plano, ao criar um plano novo ou ao encerrar um. Vale direto deste skill: não é copiado
+para o projeto.
+
+Um projeto pode ter vários planos, ativos ao mesmo tempo ou um depois do outro. A lista e o status de cada um ficam
+na tabela "Planos" do `<DOCS>INDEX.md`; os arquivos de cada plano, na pasta dele, `<DOCS>plans/<PLAN>/`, sempre com o
+prefixo no nome (`MIGRATION-LOG.md`), para que um nome de arquivo nunca seja ambíguo.
+
+### IDs com o prefixo do plano
+
+Com mais de um plano ativo, cite o item com o prefixo do plano nas conversas, propostas, histórico e log
+(`MIGRATION F1-01`), porque cada plano tem o seu `F1-01`. O título do commit já distingue os planos pelo
+`<COMMIT_PREFIX>`, que é diferente em cada um.
+
+### Novo plano
+
+Também é um item: proponha e espere o "ok" antes de criar ou mudar qualquer arquivo.
+
+Cada plano escolhe os **módulos** de que precisa, e eles ficam nos "Dados do plano". Nestas regras, o que é de um
+módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só vale para os planos que o usam:
+
+| Módulo | Use quando | O que acrescenta |
+|---|---|---|
+| **A. Pendências** | Há um padrão alvo e desvios conhecidos no código (migração, refatoração) | O `<PLAN>-PENDING.md` (Pendências e Pontos em aberto), coluna `P` no plano, indicador "Pendências removidas" no avanço, o cabeçalho de legado no `<ARCHITECTURE>` e no `<CONVENTIONS>` e o item das pendências no Fechamento |
+| **B. Adiados** | Uma parte do trabalho vai de propósito para uma fase própria, depois do resto (ex.: "toda a lógica antes da GUI") | Status `Adiado` com a `<MARK>`, a fase dos adiados e o bloco dela na contagem |
+| **C. Planilha** | O usuário quer gráficos do avanço | A `<PLAN>-PROGRESS.xlsx`, atualizada só pelo usuário, e a seção "Planilha" do `<PLAN>-PROGRESS.md` |
+
+1. Proponha o prefixo (`<PLAN>`, em inglês e maiúsculas, diferente do de todos os planos do projeto, encerrados
+   inclusive), o objetivo, os módulos (A, B, C) e os outros dados do plano, com a sua sugestão para cada um.
+2. Monte com o usuário as fases, os itens e a ordem, até o "ok". A data do "ok" é a `<START_DATE>`, e o número de
+   itens nesse dia, o `<INITIAL_ITEMS>`.
+3. Crie a pasta `<DOCS>plans/<PLAN>/` com os arquivos do plano, pelos modelos de [../documents.md](../documents.md): `<PLAN>.md`, `<PLAN>-HISTORY.md`, `<PLAN>-LOG.md`, `<PLAN>-PROGRESS.md` e,
+   no módulo A, `<PLAN>-PENDING.md`.
+4. Acrescente a entrada do plano em `CONFIGS`, no `<DOCS>count_progress.py`. O script é um só por projeto: não o copie.
+   No primeiro plano de um projeto que ainda não tinha nenhum, crie também o script ([counting.md](counting.md)).
+5. No `<DOCS>INDEX.md`, acrescente a linha do plano na tabela "Planos" e a seção com os arquivos dele. Na mesma
+   mudança, a linha do plano entra no Avanço total do `<DOCS>PROGRESS.md`; no primeiro plano do projeto, crie esse
+   arquivo ([../documents.md](../documents.md), seção 13).
+6. Rode `<PY> <DOCS>count_progress.py --plan <PLAN>` e `--all`: os dois têm de dar "Confere", sem avisos.
+7. Informe os arquivos criados e sugira a mensagem de commit. Não faça o commit.
+
+Se o plano nasce de uma versão do `<DOCS>ROADMAP.md`, troque o **Status** dela para `Plano aberto` e ponha o link do
+plano; o texto das `### Notas` dos itens vai para o plano ([roadmap.md](roadmap.md)).
+
+### Encerrar um plano
+
+Também é um item: proponha e espere o "ok".
+
+1. **Condição:** todos os itens estão `Feito` ou `Cancelado`. Item `Adiado`, `Bloqueado` ou ainda pendente pede uma
+   decisão do usuário: cancelar, com o motivo, ou levar para outro plano. Levar é cancelar aqui, com a observação
+   "Levado para `<OUTRO_PLANO> F2-05`", e criar o item lá, com a observação "Veio de `<PLAN> F3-07`".
+2. Os arquivos do plano ficam na pasta dele, como registro: nada se apaga nem se move. A entrada em `CONFIGS` também
+   fica, para o avanço final continuar conferível.
+3. **Regras de negócio** (`R`) do plano que continuam valendo: proponha quais vão para o `<DOCS>BUSINESS-RULES.md`
+   e, com o "ok", leve-as para a seção do assunto, com o mesmo número, e tire as linhas delas de "Regras ainda no
+   plano". No plano, o texto fica como registro da decisão, com a nota "Levada para o BUSINESS-RULES.md em
+   dd/mm/aaaa". Sem `BUSINESS-RULES.md` no projeto, ele é criado neste passo. Do mesmo jeito, as pendências e os
+   pontos em aberto do `<PLAN>-PENDING.md` que continuam valendo vão para o `<DOCS>PENDING.md`
+   ([record.md](record.md)).
+4. Na tabela "Planos" do `<DOCS>INDEX.md`, o status vira "Encerrado em dd/mm/aaaa", e no Avanço total do
+   `<DOCS>PROGRESS.md` também. O plano continua contando no `--all`.
+5. Acrescente no fim do `<PLAN>-LOG.md` a última entrada, "Plano encerrado", com o avanço final.
+6. Ideias para versões futuras: o usuário decide quais viram um plano novo. As outras ficam no `<DOCS>ROADMAP.md`
+   ([roadmap.md](roadmap.md)).

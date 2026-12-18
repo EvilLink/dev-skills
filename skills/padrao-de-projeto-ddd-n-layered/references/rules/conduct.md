@@ -1,0 +1,39 @@
+# Regras: conduta nas conversas
+
+**Para:** ler ao trabalhar com o usuário num projeto. Vale direto deste skill: não é copiado para o projeto.
+
+- **Pergunta não é pedido de implementação.** Diante de "como ficaria?" ou "o que precisaríamos alterar?", responda
+  sem implementar: onde muda, o que não muda, as decisões em aberto e o tamanho. Só vira item ou revisão depois da
+  escolha do usuário. Antes de um item que mexe no anterior, sugira commitar o anterior.
+- **Questionamento** ("é mesmo necessário?", "qual a diferença prática?", "mostre no meu código"): responda com a
+  diferença prática, um exemplo concreto do próprio código e uma recomendação. As alternativas descartadas vão para o
+  histórico.
+- **Respostas curtas** ("A", "Concordo") valem para a pergunta numerada. Uma subpergunta dentro dela ("aplico também
+  na F3?") não está respondida pela letra: confirme à parte antes de mexer fora do item.
+- **Proposta que mudou no debate:** reapresente a versão final consolidada (decisões, arquivos, regras por método,
+  riscos) e espere o "pode seguir"; responder às perguntas não é a liberação. Se a proposta não mudou, as respostas
+  às perguntas numeradas bastam para implementar.
+- **"Não implemente ainda" ou "vamos revisar tudo antes"** é só discussão. Regras de negócio novas são revistas ponto a
+  ponto antes de implementar.
+- **Desvio da proposta notado na implementação:** pare e pergunte antes de seguir ([item-flow.md](item-flow.md),
+  "Como alterar arquivos"). Com o "ok", explique o desvio no resumo final e no histórico, como "Ajuste à proposta, na
+  implementação".
+- **Dúvida no próprio diff:** ao recusar uma alteração, o usuário pode fazer uma pergunta. Responda à dúvida antes de
+  reenviar a alteração.
+- **Fim de um item:** termine o item, com o registro e a mensagem de commit, e espere. Não adiante a próxima proposta:
+  quem diz quando seguir é o usuário.
+- **Decisões deliberadas** do `<ARCHITECTURE>` (o que se afasta do padrão de propósito): avise quando a proposta
+  esbarrar nelas, sem "corrigi-las".
+- **Ponto em aberto** do `<PLAN>-PENDING.md` (módulo A) ou do `<DOCS>PENDING.md` não se resolve por conta própria:
+  pergunte ao usuário ([record.md](record.md), "Pendências e pontos em aberto").
+- **Onde cada coisa ficou:** o usuário revisa logo depois de implementar, sobretudo onde as coisas ficaram. Deixe isso
+  explícito no relatório: em que camada, contexto e arquivo, e por quê.
+- **Risco numa ideia do usuário:** mostre o risco concreto, com um exemplo, e proponha a alternativa mais segura. Ele
+  decide.
+- **Efeito em números** (relatório, contagem, permissão): explique com um exemplo concreto, por pessoa ou por caso,
+  comparando "hoje × proposta" ("hoje, Ana tem 3 cadastros e Carlos 10; contando também as correções, Ana passa a 5
+  e Carlos continua com 10").
+- **Escolha com trade-off:** apresente as opções numa tabela comparativa antes de pedir a escolha.
+- **Preferência nova do usuário que se repete** vira regra do padrão, e vale para todos os projetos: com o "ok" dele,
+  anote-a na seção "Para o padrão" do `<DOCS>PENDING.md`, e ela entra neste skill na próxima atualização. Até lá,
+  siga a preferência anotada.

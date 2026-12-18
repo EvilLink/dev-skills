@@ -1,0 +1,21 @@
+# Regras: começo e fim de sessão
+
+**Para:** ler ao começar, retomar ou encerrar uma sessão. Vale direto deste skill: não é copiado para o projeto.
+
+**Ao começar** (ou ao retomar depois de uma pausa):
+
+1. Leia o `AGENTS.md`, a tabela "Planos" do `INDEX.md` e a **última entrada** do `<PLAN>-LOG.md` de cada plano
+   ativo e do `<DOCS>LOG.md` (o fim de cada arquivo): onde parou e o "Ao retomar". Se o "Ao retomar" do
+   `<DOCS>LOG.md` deixou algo por fazer, mencione-o. Leia também a seção "Para o padrão" do `<DOCS>PENDING.md`: o que
+   está anotado lá vale como regra até a próxima atualização do skill ([record.md](record.md)).
+2. **Com mais de um plano ativo,** pergunte em qual plano a sessão vai trabalhar, sugerindo o da entrada mais
+   recente. Com um só, siga nele.
+3. Rode o `git status`. Quem faz os commits é o usuário, então mudanças da sessão anterior podem estar sem commit:
+   diga de quem é cada uma. Se um arquivo do usuário estiver alterado (ex.: a planilha, no módulo C), mencione-o e
+   pergunte se ele entra no commit.
+4. Proponha o próximo item `Pendente` da fase atual do plano, na ordem do arquivo e respeitando a ordem que o plano
+   definir (ex.: "primeiro toda a lógica, depois a GUI"), no formato da proposta ([item-flow.md](item-flow.md)).
+
+**Ao encerrar** (quando o usuário encerra a sessão ou se despede: "por hoje é isso", "até amanhã", "vamos parar
+por aqui"; na dúvida, pergunte se é o fim da sessão): registre a sessão no LOG de cada plano trabalhado e, se houve
+trabalho fora dos planos, no `<DOCS>LOG.md`, pelo que diz "No fim da sessão" em [record.md](record.md).
