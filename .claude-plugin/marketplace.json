@@ -1,0 +1,11 @@
+{
+  "name": "evillink",
+  "owner": { "name": "EvilLink" },
+  "plugins": [
+    {
+      "name": "skill-regras-de-projeto",
+      "source": "./",
+      "description": "Padrão dos projetos do usuário e regras de trabalho (DDD + N-Layered, docs/, planos, commits)."
+    }
+  ]
+}
