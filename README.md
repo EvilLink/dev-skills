@@ -2,13 +2,13 @@
 
 # 📐 Padrão de Projetos — Skill & Plugin
 
-**`padrao-de-projeto-ddd-n-layered`**
+**`regras-de-projeto`**
 
 Centraliza o padrão de organização de repositórios, as regras de trabalho com agentes de IA, o controle de planos por item e a arquitetura de referência **DDD + N-Layered** em uma única skill reutilizável.
 
 <!-- Badges estáticos: atualizar a versão/revisão a cada atualização do padrão -->
 [![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-2ea44f)](https://github.com/EvilLink/skill-regras-de-projeto)
-[![Padrão](https://img.shields.io/badge/padr%C3%A3o-18%2F12%2F2026%20(rev.%201)-0969da)](skills/padrao-de-projeto-ddd-n-layered/SKILL.md)
+[![Padrão](https://img.shields.io/badge/padr%C3%A3o-18%2F12%2F2026%20(rev.%201)-0969da)](skills/regras-de-projeto/SKILL.md)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 ![Agentes](https://img.shields.io/badge/compat%C3%ADvel-Claude%20Code%20%7C%20AI%20Agents-7C3AED)
 ![Python](https://img.shields.io/badge/script-Python%203.8%2B-3776AB?logo=python&logoColor=white)
@@ -35,11 +35,11 @@ Centraliza o padrão de organização de repositórios, as regras de trabalho co
 
 ## 📖 Sobre
 
-O **skill-regras-de-projeto** empacota o plugin/skill **`padrao-de-projeto-ddd-n-layered`**, criado para padronizar como projetos de software (em qualquer linguagem ou stack) são estruturados, documentados, planejados e evoluídos com o auxílio de agentes de IA.
+O **skill-regras-de-projeto** empacota o plugin/skill **`regras-de-projeto`**, criado para padronizar como projetos de software (em qualquer linguagem ou stack) são estruturados, documentados, planejados e evoluídos com o auxílio de agentes de IA.
 
 Em vez de copiar longos manuais de fluxo de trabalho para dentro de cada repositório — o que gera cópias desatualizadas e divergentes — **as regras de trabalho vivem exclusivamente nesta skill**. Cada projeto armazena apenas o que é próprio dele (`ARCHITECTURE.md`, `CONVENTIONS.md`, `BUSINESS-RULES.md`) e o seu acompanhamento vivo (planos em `docs/plans/`, histórico, logs de sessão, pendências e avanço), declarando esta skill como pré-requisito obrigatório no topo do `AGENTS.md`.
 
-> ⚠️ **Importante:** Todo projeto montado com este padrão exige que o agente de IA carregue a skill `padrao-de-projeto-ddd-n-layered` (na versão mínima indicada no `AGENTS.md`) **antes** de propor ou alterar qualquer arquivo.
+> ⚠️ **Importante:** Todo projeto montado com este padrão exige que o agente de IA carregue a skill `regras-de-projeto` (na versão mínima indicada no `AGENTS.md`) **antes** de propor ou alterar qualquer arquivo.
 
 ---
 
@@ -53,7 +53,7 @@ flowchart TD
     D --> E["📊 5. Confira o avanço com count_progress.py e lance versões SemVer padronizadas"]
 ```
 
-1. **Instale o plugin ou a skill:** disponibilize `padrao-de-projeto-ddd-n-layered` no Claude Code (ou em outro agente compatível com `SKILL.md`).
+1. **Instale o plugin ou a skill:** disponibilize `skill-regras-de-projeto` no Claude Code (ou em outro agente compatível com `SKILL.md`).
 2. **Monte ou adeque o repositório:** o agente lê o projeto, propõe variáveis, convenções da stack, arquitetura (como DDD + N-Layered quando há regras de negócio e persistência) e o primeiro plano, aguardando o seu **"ok"** antes de criar arquivos.
 3. **Avance item a item com controle total:** nada é implementado sem aprovação prévia; alterações passam pelas ferramentas de edição da IDE (diff visível), e commits/branches/pushes são sempre feitos pelo usuário com mensagem sugerida pela IA.
 4. **Mantenha rastreabilidade completa:** cada informação mora em um único lugar — status no plano, decisões datadas no histórico, ponto de retomada no log, pendências em `PENDING.md` e documentação técnica como fonte da verdade.
@@ -80,7 +80,7 @@ skill-regras-de-projeto/
 ├── .claude-plugin/
 │   └── plugin.json                        # Manifesto do plugin para o Claude Code
 ├── skills/
-│   └── padrao-de-projeto-ddd-n-layered/
+│   └── regras-de-projeto/
 │       ├── SKILL.md                       # Ponto de entrada da skill, versão do padrão e índice de regras
 │       ├── references/
 │       │   ├── architecture-ddd-n-layered.md  # Arquitetura de referência DDD + N-Layered e checklists
@@ -137,28 +137,28 @@ No Claude Code, carregue o diretório do plugin (que contém `.claude-plugin/plu
 
 ### 2. Como skill global (disponível em todos os seus projetos)
 
-Copie ou crie um link simbólico da pasta `skills/padrao-de-projeto-ddd-n-layered` para o diretório global de skills do seu agente (por exemplo, `~/.claude/skills/`):
+Copie ou crie um link simbólico da pasta `skills/regras-de-projeto` para o diretório global de skills do seu agente (por exemplo, `~/.claude/skills/`):
 
 ```powershell
 # Exemplo no Windows (PowerShell)
-Copy-Item -Recurse ".\skills\padrao-de-projeto-ddd-n-layered" "$HOME\.claude\skills\padrao-de-projeto-ddd-n-layered"
+Copy-Item -Recurse ".\skills\regras-de-projeto" "$HOME\.claude\skills\regras-de-projeto"
 ```
 
 ```bash
 # Exemplo no Linux / macOS
 mkdir -p ~/.claude/skills
-cp -r ./skills/padrao-de-projeto-ddd-n-layered ~/.claude/skills/
+cp -r ./skills/regras-de-projeto ~/.claude/skills/
 ```
 
 ### 3. Uso restrito a um único projeto
 
-Se quiser disponibilizar a skill apenas dentro de um repositório específico sem instalá-la globalmente, copie `skills/padrao-de-projeto-ddd-n-layered` para `.claude/skills/` na raiz daquele projeto:
+Se quiser disponibilizar a skill apenas dentro de um repositório específico sem instalá-la globalmente, copie `skills/regras-de-projeto` para `.claude/skills/` na raiz daquele projeto:
 
 ```text
 meu-projeto/
 └── .claude/
     └── skills/
-        └── padrao-de-projeto-ddd-n-layered/
+        └── regras-de-projeto/
             └── SKILL.md
 ```
 
@@ -168,9 +168,9 @@ meu-projeto/
 
 Com a skill instalada no seu agente de IA:
 
-1. **Em um projeto novo ou ainda fora do padrão:** peça ao agente *"Aplique o padrão da skill `padrao-de-projeto-ddd-n-layered` a este repositório"*. Ele lerá o projeto, proporá as variáveis, a arquitetura, as convenções da stack e o plano inicial, aguardando o seu **"ok"** antes de criar a estrutura.
-2. **Em um projeto que já segue o padrão:** basta abrir a sessão normalmente — o `AGENTS.md` instruirá o agente a carregar a skill `padrao-de-projeto-ddd-n-layered`, consultar o `docs/INDEX.md` e ler o `"Ao retomar"` do último log antes de iniciar.
-3. **Em um projeto montado com versão antiga do padrão:** peça ao agente *"Atualize este projeto para a versão atual da skill `padrao-de-projeto-ddd-n-layered`"*. Ele apresentará uma tabela comparativa (`Assunto | Hoje | Padrão novo | Proposta`) para aprovação passo a passo.
+1. **Em um projeto novo ou ainda fora do padrão:** peça ao agente *"Aplique o padrão da skill `regras-de-projeto` a este repositório"*. Ele lerá o projeto, proporá as variáveis, a arquitetura, as convenções da stack e o plano inicial, aguardando o seu **"ok"** antes de criar a estrutura.
+2. **Em um projeto que já segue o padrão:** basta abrir a sessão normalmente — o `AGENTS.md` instruirá o agente a carregar a skill `regras-de-projeto`, consultar o `docs/INDEX.md` e ler o `"Ao retomar"` do último log antes de iniciar.
+3. **Em um projeto montado com versão antiga do padrão:** peça ao agente *"Atualize este projeto para a versão atual da skill `regras-de-projeto`"*. Ele apresentará uma tabela comparativa (`Assunto | Hoje | Padrão novo | Proposta`) para aprovação passo a passo.
 
 ---
 

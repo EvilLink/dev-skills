@@ -101,7 +101,7 @@ O job entrega aos outros a versão e se ela é nova.
 
 - Caminho `.github/workflows/release.yml`, com `name: Lançamento`.
 - Um comentário no topo dizendo o que o workflow faz na PR e no push, de onde vem a versão e onde está o passo a
-  passo ("Como lançar uma versão", no skill `padrao-de-projeto-ddd-n-layered`).
+  passo ("Como lançar uma versão", no skill `regras-de-projeto`).
 - Com o arquivo criado, registre o caminho dele em "Workflow de lançamento", nos "Dados do projeto" do `INDEX.md`.
 - Nomes de jobs e passos em português.
 - Actions oficiais (`actions/...`) fixadas pela versão principal; de terceiros, pelo SHA do commit, com a versão

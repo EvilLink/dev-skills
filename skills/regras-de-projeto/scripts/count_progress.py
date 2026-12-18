@@ -34,7 +34,7 @@ from pathlib import Path
 # (MIGRATION → MIGRATION.md, MIGRATION-PROGRESS.md). Plano novo: copie uma entrada e ajuste. Chave que
 # não aparece numa entrada fica com o valor de DEFAULTS, abaixo.
 # A configuração de cada plano anda junto com os "Parâmetros do plano" do <PLAN>-PROGRESS.md dele: quando um
-# mudar, mude o outro. As regras de contagem estão no skill padrao-de-projeto-ddd-n-layered (rules/counting.md).
+# mudar, mude o outro. As regras de contagem estão no skill regras-de-projeto (rules/counting.md).
 
 CONFIGS = {
     "PLAN": {

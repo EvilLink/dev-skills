@@ -64,7 +64,7 @@ lugar de cada informação estão nos princípios 3, 4 e 6, em rules/principles.
 
 - Cada arquivo abre com um parágrafo curto: o que ele tem, o que não tem e onde está o resto (com links). Os
   arquivos de acompanhamento (HISTORY, LOG, PENDING, PROGRESS) não trazem o modelo da entrada nem as regras: só a
-  linha "Modelo e regras: skill `padrao-de-projeto-ddd-n-layered`, references/documents.md, seção <n>".
+  linha "Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção <n>".
 - Arquivo grande demais para ler de uma vez se divide, sem mudar o texto, e a divisão é registrada. Foi assim
   que nasceram o HISTORY e o LOG: o MIGRATION.md do Sistema Exemplo passou de 300 KB.
 - Links entre os arquivos usam âncoras (`MIGRATION-PROGRESS.md#avanço-total`).
@@ -153,7 +153,7 @@ com o usuário na montagem. As regras de código do padrão ficam em [rules/code
 <cabeçalho, veja "Cabeçalho do <ARCHITECTURE> e do <CONVENTIONS>">
 
 Arquitetura em [<ARCHITECTURE>](<ARCHITECTURE>). As regras de código do padrão estão no skill
-`padrao-de-projeto-ddd-n-layered` (rules/code.md).
+`regras-de-projeto` (rules/code.md).
 
 ---
 
@@ -217,7 +217,7 @@ regras de trabalho não ficam aqui: são comuns a todos os planos e moram neste 
 ````markdown
 # <GOAL>: andamento
 
-<O que é o plano.> As regras de trabalho estão no skill `padrao-de-projeto-ddd-n-layered`, a arquitetura no
+<O que é o plano.> As regras de trabalho estão no skill `regras-de-projeto`, a arquitetura no
 [<ARCHITECTURE>](../../<ARCHITECTURE>) e as convenções no [<CONVENTIONS>](../../<CONVENTIONS>); aqui ficam **o que
 falta, em que ordem e o status de cada item**, com a decisão resumida na linha do item. Os outros arquivos do plano
 estão nesta pasta e no [INDEX.md](../../INDEX.md).
@@ -305,7 +305,7 @@ mudou nos termos do Keep a Changelog.
 O que mudou em cada item concluído, com as decisões do usuário e as alternativas descartadas: é a base do changelog.
 O plano e o status ficam no [<PLAN>.md](<PLAN>.md); onde paramos, no [<PLAN>-LOG.md](<PLAN>-LOG.md); o avanço,
 no [<PLAN>-PROGRESS.md](<PLAN>-PROGRESS.md). Este arquivo é **só acrescentado**, com a entrada mais recente primeiro.
-Modelo e regras: skill `padrao-de-projeto-ddd-n-layered`, references/documents.md, seção 6.
+Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção 6.
 
 ## Histórico de concluídos
 ```
@@ -337,7 +337,7 @@ Uma entrada por sessão em que o plano foi trabalhado (regras em rules/record.md
 
 Uma entrada por sessão: o que foi feito, as decisões, o avanço e o **"Ao retomar"** (o próximo passo). Ao retomar,
 leia a última entrada. A entrada nova entra **no fim**, quando a sessão acaba; o arquivo é **só acrescentado**.
-Modelo e regras: skill `padrao-de-projeto-ddd-n-layered`, references/documents.md, seção 7.
+Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção 7.
 
 ## Log de sessões
 ```
@@ -375,7 +375,7 @@ Onde fica o **avanço** do plano ([Avanço total](#avanço-total) e [Avanço por
 dele. Os números não nascem aqui: saem do status dos itens no [<PLAN>.md](<PLAN>.md) e da tabela de
 [Pendências](<PLAN>-PENDING.md#pendências) do <PLAN>-PENDING.md. O `count_progress.py` conta tudo de lá e confere com
 a linha do dia daqui. Se divergirem, vale a contagem do script. Modelo e regras de contagem: skill
-`padrao-de-projeto-ddd-n-layered`, references/documents.md, seção 8, e rules/counting.md.
+`regras-de-projeto`, references/documents.md, seção 8, e rules/counting.md.
 
 ## Avanço total
 
@@ -422,7 +422,7 @@ Itens criados depois de <START_DATE>, hoje <n> (<INITIAL_ITEMS> + <n> = <total>,
 ## Planilha (módulo C)
 
 A [`<PLAN>-PROGRESS.xlsx`](<PLAN>-PROGRESS.xlsx) é só do usuário: o agente não a altera. A saída do script diz em
-que célula digitar cada valor; como preencher: skill `padrao-de-projeto-ddd-n-layered`, rules/spreadsheet.md.
+que célula digitar cada valor; como preencher: skill `regras-de-projeto`, rules/spreadsheet.md.
 
 ### Mapa da planilha
 
@@ -456,7 +456,7 @@ e a lista dos planos com o status de cada um. Não tem regras, só aponta. Fica 
 # Documentos do <Projeto>
 
 Mapa do projeto: os dados do projeto, em que arquivo e seção está cada assunto, e o que cada arquivo tem. Este
-arquivo não tem regras: as de trabalho estão no skill `padrao-de-projeto-ddd-n-layered`, e as do projeto, nos
+arquivo não tem regras: as de trabalho estão no skill `regras-de-projeto`, e as do projeto, nos
 documentos listados. As instruções para agentes de IA estão no [AGENTS.md](../AGENTS.md).
 
 ## Dados do projeto
@@ -477,7 +477,7 @@ Os valores deste projeto para as variáveis das regras do skill.
 
 | Para | Leia |
 |---|---|
-| Começar, retomar ou encerrar uma sessão; propor, implementar e registrar um item; commit; planos | O skill `padrao-de-projeto-ddd-n-layered` (pré-requisito, no [AGENTS.md](../AGENTS.md)) |
+| Começar, retomar ou encerrar uma sessão; propor, implementar e registrar um item; commit; planos | O skill `regras-de-projeto` (pré-requisito, no [AGENTS.md](../AGENTS.md)) |
 | Validar um item | "Validação", nos "Dados do plano" de cada plano |
 | Mexer em <camada> | [<ARCHITECTURE>, <n>](<ARCHITECTURE>#<âncora>) (checklist: <n.n>) |
 | Idioma, nomes e estilo | [<CONVENTIONS>, 1 a 3](<CONVENTIONS>#1-idioma) |
@@ -587,7 +587,7 @@ com o "Sem versão" vazio. As regras (o que entra, plano aberto, lançamento) es
 
 O que vem depois: as versões ainda não lançadas e as ideias sem versão. O que já saiu está no
 [CHANGELOG.md](../CHANGELOG.md); o que está em andamento, no plano da versão. Modelo e regras: skill
-`padrao-de-projeto-ddd-n-layered`, rules/roadmap.md.
+`regras-de-projeto`, rules/roadmap.md.
 
 ## v<X.Y.0>
 
@@ -630,7 +630,7 @@ montagem, vazios. Onde, quando e como registrar: [rules/record.md](rules/record.
 O que mudou fora dos planos e as decisões que não dependem de nenhum plano, com a data, a origem e as alternativas
 descartadas. O que é de um plano fica no `<PLAN>-HISTORY.md` dele; onde paramos, no [LOG.md](LOG.md); as pendências
 gerais, no [PENDING.md](PENDING.md). Este arquivo é **só acrescentado**, com a entrada mais recente primeiro. Modelo e
-regras: skill `padrao-de-projeto-ddd-n-layered`, references/documents.md, seção 12, e rules/record.md.
+regras: skill `regras-de-projeto`, references/documents.md, seção 12, e rules/record.md.
 
 ## Histórico
 ```
@@ -660,7 +660,7 @@ Decisão sem implementação: título `### <Assunto> — decisão (dd/mm/aaaa)`,
 
 Uma entrada por sessão que teve trabalho fora dos planos: o que foi feito, as decisões e o **"Ao retomar"**. O
 trabalho de um plano fica no `<PLAN>-LOG.md` dele. Ao retomar, leia a última entrada. A entrada nova entra **no fim**;
-o arquivo é **só acrescentado**. Modelo e regras: skill `padrao-de-projeto-ddd-n-layered`, references/documents.md,
+o arquivo é **só acrescentado**. Modelo e regras: skill `regras-de-projeto`, references/documents.md,
 seção 12, e rules/record.md.
 
 ## Log de sessões
@@ -691,7 +691,7 @@ Só as linhas que se aplicam.
 
 O que falta fazer ou decidir e não pertence a nenhum plano, e as regras novas de trabalho à espera do skill. As
 pendências de um plano ficam no `<PLAN>-PENDING.md` dele; as ideias para versões futuras, no [ROADMAP.md](ROADMAP.md).
-Modelo e regras: skill `padrao-de-projeto-ddd-n-layered`, references/documents.md, seção 12, e rules/record.md.
+Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção 12, e rules/record.md.
 
 ## Pendências
 
@@ -724,7 +724,7 @@ junto com o script. O `count_progress.py --all` conta e confere a linha do dia. 
 O **avanço do projeto inteiro**: todos os planos, os encerrados inclusive, e o registro geral. O avanço de cada plano,
 fase a fase, fica no `<PLAN>-PROGRESS.md` dele. Os números saem do status dos itens de cada plano, da tabela "Planos"
 do [INDEX.md](INDEX.md) e do [PENDING.md](PENDING.md); o `count_progress.py --all` conta e confere com a linha do dia
-daqui. Se divergirem, vale a contagem do script. Modelo e regras: skill `padrao-de-projeto-ddd-n-layered`,
+daqui. Se divergirem, vale a contagem do script. Modelo e regras: skill `regras-de-projeto`,
 references/documents.md, seção 13, e rules/counting.md.
 
 ## Avanço total
@@ -745,7 +745,7 @@ Registro geral: <n> pendências gerais e <n> pontos em aberto.
 
 ## Planilha
 
-Sem planilha por enquanto. O modelo de criação da `PROGRESS.xlsx` está no skill `padrao-de-projeto-ddd-n-layered`,
+Sem planilha por enquanto. O modelo de criação da `PROGRESS.xlsx` está no skill `regras-de-projeto`,
 rules/spreadsheet.md; se ela for criada, é só do usuário, e as células azuis vão para o `GENERAL_SHEET` do
 `count_progress.py`.
 ```

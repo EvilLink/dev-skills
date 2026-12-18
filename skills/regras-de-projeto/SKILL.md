@@ -1,5 +1,5 @@
 ---
-name: "padrao-de-projeto-ddd-n-layered"
+name: "regras-de-projeto"
 description: Padrão dos projetos do usuário e as regras de trabalho deles, que valem direto deste skill (sessão, proposta, registro, commit, planos; docs/ com índice, arquitetura, convenções e um ou mais planos em docs/plans/, cada um com pendências, histórico, log e avanço; README, CHANGELOG, DDD + N-Layered). Pré-requisito de todo projeto cujo AGENTS.md o cite: carregue antes de qualquer trabalho nele. Use também ao criar, retomar, registrar ou lançar projetos, ao criar ou encerrar um plano e ao atualizar um projeto para uma versão nova do padrão.
 ---
 

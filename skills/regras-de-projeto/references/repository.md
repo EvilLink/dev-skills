@@ -28,7 +28,7 @@ Responda em português.
 
 ## Pré-requisito
 
-Este projeto segue o padrão do skill **`padrao-de-projeto-ddd-n-layered`**, versão de <versão do skill> ou posterior.
+Este projeto segue o padrão do skill **`regras-de-projeto`**, versão de <versão do skill> ou posterior.
 Carregue o skill antes de qualquer trabalho: as regras de trabalho (sessão, proposta, registro, commit, planos)
 estão nele, e não neste repositório. Sem o skill, ou com uma versão anterior, **pare** e avise o usuário: não
 trabalhe pelo que achar nos arquivos.
@@ -78,7 +78,7 @@ Ponteiros:
 
 - `CLAUDE.md`, uma linha: `@AGENTS.md`
 - `.github/copilot-instructions.md`, uma linha: `Siga as instruções de [AGENTS.md](../AGENTS.md), a começar pelo
-  pré-requisito (o skill padrao-de-projeto-ddd-n-layered); o mapa dos documentos, por assunto, está em
+  pré-requisito (o skill regras-de-projeto); o mapa dos documentos, por assunto, está em
   [<DOCS>INDEX.md](../<DOCS>INDEX.md).`
 - Opcional, para o GitHub Copilot: `.github/agents/<projeto>-developer.agent.md`, com frontmatter (`name`,
   `description` dizendo quando usar, `tools`, `user-invocable: true`, `argument-hint`) e um corpo curto que manda
@@ -233,7 +233,7 @@ Desenvolvido por **<autor>**
 Mudanças relevantes do <Projeto>, da mais recente para a mais antiga. Formato baseado no
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), com versões no padrão
 [SemVer](https://semver.org/lang/pt-BR/) (MAIOR.MENOR.CORREÇÃO). Como lançar uma versão: skill
-`padrao-de-projeto-ddd-n-layered`, rules/versions-and-release.md.
+`regras-de-projeto`, rules/versions-and-release.md.
 
 ## [Não lançado]
 
