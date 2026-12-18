@@ -7,8 +7,8 @@
 Centraliza o padrão de organização de repositórios, as regras de trabalho com agentes de IA, o controle de planos por item e a arquitetura de referência **DDD + N-Layered** em uma única skill reutilizável.
 
 <!-- Badges estáticos: atualizar a versão/revisão a cada atualização do padrão -->
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-2ea44f)](https://github.com/EvilLink/skill-regras-de-projeto)
-[![Padrão](https://img.shields.io/badge/padr%C3%A3o-18%2F12%2F2026%20(rev.%201)-0969da)](skills/regras-de-projeto/SKILL.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.0-2ea44f)](https://github.com/EvilLink/skill-regras-de-projeto)
+[![Padrão](https://img.shields.io/badge/padr%C3%A3o-18%2F12%2F2026%20(rev.%202)-0969da)](skills/regras-de-projeto/SKILL.md)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 ![Agentes](https://img.shields.io/badge/compat%C3%ADvel-Claude%20Code%20%7C%20AI%20Agents-7C3AED)
 ![Python](https://img.shields.io/badge/script-Python%203.8%2B-3776AB?logo=python&logoColor=white)
@@ -78,6 +78,7 @@ flowchart TD
 ```text
 skill-regras-de-projeto/
 ├── .claude-plugin/
+│   ├── marketplace.json                   # Manifesto de marketplace para instalação direta no Claude Code
 │   └── plugin.json                        # Manifesto do plugin para o Claude Code
 ├── skills/
 │   └── regras-de-projeto/
@@ -178,8 +179,8 @@ Com a skill instalada no seu agente de IA:
 
 | Módulo | Status |
 |---|---|
-| Manifesto do plugin (`.claude-plugin/plugin.json`) | ✅ Concluído |
-| Núcleo da skill (`SKILL.md`) e 16 arquivos de regras (`references/rules/`) | ✅ Concluído (`18/12/2026, rev. 1`) |
+| Manifestos do plugin (`.claude-plugin/plugin.json` e `marketplace.json`) | ✅ Concluído (`1.1.0`) |
+| Núcleo da skill (`SKILL.md`) e 16 arquivos de regras (`references/rules/`) | ✅ Concluído (`18/12/2026, rev. 2`) |
 | Modelos de documentação (`documents.md`) e de repositório (`repository.md`) | ✅ Concluído |
 | Arquitetura de referência DDD + N-Layered (`architecture-ddd-n-layered.md`) | ✅ Concluído |
 | Script de contagem e auditoria de progresso (`scripts/count_progress.py`) | ✅ Concluído |
