@@ -20,8 +20,8 @@ Uso (Python 3.8+, sem pacotes extras; no Windows, se `python` não estiver no PA
     python docs/count_progress.py --all                    # o projeto inteiro
     python docs/count_progress.py --docs outra/pasta
 
-Termina com código 1 quando há avisos (item novo fora de CREATED_LATER, adiado sem a marca...).
-Para, sem contar, quando não encontra um arquivo de que precisa.
+Termina com código 1 quando há avisos (item novo fora de CREATED_LATER, adiado sem a marca...) ou divergência na
+conferência com o PROGRESS.md. Para, sem contar, quando não encontra um arquivo de que precisa.
 """
 import argparse
 import datetime
@@ -125,6 +125,7 @@ INDEX_FILE = "INDEX.md"
 INDEX_PLANS_SECTION = "## Planos"
 GENERAL_PENDING_FILE = "PENDING.md"
 GENERAL_PENDING_SECTION = "## Pendências"
+GENERAL_OPEN_POINTS_SECTION = "## Pontos em aberto"
 GENERAL_PROGRESS_FILE = "PROGRESS.md"
 
 RESOLVED = {"Feito", "Cancelado"}
@@ -208,9 +209,9 @@ def count_pending(text, start=None, name=None):
     return table_rows(lines)
 
 
-def count_open_points(text):
+def count_open_points(text, start=None):
     """Tópicos ('- ') da seção de pontos em aberto (0 se ela não existir)."""
-    lines = section(text, OPEN_POINTS_SECTION)
+    lines = section(text, start or OPEN_POINTS_SECTION)
     return 0 if lines is None else sum(1 for l in lines if l.startswith("- "))
 
 
@@ -227,7 +228,7 @@ def index_plans(text):
         if not l.startswith("|"):
             break
         cel = cells(l)
-        m = re.match(r"\[?([A-Z][A-Z0-9_]*)\]?", cel[0])
+        m = re.match(r"\[?([A-Z][A-Z0-9_-]*)\]?", cel[0])
         if not m:
             sys.exit(f"{INDEX_FILE}: não consegui ler o prefixo do plano em '{cel[0]}' (tabela '{INDEX_PLANS_SECTION}')")
         plans[m.group(1)] = cel[-1]
@@ -264,6 +265,20 @@ def pct(a, b):
 
 def pct_int(a, b):
     return int(f"{100 * a / b:.0f}") if b else 0
+
+
+def config_warnings(phases, label_plan=False):
+    """Avisos sobre blocos e fases de CONFIGS[PLAN] em relação às fases lidas do plano."""
+    who = f"CONFIGS['{PLAN}']" if label_plan else "A configuração"
+    out = []
+    if DEFERRED_PHASE is not None and MAIN_BLOCK is None:
+        out.append(f"{who} define DEFERRED_PHASE='{DEFERRED_PHASE}' sem MAIN_BLOCK: o módulo B (adiados) "
+                   "está desligado.")
+    if MAIN_BLOCK is not None:
+        for f in list(MAIN_PHASES) + ([DEFERRED_PHASE] if DEFERRED_PHASE else []):
+            if f not in phases:
+                out.append(f"{who} cita a fase {f}, que não existe no {PLAN}.md.")
+    return out
 
 
 def count(phases, items):
@@ -356,13 +371,14 @@ def main_all(docs, date):
             warnings.append(f"O plano {p} está em CONFIGS, mas não na tabela 'Planos' do {INDEX_FILE}.")
         use_plan(p)
         phases, items = read_plan(plan_file(docs, f"{PLAN}.md"))
+        warnings.extend(config_warnings(phases, label_plan=True))
         _rows, _blocks, (n, res, blo) = count(phases, items)
         plans.append((p, statuses.get(p, "?"), n, res, blo))
     tot_items, tot_res, tot_blo = (sum(x[i] for x in plans) for i in (2, 3, 4))
 
     pending_text = (docs / GENERAL_PENDING_FILE).read_text(encoding="utf-8")
     pending = count_pending(pending_text, GENERAL_PENDING_SECTION, GENERAL_PENDING_FILE)
-    open_points = count_open_points(pending_text)
+    open_points = count_open_points(pending_text, GENERAL_OPEN_POINTS_SECTION)
 
     # ---- Avanço do projeto
     total_cols, daily_cols = GENERAL_SHEET["TOTAL_COLUMNS"], GENERAL_SHEET["DAILY_COLUMNS"]
@@ -391,6 +407,7 @@ def main_all(docs, date):
             print(f"  {label(name, daily_cols):<24}{v}")
 
     # ---- linha do dia sugerida e conferência com o PROGRESS.md
+    diverged = False
     progress_path = docs / GENERAL_PROGRESS_FILE
     header, days = daily_table(progress_path.read_text(encoding="utf-8")) if progress_path.is_file() else (None, {})
     if not progress_path.is_file():
@@ -442,6 +459,7 @@ def main_all(docs, date):
                 checked.append(name)
                 if in_md != computed:
                     ok = False
+                    diverged = True
                     shown = f"{computed[0]}/{computed[1]}" if isinstance(computed, tuple) else computed
                     print(f"  DIVERGE em {name}: {GENERAL_PROGRESS_FILE} {cel[i] if len(cel) > i else '—'} × "
                           f"contagem {shown}")
@@ -456,7 +474,7 @@ def main_all(docs, date):
         print("AVISOS")
         for v in warnings:
             print(f"  - {v}")
-    return 1 if warnings else 0
+    return 1 if (warnings or diverged) else 0
 
 
 def main():
@@ -470,6 +488,8 @@ def main():
     ap.add_argument("--docs", default=str(Path(__file__).resolve().parent),
                     help="pasta dos documentos, a que tem plans/ (padrão: a pasta do script)")
     a = ap.parse_args()
+    if not CONFIGS:
+        sys.exit("CONFIGS está vazio no topo do script: acrescente ao menos um plano.")
     date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
     if a.all:
         return main_all(Path(a.docs), date)
@@ -494,10 +514,7 @@ def main():
         sys.exit(f"O {PLAN}.md cita pendências (até P{total_pend:02d}), mas não encontrei o arquivo de pendências: "
                  f"PENDING_FILE está vazio em CONFIGS['{PLAN}'].")
 
-    warnings = []
-    for f in list(MAIN_PHASES) + ([DEFERRED_PHASE] if DEFERRED_PHASE else []):
-        if MAIN_BLOCK is not None and f not in phases:
-            warnings.append(f"A configuração cita a fase {f}, que não existe no {PLAN}.md.")
+    warnings = config_warnings(phases)
     rows, blocks, (tot_items, tot_res, tot_blo) = count(phases, items)
 
     # ---- avisos de consistência
@@ -573,6 +590,7 @@ def main():
         print(f"  {label(name, DAILY_COLUMNS):<28}{v}")
 
     # ---- linha do dia sugerida e conferência com o PROGRESS.md
+    diverged = False
     header, days = daily_table(progress)
     print()
     if header is None:
@@ -601,6 +619,8 @@ def main():
                 suggestion.append(f"{tot_res}/{tot_items} ({pct(tot_res, tot_items)})")
             elif blocks and name == main_block[0]:
                 suggestion.append(f"{main_block[2]}/{main_block[1]} ({pct(main_block[2], main_block[1])})")
+            elif name.startswith("Δ") and prev is None:
+                suggestion.append("—")  # primeira linha da tabela
             elif name.startswith("Δ"):
                 d = pct_int(main_block[2], main_block[1]) - pct_int(*prev_main)
                 suggestion.append(f"{d:+d} p.p.")
@@ -636,6 +656,7 @@ def main():
                 in_md = pair(cel[i]) if len(cel) > i else None
                 if in_md != computed:
                     ok = False
+                    diverged = True
                     print(f"  DIVERGE em {name}: PROGRESS.md {in_md[0]}/{in_md[1]} × contagem {computed[0]}/{computed[1]}"
                           if in_md else f"  não consegui ler '{name}' na linha do dia")
             if ok:
@@ -648,7 +669,7 @@ def main():
         print("AVISOS")
         for v in warnings:
             print(f"  - {v}")
-    return 1 if warnings else 0
+    return 1 if (warnings or diverged) else 0
 
 
 if __name__ == "__main__":
