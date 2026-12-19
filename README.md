@@ -95,11 +95,11 @@ flowchart TD
     M --> P3["🧪 regras-de-tdd — Regras de TDD do projeto"]
 
     P1 --> C1["📦 Só governança (qualquer arquitetura ou stack)"]
-    P1 -- "Estrutura docs/, planos e esqueleto de ARCHITECTURE.md" --> C2["📦 Juntas no mesmo projeto"]
-    P2 -- "Preenche camadas, contextos, decisões e checklists" --> C2
+    P1 -- "Estrutura docs/, planos e esqueleto de ARCHITECTURE.md" --> C2["📦 Combinadas no mesmo projeto (duas ou as três)"]
+    P2 -- "Preenche o ARCHITECTURE.md: camadas, contextos, decisões e checklists" --> C2
     P2 --> C3["📦 Só DDD + N-Layered (sem governança)"]
-    P3 -- "Cria o TESTING.md com níveis de teste por camada" --> C2
-    P3 --> C4["📦 Só regras de TDD (qualquer stack)"]
+    P3 -- "Liga o TESTING.md aos documentos do projeto" --> C2
+    P3 --> C4["📦 Só regras de TDD: cria o TESTING.md (qualquer stack)"]
 ```
 
 - **Só `regras-de-projeto`:** ideal para scripts, bibliotecas, sites estáticos, CLIs ou sistemas que adotam outra arquitetura (Hexagonal, Clean, MVC, etc.).
