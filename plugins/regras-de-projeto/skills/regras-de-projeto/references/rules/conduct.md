@@ -34,6 +34,9 @@
   comparando "hoje × proposta" ("hoje, Ana tem 3 cadastros e Carlos 10; contando também as correções, Ana passa a 5
   e Carlos continua com 10").
 - **Escolha com trade-off:** apresente as opções numa tabela comparativa antes de pedir a escolha.
+- **Leitura seletiva de documentos:** não leia um documento inteiro sem necessidade (especialmente planos, históricos,
+  logs e documentação longa). Use busca no arquivo (por termo, ID ou título de seção) ou leia apenas o intervalo de
+  linhas de que precisa — como a última entrada do LOG ou a seção apontada no `INDEX.md`.
 - **Preferência nova do usuário que se repete** vira regra do padrão, e vale para todos os projetos: com o "ok" dele,
   anote-a na seção "Para o padrão" do `<DOCS>PENDING.md`, e ela entra neste skill na próxima atualização. Até lá,
   siga a preferência anotada.

@@ -46,6 +46,7 @@ Este arquivo só tem o que precisa valer antes de abrir os outros. Em caso de d�
 - Nada é implementado sem o "ok" do usuário. Commit, branch e push são dele; a IA sugere a mensagem.
 - Alterar arquivos só pelas ferramentas de edição da IA, para cada mudança aparecer como diff na IDE e o usuário
   aceitar ou recusar; nunca por script ou terminal.
+- Não leia documentos inteiros: busque no arquivo ou leia só as linhas e seções de que precisa.
 - Banco, dependência, apagar ou mover arquivo, mudar uma regra: só com confirmação.
 - Código existente não é exemplo: o que você escrever segue os documentos; o resto do arquivo fica como está.
 - Decisões deliberadas se afastam do padrão clássico de propósito: não "corrija".
