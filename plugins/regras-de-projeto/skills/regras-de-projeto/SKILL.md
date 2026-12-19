@@ -31,9 +31,10 @@ num desses projetos: o `AGENTS.md` deles diz isso no topo, com a versão mínima
 usuário.
 
 **Precedência.** Vale este skill, com duas exceções do projeto: o conteúdo dos documentos dele (a arquitetura, as
-convenções da stack e as regras de negócio daquele sistema) e os "Desvios do padrão" do `AGENTS.md`, que registram,
-com a decisão do usuário, onde o projeto se afasta do skill de propósito. Fora isso, uma divergência entre o projeto
-e o skill é atraso de atualização: siga "Atualizar um projeto já montado".
+convenções da stack e as regras de negócio daquele sistema) e o `<DOCS>CUSTOM-RULES.md` (opcional, listado no
+`INDEX.md`), que registra, com a decisão do usuário e link para o histórico/log, onde o projeto se afasta do skill de
+propósito. Fora isso, uma divergência entre o projeto e o skill é atraso de atualização: siga "Atualizar um projeto
+já montado".
 
 **Regra nova de trabalho** vale para todos os projetos: numa conversa, ela vai para a seção "Para o padrão" do
 `docs/PENDING.md` do projeto, com o "ok" do usuário, e entra neste skill na próxima atualização dele.
@@ -64,7 +65,7 @@ consulte-o antes de propor mudar ou simplificar uma delas.
 
 ```
 <projeto>/
-├── AGENTS.md            para agentes de IA: pré-requisito (este skill), ponteiro para o INDEX.md, regras essenciais e desvios
+├── AGENTS.md            para agentes de IA: pré-requisito (este skill), ponteiro para o INDEX.md e regras essenciais
 ├── CLAUDE.md            uma linha: @AGENTS.md
 ├── README.md            para quem usa o sistema, não para quem programa
 ├── CHANGELOG.md         Keep a Changelog + SemVer, em português
@@ -86,6 +87,7 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     ├── ARCHITECTURE.md          padrão alvo da arquitetura: módulos ou camadas, decisões deliberadas, checklists
     ├── CONVENTIONS.md           convenções da stack: idioma, nomes, estilo, build, testes e lançamento
     ├── BUSINESS-RULES.md        regras de negócio que valem sempre, como quem pode fazer o quê (se houver)
+    ├── CUSTOM-RULES.md          regras de trabalho próprias que divergem do skill (opcional; só quando houver)
     ├── count_progress.py        um por projeto: conta o avanço de cada plano (--plan) ou do projeto (--all) e confere
     └── plans/                   uma pasta por plano, sempre, mesmo com um plano só
         └── <PLAN>/
@@ -149,6 +151,6 @@ de o skill carregar.
 |---|---|
 | Regras de trabalho (princípios, motivos, montagem, sessão, fluxo, registro, conduta, status, commit, planos, roadmap, contagem, planilha, memória, código, versões) | `references/rules/`, pela tabela de "Regras de trabalho" |
 | Criar README, CHANGELOG, AGENTS.md, CLAUDE.md, .gitignore e o modelo de PR | [references/repository.md](references/repository.md) |
-| Criar ou manter INDEX.md, ROADMAP.md, o registro geral (HISTORY.md, LOG.md, PENDING.md), ARCHITECTURE.md, CONVENTIONS.md, BUSINESS-RULES.md e os arquivos de cada plano (plano, pendências, histórico, log e avanço), com os modelos de entrada | [references/documents.md](references/documents.md) |
+| Criar ou manter INDEX.md, ROADMAP.md, o registro geral (HISTORY.md, LOG.md, PENDING.md), ARCHITECTURE.md, CONVENTIONS.md, BUSINESS-RULES.md, CUSTOM-RULES.md e os arquivos de cada plano (plano, pendências, histórico, log e avanço), com os modelos de entrada | [references/documents.md](references/documents.md) |
 | Contar o avanço de um plano (`--plan`) ou do projeto inteiro (`--all`) | `scripts/count_progress.py`, criado no `docs/` do projeto |
 | Atualizar um projeto já montado para a versão atual do padrão | [references/rules/setup.md](references/rules/setup.md#atualizar-um-projeto-já-montado) |

@@ -38,11 +38,12 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    `--plan <PLAN>` e com `--all`: os dois têm de dar "Confere", sem avisos (veja [counting.md](counting.md),
    "Montagem"). O script é um por projeto: se ele já existir,
    só acrescente a entrada do plano.
-9. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice, as regras essenciais e os "Desvios do
-   padrão" (num projeto novo, "Nenhum."); `CLAUDE.md` só com `@AGENTS.md`; `.github/copilot-instructions.md`
-   apontando para o `AGENTS.md` (modelos em [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os
-   "Dados do projeto" (os valores das variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou
-   camadas), a tabela "Planos" e o mapa dos arquivos criados ([../documents.md](../documents.md), seção 9).
+9. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
+   com `@AGENTS.md`; `.github/copilot-instructions.md` apontando para o `AGENTS.md` (modelos em
+   [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os "Dados do projeto" (os valores das
+   variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou camadas), a tabela "Planos" e o
+   mapa dos arquivos criados ([../documents.md](../documents.md), seção 9). O `<DOCS>CUSTOM-RULES.md` só é criado se o
+   projeto já tiver alguma divergência explícita em relação ao skill ([../documents.md](../documents.md), seção 14).
 10. **Planilhas:** a do plano (módulo C), só se o usuário pedir ([spreadsheet.md](spreadsheet.md), "Criar a
     planilha"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
@@ -117,8 +118,8 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
      para o skill antes da atualização, ou para "Para o padrão" do `<DOCS>PENDING.md` ([record.md](record.md)).
    - **Regra do projeto ou da stack** (vale só para esta linguagem, ferramenta ou sistema): fica no documento do
      assunto do projeto (`<ARCHITECTURE>`, `<CONVENTIONS>`, `BUSINESS-RULES.md`). O skill é genérico.
-   - **O que o projeto faz diferente de propósito** (decisão registrada): vai para os "Desvios do padrão" do
-     `AGENTS.md`, e ali vale o projeto.
+   - **O que o projeto faz diferente de propósito** (decisão registrada): vai para o `<DOCS>CUSTOM-RULES.md` (listado
+     no `INDEX.md`, apontando para a entrada do `HISTORY`/`LOG`), e ali vale o projeto.
    - **Dado do projeto ou do plano** (números, endereços, decisões com data): fica no arquivo de acompanhamento dele
      (os "Parâmetros do plano", o "Mapa da planilha", os "Dados do projeto").
 
@@ -132,8 +133,9 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    nada a mover, este commit não existe.
 4. **Segundo commit, a estrutura nova:**
    - `WORKFLOW.md`: apagado, com o "ok" do usuário (as regras estão no skill).
-   - `AGENTS.md`: pelo modelo de [../repository.md](../repository.md), seção 1 (pré-requisito com a versão, regras
-     essenciais, "Desvios do padrão"); sai a "Memória da IA".
+   - `AGENTS.md`: pelo modelo de [../repository.md](../repository.md), seção 1 (pré-requisito com a versão e regras
+     essenciais); saem a "Memória da IA" e os "Desvios do padrão" (se houver desvios, vão para o
+     `<DOCS>CUSTOM-RULES.md`, listado no `INDEX.md`).
    - `<DOCS>INDEX.md`: ganha os "Dados do projeto" e os arquivos novos; saem as linhas do `WORKFLOW.md`.
    - `<CONVENTIONS>`: a seção 1 fica com o título e o ponteiro ("Movida para o skill, rules/code.md"), mais o que
      for só do projeto; a seção de lançamento aponta para o skill e para os "Dados do projeto".

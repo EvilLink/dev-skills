@@ -37,6 +37,22 @@
 - **Leitura seletiva de documentos:** não leia um documento inteiro sem necessidade (especialmente planos, históricos,
   logs e documentação longa). Use busca no arquivo (por termo, ID ou título de seção) ou leia apenas o intervalo de
   linhas de que precisa — como a última entrada do LOG ou a seção apontada no `INDEX.md`.
+- **Pedido explícito que contraria uma regra do skill:** antes de aplicar ou registrar o desvio, sinalize qual regra
+  está sendo contrariada, consulte o motivo dela em [rationale.md](rationale.md), **mensure e explique ao usuário o
+  impacto prático** (o que muda ou pode quebrar em scripts como `count_progress.py`, rastreabilidade, changelog,
+  sessões futuras ou atualizações do padrão, com a alternativa mais segura se houver risco) e espere a confirmação.
+  Confirmado, siga a decisão do usuário e defina o alcance do registro:
+  - **Pontual** (só neste item ou sessão): registre a regra excepcionada e o motivo na observação do item (`<PLAN>.md`)
+    e na entrada do histórico/log (`<PLAN>-HISTORY.md` / `<PLAN>-LOG.md` ou `<DOCS>HISTORY.md` / `<DOCS>LOG.md`), sem
+    criar regra permanente no `<DOCS>CUSTOM-RULES.md` nem alterar o `AGENTS.md`. Se o ajuste pontual alterar uma regra
+    já registrada no `<DOCS>CUSTOM-RULES.md`, acrescente na linha dela o link para o `HISTORY`/`LOG` dessa alteração.
+  - **Deste projeto** (ajuste permanente neste repositório): registre no `<DOCS>CUSTOM-RULES.md` (criando o arquivo e
+    listando-o no `INDEX.md` se for o primeiro, sem alterar o `AGENTS.md`; modelo em
+    [../documents.md](../documents.md), seção 14), **sempre apontando para a entrada do `HISTORY`/`LOG` que criou ou
+    alterou o desvio (seja ajuste permanente ou pontual)**, e registre a decisão completa no `<DOCS>HISTORY.md` (ou
+    `<PLAN>-HISTORY.md`).
+  - **Para todos os projetos** (caso não previsto ou melhoria do padrão): anote em "Para o padrão" do
+    `<DOCS>PENDING.md` ([record.md](record.md)).
 - **Preferência nova do usuário que se repete** vira regra do padrão, e vale para todos os projetos: com o "ok" dele,
   anote-a na seção "Para o padrão" do `<DOCS>PENDING.md`, e ela entra neste skill na próxima atualização. Até lá,
   siga a preferência anotada.

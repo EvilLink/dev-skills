@@ -14,9 +14,10 @@ nos "Dados do plano" do `<PLAN>.md`.
 4. **Cada informação fica num lugar só:** o status no plano, as decisões no histórico, onde parou no log, os números
    no arquivo de avanço, a versão no arquivo do projeto, as pendências no `<PLAN>-PENDING.md` (as que não são de um
    plano, no `<DOCS>PENDING.md`; [record.md](record.md)) e as regras no
-   documento do assunto (trabalho neste skill, arquitetura no `<ARCHITECTURE>`, convenções no `<CONVENTIONS>`,
-   regras de negócio que valem sempre no `BUSINESS-RULES.md`). Os outros arquivos apontam para lá, e o
-   `<DOCS>INDEX.md` diz onde está cada assunto.
+   documento do assunto (trabalho neste skill — com eventuais divergências permanentes do projeto no
+   `<DOCS>CUSTOM-RULES.md` —, arquitetura no `<ARCHITECTURE>`, convenções no `<CONVENTIONS>`, regras de negócio que
+   valem sempre no `BUSINESS-RULES.md`). Os outros arquivos apontam para lá, e o `<DOCS>INDEX.md` diz onde está cada
+   assunto.
 5. **A conta é do script.** O avanço sai do status dos itens; se o arquivo de avanço e o script divergirem, vale o
    script.
 6. **Toda decisão é registrada com data e origem** ("decisão do usuário em 12/12/2026"), com as alternativas
@@ -27,8 +28,9 @@ nos "Dados do plano" do `<PLAN>.md`.
    copia o erro. Regra nova **do projeto** (arquitetura, convenção, negócio) vai na hora para o documento do assunto,
    e o assunto, para o `<DOCS>INDEX.md`. Regra nova **de trabalho** vale para todos os projetos: vai para a seção
    "Para o padrão" do `<DOCS>PENDING.md`, e entra neste skill na próxima atualização dele. O `AGENTS.md` só tem o
-   pré-requisito, o ponteiro para o índice, as regras que precisam valer antes de abrir os outros arquivos e os
-   desvios do padrão.
+   pré-requisito, o ponteiro para o índice e as regras que precisam valer antes de abrir os outros arquivos;
+   divergências permanentes do projeto em relação ao skill ficam no `<DOCS>CUSTOM-RULES.md` (opcional, listado no
+   `<DOCS>INDEX.md`).
 9. **Vale a solução mais simples que funciona.** Cada peça nova (tabela, pasta, abstração, trava, cache) se justifica
    por um uso concreto do sistema real.
 10. **O escopo é o do item.** Não se altera além do trecho que o item toca; os desvios vistos e não corrigidos são

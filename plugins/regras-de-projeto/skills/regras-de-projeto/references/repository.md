@@ -15,10 +15,11 @@ Modelos dos arquivos que todo projeto tem fora de `<DOCS>`. `<...>` é o que se 
 ## 1. AGENTS.md, CLAUDE.md e ponteiros
 
 Um arquivo só com as instruções para agentes de IA (`AGENTS.md`); os outros só apontam para ele. É o único arquivo
-que a IA carrega sozinha, por isso traz o **pré-requisito** (este skill), o ponteiro para o `<DOCS>INDEX.md`, **só as
-regras que precisam valer antes de ela abrir os outros** e os desvios do padrão. Ele não resume os documentos nem as
-regras de trabalho: elas moram neste skill, e o `<DOCS>INDEX.md` diz em que arquivo e seção está cada assunto do
-projeto. Assim nenhuma regra tem duas cópias que envelhecem separadas.
+que a IA carrega sozinha, por isso traz o **pré-requisito** (este skill), o ponteiro para o `<DOCS>INDEX.md` e **só
+as regras que precisam valer antes de ela abrir os outros**. Ele não resume os documentos nem as regras de trabalho:
+elas moram neste skill, e o `<DOCS>INDEX.md` diz em que arquivo e seção está cada assunto do projeto (inclusive o
+`CUSTOM-RULES.md`, se o projeto tiver regras próprias que divergem do skill). Assim nenhuma regra tem duas cópias que
+envelhecem separadas.
 
 ````markdown
 # <Projeto>: instruções para agentes de IA
@@ -54,17 +55,11 @@ Este arquivo só tem o que precisa valer antes de abrir os outros. Em caso de d�
 **Código**
 - <As 5 a 10 regras que mais se quebram, uma linha cada.>
 
-## Desvios do padrão
-
-Onde este projeto se afasta do skill de propósito, com a data e a decisão do usuário. Aqui, vale o projeto.
-
-Nenhum.
-
 ## Manutenção deste arquivo
 
-Regra nova do projeto vai para o documento do assunto, e o assunto, para o INDEX.md; regra nova de trabalho vai para
-a seção "Para o padrão" do [<DOCS>PENDING.md](<DOCS>PENDING.md). Aqui só entra o que precisa valer antes de abrir os
-outros arquivos.
+Regra nova do projeto vai para o documento do assunto (ou para o `<DOCS>CUSTOM-RULES.md`, quando divergir do skill),
+e o assunto, para o INDEX.md; regra nova de trabalho para todos os projetos vai para a seção "Para o padrão" do
+[<DOCS>PENDING.md](<DOCS>PENDING.md). Aqui só entra o que precisa valer antes de abrir os outros arquivos.
 ````
 
 - **Regras de código:** escolha as que mais se quebram no projeto, no `<CONVENTIONS>`, no `<ARCHITECTURE>` e em
@@ -72,8 +67,6 @@ outros arquivos.
   identificadores, segredos), em uma linha cada. A regra completa continua no documento dela ou no skill.
 - **Versão:** a do `SKILL.md` na montagem, com data e revisão (`dd/mm/aaaa, revisão n`). Sobe quando o projeto é
   atualizado para uma versão nova do padrão.
-- **Desvios do padrão:** cada linha diz a regra do skill, o que o projeto faz no lugar dela e a decisão do usuário,
-  com a data. Desvio é exceção: antes de anotar um, pergunte se a regra não deveria mudar no skill.
 
 Ponteiros:
 

@@ -12,7 +12,7 @@ Onde fica cada arquivo:
 
 ```
 <DOCS>
-├── INDEX.md, ROADMAP.md, <ARCHITECTURE>, <CONVENTIONS>, BUSINESS-RULES.md, count_progress.py     comuns ao projeto
+├── INDEX.md, ROADMAP.md, <ARCHITECTURE>, <CONVENTIONS>, BUSINESS-RULES.md, CUSTOM-RULES.md (opcional), count_progress.py     comuns ao projeto
 ├── HISTORY.md, LOG.md, PENDING.md                                                                 registro geral
 ├── PROGRESS.md, PROGRESS.xlsx (opcional, só do usuário)                                           avanço do projeto inteiro
 └── plans/
@@ -36,6 +36,7 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 11. [`ROADMAP.md`: o futuro](#11-roadmapmd-o-futuro)
 12. [Registro geral: `HISTORY.md`, `LOG.md` e `PENDING.md`](#12-registro-geral-historymd-logmd-e-pendingmd)
 13. [`PROGRESS.md`: o avanço do projeto inteiro](#13-progressmd-o-avanço-do-projeto-inteiro)
+14. [`CUSTOM-RULES.md`: regras customizadas do projeto](#14-custom-rulesmd-regras-customizadas-do-projeto)
 
 ---
 
@@ -47,6 +48,7 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 | `<ARCHITECTURE>` | Padrão alvo da arquitetura: visão geral, módulos ou camadas, decisões deliberadas, uma seção por área com checklist | O agente, só com decisão do usuário | Quando uma regra de arquitetura muda |
 | `<CONVENTIONS>` | Convenções da linguagem e da stack: idioma, nomes, estilo, visibilidade, build, testes e lançamento | O agente, só com decisão do usuário | Quando uma convenção muda |
 | `BUSINESS-RULES.md` | Regras de negócio que valem sempre: níveis de acesso, quem pode fazer o quê e as regras que saíram dos planos. Só existe quando o sistema tem regra de negócio | O agente, só com decisão do usuário | Quando uma permissão é decidida e quando um plano é encerrado |
+| `CUSTOM-RULES.md` | Regras de trabalho próprias do projeto que divergem explicitamente do skill `regras-de-projeto` (prevalecem sobre o skill). Só existe quando o projeto tem divergências explícitas | O agente, só com decisão do usuário | Quando o usuário decide divergir do skill neste projeto, ou alterar/revogar uma divergência |
 | `<PLAN>-PENDING.md` (módulo A) | Tabelas de Pendências e Pontos em aberto | O agente | Uma pendência sai quando os itens que a citam são concluídos; um ponto sai quando o usuário decide |
 | `ROADMAP.md` | O futuro: versões ainda não lançadas e ideias sem versão, com o que já foi decidido de cada uma | O agente, só com o "ok" do usuário | Quando uma ideia entra ou muda de versão, quando um plano abre e quando uma versão sai |
 | `HISTORY.md`, `LOG.md`, `PENDING.md` | Registro geral: o trabalho fora dos planos, as decisões que não dependem de um plano, as pendências gerais e "Para o padrão" | O agente | Como os do plano (rules/record.md); o LOG só nas sessões com trabalho fora dos planos |
@@ -485,6 +487,7 @@ Os valores deste projeto para as variáveis das regras do skill.
 | Para | Leia |
 |---|---|
 | Começar, retomar ou encerrar uma sessão; propor, implementar e registrar um item; commit; planos | O skill `regras-de-projeto` (pré-requisito, no [AGENTS.md](../AGENTS.md)) |
+| Regras de trabalho que divergem do skill neste projeto | [CUSTOM-RULES.md](CUSTOM-RULES.md) |
 | Validar um item | "Validação", nos "Dados do plano" de cada plano |
 | Mexer em <módulo ou camada> | [<ARCHITECTURE>, <n>](<ARCHITECTURE>#<âncora>) (checklist: <n.n>) |
 | Idioma, nomes e estilo | [<CONVENTIONS>, 1 a 3](<CONVENTIONS>#1-idioma) |
@@ -506,7 +509,7 @@ Os valores deste projeto para as variáveis das regras do skill.
 |---|---|---|
 | [README.md](../README.md) | O que é o sistema, como instalar e usar, para quem usa | Para conhecer o sistema |
 | [CHANGELOG.md](../CHANGELOG.md) | O que mudou em cada versão | Ao preparar ou consultar uma versão |
-| [AGENTS.md](../AGENTS.md) | Instruções para agentes de IA: o pré-requisito (o skill), o ponteiro para este índice, as regras essenciais e os desvios do padrão | Antes de qualquer mudança |
+| [AGENTS.md](../AGENTS.md) | Instruções para agentes de IA: o pré-requisito (o skill), o ponteiro para este índice e as regras essenciais | Antes de qualquer mudança |
 
 ## Comuns
 
@@ -519,6 +522,7 @@ Os valores deste projeto para as variáveis das regras do skill.
 | [LOG.md](LOG.md) | Uma entrada por sessão que teve trabalho fora dos planos, com o "Ao retomar" | Ao começar ou retomar uma sessão |
 | [PENDING.md](PENDING.md) | Pendências e pontos em aberto que não são de nenhum plano, e "Para o padrão" | Ao começar uma sessão ("Para o padrão") e ao tocar o assunto de uma pendência |
 | [BUSINESS-RULES.md](BUSINESS-RULES.md) | Regras de negócio que valem sempre: níveis de acesso e quem pode fazer o quê | Antes de propor ou mudar uma regra do sistema ou uma permissão |
+| [CUSTOM-RULES.md](CUSTOM-RULES.md) | Regras de trabalho próprias do projeto que divergem do skill (prevalecem sobre o skill) | Antes de qualquer trabalho, no início de toda sessão |
 | [PROGRESS.md](PROGRESS.md) | Avanço do projeto inteiro: todos os planos e o registro geral, com a linha do dia | No fim da sessão |
 | [count_progress.py](count_progress.py) | Conta o avanço de cada plano (`--plan`) ou do projeto inteiro (`--all`) e confere o PROGRESS.md correspondente | Depois de cada implementação (`--plan`) e no fim da sessão (`--all`) |
 
@@ -546,7 +550,7 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
   dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa"; é o único lugar do status de um plano (o `AGENTS.md` aponta para cá).
 - Cada plano tem a sua seção "Plano <PLAN>: <GOAL>", com os arquivos dele, também depois de encerrado. Projeto sem
   plano: sem a tabela "Planos", sem seções de plano, sem o `PROGRESS.md` e o `count_progress.py` em "Comuns" e, em
-  "Onde está cada assunto", sem as linhas dos planos e do avanço; "Validar um item" aponta para o `<CONVENTIONS>`, seção 5 (Build e testes). Sem o `BUSINESS-RULES.md`, saem as linhas dele. Sem um módulo, sai a
+  "Onde está cada assunto", sem as linhas dos planos e do avanço; "Validar um item" aponta para o `<CONVENTIONS>`, seção 5 (Build e testes). Sem o `BUSINESS-RULES.md` ou sem o `CUSTOM-RULES.md`, saem as linhas deles. Sem um módulo, sai a
   linha dele.
 - Arquivo novo, renomeado, dividido ou removido em `<DOCS>` ou na raiz, e plano que começa ou é encerrado: atualize o
   `INDEX.md` na mesma mudança.
@@ -763,3 +767,44 @@ references/rules/spreadsheet.md; se ela for criada, é só do usuário, e as cé
   na mesma mudança que altera o `INDEX.md`.
 - **Planilha:** sem ela, a seção diz só isso, como no modelo. Com ela, a seção ganha o "Mapa da planilha", como na
   seção 8 (abas, linhas, células de conferência, tabela do Excel), com o caminho da `PROGRESS.xlsx`.
+
+---
+
+## 14. `CUSTOM-RULES.md`: regras customizadas do projeto
+
+Regras de trabalho próprias deste projeto que divergem explicitamente do skill `regras-de-projeto`. Fica em `<DOCS>`,
+é opcional e **só é criado quando o projeto tem alguma divergência explícita** (não nasce vazio na montagem, assim como
+o `BUSINESS-RULES.md`). Quando existe, é listado no `INDEX.md` (`Onde está cada assunto` e `Comuns`), sem alterar o
+`AGENTS.md`, e é lido no início de toda sessão ([rules/session.md](rules/session.md)). **Aqui, vale o projeto:** o que
+está registrado neste arquivo prevalece sobre o skill.
+
+```markdown
+# Regras customizadas do <Projeto>
+
+Regras de trabalho próprias deste projeto que divergem explicitamente do skill `regras-de-projeto`. **Aqui, vale o
+projeto** (prevalece sobre o skill). As decisões completas e as alternativas descartadas ficam no
+[HISTORY.md](HISTORY.md) (ou no `<PLAN>-HISTORY.md` do plano correspondente). Modelo e regras: skill
+`regras-de-projeto`, references/documents.md, seção 14, e references/rules/conduct.md.
+
+- Regra nova, alteração ou revogação só com decisão explícita do usuário, com data, depois de a IA consultar o motivo
+  da regra original e explicar o impacto prático da divergência.
+- Antes de anotar um desvio aqui, pergunte se a regra não deveria mudar no skill ("Para o padrão" do
+  [PENDING.md](PENDING.md)).
+- Este arquivo é **só acrescentado**: regra revogada é riscada (`~~texto~~`) com a data e o link para o `HISTORY`/`LOG`
+  que a revogou, sem apagar a linha.
+- Toda entrada aponta para o `HISTORY`/`LOG` que a criou **e** para toda entrada que a alterou ou excepcionou (seja
+  ajuste permanente ou pontual).
+
+| Regra do skill | O que vale neste projeto | Decisão | Histórico / Log |
+|---|---|---|---|
+| <regra original e arquivo do skill> | <o que o projeto faz no lugar> | Decisão do usuário em dd/mm/aaaa | [HISTORY.md](HISTORY.md#<âncora>) / [LOG.md](LOG.md#<âncora>) |
+```
+
+- **Rastreabilidade obrigatória:** cada linha aponta com link para a entrada do `HISTORY.md` / `<PLAN>-HISTORY.md` e/ou
+  `LOG.md` / `<PLAN>-LOG.md` que criou o desvio e para cada entrada posterior que o alterou (inclusive ajustes ou
+  exceções pontuais).
+- **Sem mexer no `AGENTS.md`:** ao criar, alterar ou revogar entradas aqui, atualize apenas este arquivo, o `INDEX.md`
+  (na criação) e o `HISTORY`/`LOG` correspondente; o `AGENTS.md` não muda.
+- **Exceção pontual** a uma regra do skill (que vale só para um item ou sessão e não vira regra do projeto) fica só na
+  observação do item (`<PLAN>.md`) e no `HISTORY`/`LOG` ([rules/conduct.md](rules/conduct.md)). Se uma exceção
+  pontual alterar uma regra já registrada aqui, acrescente nela o link do `HISTORY`/`LOG` dessa alteração.

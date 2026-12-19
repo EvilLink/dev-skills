@@ -128,9 +128,10 @@ todos os projetos e ainda não estão neste skill ([conduct.md](conduct.md), "Pr
 2. **Até a atualização do skill:** a IA lê a seção no começo de toda sessão ([session.md](session.md)) e segue o que
    está anotado, como se já fosse regra.
 3. **Atualização do skill:** as linhas entram no arquivo de regras indicado, em lote, revisadas com o usuário. Se o
-   usuário decidir **não** levar uma linha para o skill, ele escolhe se ela é descartada ou se vira um "Desvio do
-   padrão" no `AGENTS.md` daquele projeto; nos dois casos, o texto e a decisão vão para uma entrada do
-   `<DOCS>HISTORY.md` antes de a linha sair da tabela.
+   usuário decidir **não** levar uma linha para o skill, ele escolhe se ela é descartada ou se vira uma regra
+   customizada no `<DOCS>CUSTOM-RULES.md` daquele projeto (listado no `INDEX.md`, sem alterar o `AGENTS.md`); nos dois
+   casos, o texto e a decisão vão para uma entrada do `<DOCS>HISTORY.md` (referenciada no `CUSTOM-RULES.md`, se ele a
+   receber) antes de a linha sair da tabela.
 4. **Atualização do projeto** para a versão nova do skill ([setup.md](setup.md), "Atualizar um projeto já montado"):
    as linhas já incorporadas no skill saem, e o texto delas vai para uma entrada do `<DOCS>HISTORY.md`.
 
