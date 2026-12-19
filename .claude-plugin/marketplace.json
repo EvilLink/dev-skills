@@ -13,6 +13,11 @@
       "name": "arquitetura-ddd-n-layered",
       "source": "./plugins/arquitetura-ddd-n-layered",
       "description": "Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem (Domain, AppLayer, Infrastructure, Interface/MVP, Shared e checklists)."
+    },
+    {
+      "name": "regras-de-tdd",
+      "source": "./plugins/regras-de-tdd",
+      "description": "Cria no repositório do usuário as regras de TDD daquele projeto (TESTING.md), agnósticas de linguagem e montadas a partir da stack, dos comandos, da arquitetura e dos testes existentes."
     }
   ]
 }

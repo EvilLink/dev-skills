@@ -1,6 +1,6 @@
 ---
 name: "regras-de-projeto"
-description: Governança de repositórios e regras de trabalho do usuário com agentes de IA, que valem direto deste skill (sessão, proposta, registro, commit, planos; docs/ com índice, arquitetura, convenções, regras de negócio e um ou mais planos em docs/plans/, cada um com pendências, histórico, log e avanço; roadmap, README, CHANGELOG e releases). Pré-requisito de todo projeto cujo AGENTS.md o cite: carregue antes de qualquer trabalho nele. Use também ao criar, retomar, registrar ou lançar projetos, ao criar ou encerrar um plano e ao atualizar um projeto para uma versão nova do padrão.
+description: "Governança de repositórios e regras de trabalho do usuário com agentes de IA, que valem direto deste skill (sessão, proposta, registro, commit, planos; docs/ com índice, arquitetura, convenções, regras de negócio e um ou mais planos em docs/plans/, cada um com pendências, histórico, log e avanço; roadmap, README, CHANGELOG e releases). Pré-requisito de todo projeto cujo AGENTS.md o cite: carregue antes de qualquer trabalho nele. Use também ao criar, retomar, registrar ou lançar projetos, ao criar ou encerrar um plano e ao atualizar um projeto para uma versão nova do padrão."
 ---
 
 # Padrão de projetos
@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 19/12/2026, revisão 2.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 19/12/2026, revisão 3.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é

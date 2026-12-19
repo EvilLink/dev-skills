@@ -1,0 +1,5 @@
+{
+  "name": "regras-de-tdd",
+  "version": "1.0.0",
+  "description": "Cria, dentro do repositório do usuário, as regras de TDD daquele projeto (TESTING.md e ponteiro no AGENTS.md/CLAUDE.md), agnósticas de linguagem e montadas a partir do que o projeto já usa: stack, comandos, estrutura, arquitetura e testes existentes. Use ao adotar TDD, criar, revisar ou atualizar as regras de teste de um projeto."
+}
