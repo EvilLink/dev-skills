@@ -5,7 +5,7 @@
 Catálogo de plugins e skills reutilizáveis para padronizar **governança de repositórios** e **arquitetura de software** com agentes de IA, empacotados de forma independente para você instalar apenas o que precisa — ou combiná-los no mesmo projeto.
 
 <!-- Badges estáticos: atualizar as versões/revisões a cada atualização das skills -->
-[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.1.0%20(19%2F12%2F2026%20rev.%201)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
+[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.2.0%20(19%2F12%2F2026%20rev.%202)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
 [![arquitetura-ddd-n-layered](https://img.shields.io/badge/arquitetura--ddd--n--layered-1.0.0%20(18%2F12%2F2026%20rev.%201)-0969da)](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)
 
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
@@ -45,7 +45,7 @@ O **dev-skills** é um marketplace de plugins para Claude Code e agentes compat�
 
 | Plugin / Skill | Versão | Revisão do padrão | Foco |
 |---|---|---|---|
-| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.1.0` | `19/12/2026, rev. 1` | Governança de repositórios e fluxo de trabalho com agentes de IA |
+| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.2.0` | `19/12/2026, rev. 2` | Governança de repositórios e fluxo de trabalho com agentes de IA |
 | **[`arquitetura-ddd-n-layered`](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)** | `1.0.0` | `18/12/2026, rev. 1` | Arquitetura de referência DDD pragmático + N-Layered e checklists por camada |
 
 ### 1. `regras-de-projeto` — Governança de Repositório
@@ -55,7 +55,7 @@ Em vez de copiar manuais extensos de processo para dentro de cada repositório �
 - 🧭 **Fonte única de governança** — 16 módulos de regras em `references/rules/` (princípios, racional, montagem, sessão, fluxo por item, conduta, registro, status, commits, múltiplos planos, roadmap, contagem, planilhas, memória, código e releases).
 - 🤝 **Onze princípios inegociáveis** — Nada sem o "ok" do usuário, um item por vez com ID estável, registro apenas acrescentado, cada informação em um lugar só, conta auditada por script, decisões datadas sem rediscussão, commit do usuário e documento como fonte da verdade.
 - 🗂️ **Gestão de múltiplos planos (`docs/plans/<PLAN>/`)** — Suporte a planos simultâneos ou sequenciais, com módulos opcionais para **Pendências (Módulo A)**, **Itens Adiados (Módulo B)** e **Painel em Planilha `.xlsx` (Módulo C)**.
-- 📄 **Modelos prontos** — Templates para `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `README.md`, `CHANGELOG.md`, PR, `INDEX.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CONVENTIONS.md` e `BUSINESS-RULES.md`.
+- 📄 **Modelos prontos** — Templates para `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `README.md`, `CHANGELOG.md`, PR, `INDEX.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `BUSINESS-RULES.md` e `CUSTOM-RULES.md`.
 - 🔢 **Auditoria automática de progresso (`count_progress.py`)** — Script em Python puro que confere tabelas de fases, itens adicionados depois, pendências, pontos em aberto e avanço diário por plano (`--plan`) ou no projeto inteiro (`--all`).
 - 🔄 **Migração guiada entre revisões** — Procedimento passo a passo para atualizar projetos montados em versões anteriores do padrão preservando decisões e desvios deliberados.
 
@@ -99,7 +99,7 @@ dev-skills/
 ├── .claude-plugin/
 │   └── marketplace.json                               # Manifesto do marketplace (evillink) com os 2 plugins
 ├── plugins/
-│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.1.0)
+│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.2.0)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json
 │   │   └── skills/
@@ -229,7 +229,7 @@ meu-projeto/
 | Módulo | Versão / Revisão | Status |
 |---|---|---|
 | Manifesto do marketplace (`.claude-plugin/marketplace.json`) | `evillink` (2 plugins) | ✅ Concluído |
-| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.1.0` (`19/12/2026, rev. 1`) | ✅ Concluído |
+| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.2.0` (`19/12/2026, rev. 2`) | ✅ Concluído |
 | Plugin `arquitetura-ddd-n-layered` (camadas, DDD pragmático, nomes e checklists) | `1.0.0` (`18/12/2026, rev. 1`) | ✅ Concluído |
 
 ---

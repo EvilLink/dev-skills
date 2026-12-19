@@ -1,5 +1,5 @@
 {
   "name": "regras-de-projeto",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Governança de repositórios e regras de trabalho com agentes de IA que valem direto deste skill (sessão, proposta, registro, commit, planos; docs/ com índice, arquitetura, convenções, regras de negócio e um ou mais planos em docs/plans/, cada um com pendências, histórico, log e avanço; roadmap, README, CHANGELOG e releases). Pré-requisito de todo projeto cujo AGENTS.md o cite: carregue antes de qualquer trabalho nele. Use também ao criar, retomar, registrar ou lançar projetos, ao criar ou encerrar um plano e ao atualizar um projeto para uma versão nova do padrão."
 }
