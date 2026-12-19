@@ -4,12 +4,12 @@
 
 **Ao começar** (ou ao retomar depois de uma pausa):
 
-1. Leia o `AGENTS.md`, o `INDEX.md` ("Dados do projeto", tabela "Planos" e se existe `CUSTOM-RULES.md`), o
-   `<DOCS>CUSTOM-RULES.md` (se listado no `INDEX.md`: regras de trabalho próprias que prevalecem sobre o skill) e a
-   **última entrada** do `<PLAN>-LOG.md` de cada plano ativo e do `<DOCS>LOG.md` (o fim de cada arquivo): onde parou e
-   o "Ao retomar". Se o "Ao retomar" do `<DOCS>LOG.md` deixou algo por fazer, mencione-o. Leia também a seção "Para o
-   padrão" do `<DOCS>PENDING.md`: o que está anotado lá vale como regra até a próxima atualização do skill
-   ([record.md](record.md)).
+1. Leia o `AGENTS.md`, o `INDEX.md` ("Dados do projeto", tabela "Planos" e a coluna `Existe?` em "Onde está cada
+   assunto", em especial para `CUSTOM-RULES.md`), o `<DOCS>CUSTOM-RULES.md` (quando marcado como `Sim` em `Existe?` no
+   `INDEX.md`: regras de trabalho próprias que prevalecem sobre o skill) e a **última entrada** do `<PLAN>-LOG.md` de
+   cada plano ativo e do `<DOCS>LOG.md` (o fim de cada arquivo): onde parou e o "Ao retomar". Se o "Ao retomar" do
+   `<DOCS>LOG.md` deixou algo por fazer, mencione-o. Leia também a seção "Para o padrão" do `<DOCS>PENDING.md`: o que
+   está anotado lá vale como regra até a próxima atualização do skill ([record.md](record.md)).
 2. **Qual plano seguir:**
    - **Com mais de um plano ativo:** pergunte em qual plano a sessão vai trabalhar, sugerindo o da entrada mais recente.
    - **Com um só plano ativo:** siga nele.

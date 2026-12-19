@@ -41,9 +41,11 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 9. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
    com `@AGENTS.md`; `.github/copilot-instructions.md` apontando para o `AGENTS.md` (modelos em
    [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os "Dados do projeto" (os valores das
-   variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou camadas), a tabela "Planos" e o
-   mapa dos arquivos criados ([../documents.md](../documents.md), seção 9). O `<DOCS>CUSTOM-RULES.md` só é criado se o
-   projeto já tiver alguma divergência explícita em relação ao skill ([../documents.md](../documents.md), seção 14).
+   variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou camadas e a coluna `Existe?`), a
+   tabela "Planos" e o mapa de **todos os documentos obrigatórios e opcionais** do padrão — mantendo os opcionais ainda
+   não criados citados em crases e marcados como `Não` em `Existe?` ([../documents.md](../documents.md), seção 9). O
+   `<DOCS>CUSTOM-RULES.md` só é criado se o projeto já tiver alguma divergência explícita em relação ao skill
+   ([../documents.md](../documents.md), seção 14).
 10. **Planilhas:** a do plano (módulo C), só se o usuário pedir ([spreadsheet.md](spreadsheet.md), "Criar a
     planilha"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
@@ -97,10 +99,12 @@ do plano.
 
 Nas regras e nos modelos, o que pertence a um módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)".
 
-- **Nos arquivos do plano** (`<PLAN>.md`, `<PLAN>-PROGRESS.md` e a seção do plano no `INDEX.md`): tire tudo o que
-  for de módulo que o plano não usa e apague a marcação do que fica. Sem o módulo A, a coluna `P` sai da tabela de
-  fase, não há `<PLAN>-PENDING.md`, e a entrada do plano no script usa `"PENDING_FILE": None`. Sem o módulo B, não há
-  status `Adiado` nem fase dos adiados, e a entrada usa `"DEFERRED_PHASE": None`.
+- **Nos arquivos do plano** (`<PLAN>.md` e `<PLAN>-PROGRESS.md`): tire tudo o que for de módulo que o plano não usa e
+  apague a marcação do que fica. Na seção do plano no `INDEX.md`, mantenha os arquivos opcionais dos módulos citados
+  (em crases, sem link, indicando módulo não usado), e marque `Não` na coluna `Existe?` de "Onde está cada assunto"
+  enquanto nenhum plano usar o módulo. Sem o módulo A, a coluna `P` sai da tabela de fase, não há `<PLAN>-PENDING.md`,
+  e a entrada do plano no script usa `"PENDING_FILE": None`. Sem o módulo B, não há status `Adiado` nem fase dos
+  adiados, e a entrada usa `"DEFERRED_PHASE": None`.
 - **Nas regras deste skill**, o texto dos módulos fica **com a marcação**. Ele vale só para os planos que usam o
   módulo, como dizem os "Dados do plano"; assim, um plano novo pode usar um módulo sem mexer nas regras.
 
@@ -136,7 +140,8 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - `AGENTS.md`: pelo modelo de [../repository.md](../repository.md), seção 1 (pré-requisito com a versão e regras
      essenciais); saem a "Memória da IA" e os "Desvios do padrão" (se houver desvios, vão para o
      `<DOCS>CUSTOM-RULES.md`, listado no `INDEX.md`).
-   - `<DOCS>INDEX.md`: ganha os "Dados do projeto" e os arquivos novos; saem as linhas do `WORKFLOW.md`.
+   - `<DOCS>INDEX.md`: ganha os "Dados do projeto", passa a citar todos os documentos obrigatórios e opcionais do padrão
+     (com a coluna `Existe?` em "Onde está cada assunto") e os arquivos novos; saem as linhas do `WORKFLOW.md`.
    - `<CONVENTIONS>`: a seção 1 fica com o título e o ponteiro ("Movida para o skill, rules/code.md"), mais o que
      for só do projeto; a seção de lançamento aponta para o skill e para os "Dados do projeto".
    - `CHANGELOG.md`: sai o "Como lançar uma versão"; a fonte da versão e o workflow vão para os "Dados do projeto".

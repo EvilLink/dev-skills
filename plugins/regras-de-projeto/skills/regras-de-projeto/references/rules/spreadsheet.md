@@ -88,8 +88,9 @@ do Sistema Exemplo):
   colunas seguintes se deslocam para a esquerda, e o `DAILY_COLUMNS` e o "Mapa da planilha" seguem as letras reais da
   planilha criada. Sem o módulo A, saem as de Pendências.
 - Com a planilha criada, configure as células azuis no script (`DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS` de
-  `CONFIGS["<PLAN>"]`, em [counting.md](counting.md)), para a saída dizer onde digitar cada valor, e escreva o "Mapa da
-  planilha" no `<PLAN>-PROGRESS.md`.
+  `CONFIGS["<PLAN>"]`, em [counting.md](counting.md)), para a saída dizer onde digitar cada valor, escreva o "Mapa da
+  planilha" no `<PLAN>-PROGRESS.md` e atualize o `<DOCS>INDEX.md` (`Existe?` → `Sim` com link para `[Planos](#planos)`
+  em "Onde está cada assunto", e o link `[<PLAN>-PROGRESS.xlsx](plans/<PLAN>/<PLAN>-PROGRESS.xlsx)` na seção do plano).
 
 ## Criar a planilha geral
 
@@ -109,5 +110,6 @@ não mexe mais nela. Modelo:
   linha de cima), `F` % e `G` Δ em pontos percentuais (`—` na primeira linha) em fórmula; notas "Como usar" e, abaixo,
   os gráficos: a linha do % do projeto e as colunas de pendências gerais e pontos em aberto. Sem colunas por plano.
 - Com a planilha criada, configure o `GENERAL_SHEET` do script (`DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS`; o
-  exemplo está no comentário dele), para a saída do `--all` dizer onde digitar cada valor, e troque a seção
-  "Planilha" do `<DOCS>PROGRESS.md` pelo "Mapa da planilha".
+  exemplo está no comentário dele), para a saída do `--all` dizer onde digitar cada valor, troque a seção "Planilha"
+  do `<DOCS>PROGRESS.md` pelo "Mapa da planilha" e atualize o `<DOCS>INDEX.md` (`Existe?` → `Sim` e o link
+  `[PROGRESS.xlsx](PROGRESS.xlsx)` em "Onde está cada assunto" e em "Comuns").

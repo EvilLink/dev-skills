@@ -34,9 +34,11 @@ módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só val
    no módulo A, `<PLAN>-PENDING.md`.
 4. Acrescente a entrada do plano em `CONFIGS`, no `<DOCS>count_progress.py`. O script é um só por projeto: não o copie.
    No primeiro plano de um projeto que ainda não tinha nenhum, crie também o script ([counting.md](counting.md)).
-5. No `<DOCS>INDEX.md`, acrescente a linha do plano na tabela "Planos" e a seção com os arquivos dele. Na mesma
-   mudança, a linha do plano entra no Avanço total do `<DOCS>PROGRESS.md`; no primeiro plano do projeto, crie esse
-   arquivo ([../documents.md](../documents.md), seção 13).
+5. No `<DOCS>INDEX.md`, acrescente a linha do plano na tabela "Planos" e a seção com os arquivos dele (citando também
+   os opcionais de módulo, em crases se não usados), e atualize `Existe?` para `Sim` e os links dos arquivos que
+   passaram a existir (`PROGRESS.md`, `count_progress.py` e, nas linhas por plano de "Onde está cada assunto", o link
+   para `[Planos](#planos)`). Na mesma mudança, a linha do plano entra no Avanço total do `<DOCS>PROGRESS.md`; no
+   primeiro plano do projeto, crie esse arquivo ([../documents.md](../documents.md), seção 13).
 6. Rode `<PY> <DOCS>count_progress.py --plan <PLAN>` e `--all`: os dois têm de dar "Confere", sem avisos.
 7. Informe os arquivos criados e sugira a mensagem de commit. Não faça o commit.
 
@@ -55,9 +57,9 @@ Também é um item: proponha e espere o "ok".
 3. **Regras de negócio** (`R`) do plano que continuam valendo: proponha quais vão para o `<DOCS>BUSINESS-RULES.md`
    e, com o "ok", leve-as para a seção do assunto, com o mesmo número, e tire as linhas delas de "Regras ainda no
    plano". No plano, o texto fica como registro da decisão, com a nota "Levada para o BUSINESS-RULES.md em
-   dd/mm/aaaa". Sem `BUSINESS-RULES.md` no projeto, ele é criado neste passo. Do mesmo jeito, as pendências e os
-   pontos em aberto do `<PLAN>-PENDING.md` que continuam valendo vão para o `<DOCS>PENDING.md`
-   ([record.md](record.md)).
+   dd/mm/aaaa". Sem `BUSINESS-RULES.md` no projeto, ele é criado neste passo (atualizando `Existe?` para `Sim` e o link
+   no `<DOCS>INDEX.md`). Do mesmo jeito, as pendências e os pontos em aberto do `<PLAN>-PENDING.md` que continuam
+   valendo vão para o `<DOCS>PENDING.md` ([record.md](record.md)).
 4. Na tabela "Planos" do `<DOCS>INDEX.md`, o status vira "Encerrado em dd/mm/aaaa", e no Avanço total do
    `<DOCS>PROGRESS.md` também. O plano continua contando no `--all`.
 5. Acrescente no fim do `<PLAN>-LOG.md` a última entrada, "Plano encerrado", com o avanço final.
