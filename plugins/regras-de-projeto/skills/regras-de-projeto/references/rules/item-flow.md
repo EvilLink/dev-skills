@@ -14,9 +14,10 @@ projeto.
 4. **Validar:** <VALIDATION>. Diga como validou e o que não foi possível validar (ex.: "não compilado").
 5. **Registrar**, logo depois de cada implementação (não só no fim da sessão), pelo checklist "Depois de cada
    implementação" de [record.md](record.md).
-6. **Sugerir a mensagem de commit**, no formato de [commits.md](commits.md).
-7. **Informar** os arquivos alterados, o que foi feito, como foi validado (e o que não foi compilado ou testado), os
+6. **Informar** os arquivos alterados, o que foi feito, como foi validado (e o que não foi compilado ou testado), os
    desvios do padrão que você viu e não corrigiu e os riscos que restam.
+7. **Sugerir o commit e perguntar quem faz** (a IA ou o usuário), com a mensagem e o melhor caminho de branch, commit,
+   push e PR, como em [commits.md](commits.md).
 
 Trabalho fora dos planos segue o mesmo caminho, sem status, e é registrado no registro geral ([record.md](record.md)).
 Fora do plano, uma correção pequena e reversível pode ir direto — sempre pelas ferramentas de edição, para o usuário
@@ -50,7 +51,8 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
   e `--all`. Comando que
   gera ou altera arquivos (gerador de migration, formatador, instalador de pacote) e arquivo que a ferramenta de
   edição não produz (a planilha `.xlsx`, por exemplo) entram na proposta com o comando escrito; o usuário roda ele
-  mesmo ou dá o "ok" para a IA rodar.
+  mesmo ou dá o "ok" para a IA rodar. Branch, commit, push e PR seguem [commits.md](commits.md): a IA só os roda quando
+  o usuário responde que é ela quem faz.
 - **Apagar ou mover arquivo** (renomear também é mover): avise qual arquivo e por quê, e espere o "ok" antes, mesmo
   que a proposta aprovada já o previsse. Com o "ok", mover/renomear (`git mv`, para preservar o histórico do git) ou
   apagar pode ser feito pelo usuário ou por comando no terminal aprovado por ele.
@@ -67,5 +69,6 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
 - mudar uma regra do `<ARCHITECTURE>`, do `<CONVENTIONS>` ou do `<DOCS>BUSINESS-RULES.md` (inclusive uma
   permissão), ou uma decisão deliberada;
 - ir além do trecho que a tarefa toca (migrar o legado vizinho, por exemplo);
-- fazer commit, criar branch ou dar push: isso o usuário faz.
+- criar branch, fazer commit, dar push ou abrir PR: pergunte quem faz, a cada commit ([commits.md](commits.md)). Merge,
+  tag e Release são sempre do usuário.
 

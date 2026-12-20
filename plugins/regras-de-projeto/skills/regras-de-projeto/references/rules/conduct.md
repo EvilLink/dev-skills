@@ -20,8 +20,8 @@
   implementação".
 - **Dúvida no próprio diff:** ao recusar uma alteração, o usuário pode fazer uma pergunta. Responda à dúvida antes de
   reenviar a alteração.
-- **Fim de um item:** termine o item, com o registro e a mensagem de commit, e espere. Não adiante a próxima proposta:
-  quem diz quando seguir é o usuário.
+- **Fim de um item:** termine o item, com o registro, a sugestão de commit e a pergunta de quem faz
+  ([commits.md](commits.md)), e espere. Não adiante a próxima proposta: quem diz quando seguir é o usuário.
 - **Decisões deliberadas** do `<ARCHITECTURE>` (o que se afasta do padrão de propósito): avise quando a proposta
   esbarrar nelas, sem "corrigi-las".
 - **Ponto em aberto** do `<PLAN>-PENDING.md` (módulo A) ou do `<DOCS>PENDING.md` não se resolve por conta própria:

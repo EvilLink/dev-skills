@@ -81,7 +81,7 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
   criado ou encerrado, [plans.md](plans.md)): reescreva o Avanço total e acrescente ou atualize a linha do dia
   ([counting.md](counting.md), "Projeto inteiro"). Rode `<PY> <DOCS>count_progress.py --all`: tem de dar "Confere",
   sem avisos. Projeto ainda sem plano não tem esse arquivo.
-- Se ficou algo sem commit, sugira a mensagem de commit do que ficou pendente ([commits.md](commits.md)).
+- Se ficou algo sem commit, sugira o commit do que ficou pendente e pergunte quem faz ([commits.md](commits.md)).
 
 ## Como escrever uma entrada
 

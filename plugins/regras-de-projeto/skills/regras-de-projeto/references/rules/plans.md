@@ -40,7 +40,7 @@ módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só val
    para `[Planos](#planos)`). Na mesma mudança, a linha do plano entra no Avanço total do `<DOCS>PROGRESS.md`; no
    primeiro plano do projeto, crie esse arquivo ([../documents.md](../documents.md), seção 13).
 6. Rode `<PY> <DOCS>count_progress.py --plan <PLAN>` e `--all`: os dois têm de dar "Confere", sem avisos.
-7. Informe os arquivos criados e sugira a mensagem de commit. Não faça o commit.
+7. Informe os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Se o plano nasce de uma versão do `<DOCS>ROADMAP.md`, troque o **Status** dela para `Plano aberto` e ponha o link do
 plano; o texto das `### Notas` dos itens vai para o plano ([roadmap.md](roadmap.md)).

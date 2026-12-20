@@ -44,7 +44,9 @@ Este arquivo só tem o que precisa valer antes de abrir os outros. Em caso de d�
 ## Regras essenciais
 
 **Trabalho**
-- Nada é implementado sem o "ok" do usuário. Commit, branch e push são dele; a IA sugere a mensagem.
+- Nada é implementado sem o "ok" do usuário.
+- Branch, commit, push e PR: a IA sugere a mensagem e o caminho e pergunta quem faz, ela ou o usuário. Nunca direto na
+  `develop` nem na `main`. O merge é sempre do usuário.
 - Alterar arquivos só pelas ferramentas de edição da IA, para cada mudança aparecer como diff na IDE e o usuário
   aceitar ou recusar; nunca por script ou terminal.
 - Não leia documentos inteiros: busque no arquivo ou leia só as linhas e seções de que precisa.

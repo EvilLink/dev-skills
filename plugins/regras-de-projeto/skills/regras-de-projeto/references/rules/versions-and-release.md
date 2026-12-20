@@ -1,4 +1,4 @@
-# Regras: branches, versões e lançamento
+# Regras: versões e lançamento
 
 **Para:** ler ao preparar ou lançar uma versão, ou ao montar o workflow de lançamento. Vale direto deste skill: não é
 copiado para o projeto. O `CHANGELOG.md` do projeto tem só as versões (modelo em [../repository.md](../repository.md),
@@ -7,16 +7,18 @@ seção 3); os dados do projeto que o lançamento usa (a fonte da versão e o wo
 
 ## Branches e versões
 
-- **Branches:** `develop` no dia a dia; a `main` só recebe PR de `release/vX.Y.Z` (criada da `develop`) ou de
-  `hotfix/vX.Y.Z` (criada da `main`). Depois do lançamento, a `main` volta para a `develop`.
+- **Branches do lançamento:** a `main` só recebe PR de `release/vX.Y.Z` (criada da `develop`) ou de `hotfix/vX.Y.Z`
+  (criada da `main`). Depois do lançamento, a `main` volta para a `develop`. O fluxo inteiro e as branches de trabalho
+  (`feat/`, `fix/`...), que chegam à `develop` por PR, estão em [commits.md](commits.md#branches).
 - **Versão:** SemVer (`MAIOR.MENOR.CORREÇÃO`), com uma única fonte da verdade: o arquivo de projeto ou de pacote que a
   ferramenta de build lê ("Fonte da versão", nos "Dados do projeto"). Ela só sobe na branch `release/vX.Y.Z` ou
   `hotfix/vX.Y.Z`.
 
 ## Como lançar uma versão
 
-O roteiro de quem lança. Cada passo que muda arquivo segue [item-flow.md](item-flow.md); branch, commit, PR e merge
-são do usuário: a IA prepara os arquivos e diz o próximo passo.
+O roteiro de quem lança. Cada passo que muda arquivo segue [item-flow.md](item-flow.md). Em branch, commit, push e PR,
+a IA diz o próximo passo e pergunta quem faz ([commits.md](commits.md)); o merge, a tag e a Release são do usuário (ou
+do workflow).
 
 1. Crie a branch `release/vX.Y.Z` a partir da `develop` (correção urgente: `hotfix/vX.Y.Z` a partir da `main`).
 2. Nela, atualize:
@@ -29,7 +31,7 @@ são do usuário: a IA prepara os arquivos e diz o próximo passo.
 3. Abra a PR para a `main`. O workflow de lançamento confere a branch, a versão (maior que a última tag), a seção do
    CHANGELOG, o badge e o build. Nada é lançado na PR.
 4. Mescle a PR. O workflow gera os artefatos de distribuição, cria a tag `vX.Y.Z` e a Release com as notas da seção.
-5. Leve a `main` de volta para a `develop`, para a versão e o CHANGELOG seguirem juntos.
+5. Leve a `main` de volta para a `develop`, por PR, para a versão e o CHANGELOG seguirem juntos.
 
 Projeto sem workflow de lançamento: os passos 3 e 4 viram "abra a PR, mescle e crie a tag `vX.Y.Z` e a Release com as
 notas da seção". Os títulos das seções seguem o formato `## [X.Y.Z] - AAAA-MM-DD`: o workflow acha as notas da versão

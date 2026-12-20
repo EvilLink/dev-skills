@@ -50,7 +50,7 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
     planilha"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
     pré-requisito do `AGENTS.md`, como no modelo: é a versão mínima do skill que o projeto exige.
-12. **Informe** os arquivos criados e sugira a mensagem de commit ([commits.md](commits.md)). Não faça o commit.
+12. **Informe** os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Projeto ainda sem plano de itens (pequeno ou começando): `AGENTS.md`, `README.md`, `CHANGELOG.md`, o
 `<DOCS>INDEX.md`, o `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`), o `<ARCHITECTURE>`,

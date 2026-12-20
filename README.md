@@ -5,7 +5,7 @@
 Catálogo de plugins e skills reutilizáveis para padronizar **governança de repositórios**, **arquitetura de software** e **regras de TDD** com agentes de IA, empacotados de forma independente para você instalar apenas o que precisa — ou combiná-los no mesmo projeto.
 
 <!-- Badges estáticos: atualizar as versões/revisões a cada atualização das skills -->
-[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.2.1%20(19%2F12%2F2026%20rev.%203)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
+[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.3.0%20(20%2F12%2F2026%20rev.%201)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
 [![arquitetura-ddd-n-layered](https://img.shields.io/badge/arquitetura--ddd--n--layered-1.0.0%20(18%2F12%2F2026%20rev.%201)-0969da)](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)
 [![regras-de-tdd](https://img.shields.io/badge/regras--de--tdd-1.0.0%20(19%2F12%2F2026%20rev.%201)-d97706)](plugins/regras-de-tdd/skills/regras-de-tdd/SKILL.md)
 
@@ -47,7 +47,7 @@ O **dev-skills** é um marketplace de plugins para Claude Code e agentes compat�
 
 | Plugin / Skill | Versão | Revisão do padrão | Foco |
 |---|---|---|---|
-| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.2.1` | `19/12/2026, rev. 3` | Governança de repositórios e fluxo de trabalho com agentes de IA |
+| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.3.0` | `20/12/2026, rev. 1` | Governança de repositórios e fluxo de trabalho com agentes de IA |
 | **[`arquitetura-ddd-n-layered`](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)** | `1.0.0` | `18/12/2026, rev. 1` | Arquitetura de referência DDD pragmático + N-Layered e checklists por camada |
 | **[`regras-de-tdd`](plugins/regras-de-tdd/skills/regras-de-tdd/SKILL.md)** | `1.0.0` | `19/12/2026, rev. 1` | Criação das regras de TDD próprias de cada projeto |
 
@@ -56,7 +56,8 @@ O **dev-skills** é um marketplace de plugins para Claude Code e agentes compat�
 Em vez de copiar manuais extensos de processo para dentro de cada repositório — que envelhecem separados — **as regras de trabalho vivem exclusivamente nesta skill**. Cada projeto guarda apenas o que é próprio dele (`ARCHITECTURE.md`, `CONVENTIONS.md`, `BUSINESS-RULES.md`) e o acompanhamento vivo (planos em `docs/plans/`, histórico, logs, pendências e avanço), declarando `regras-de-projeto` como pré-requisito no topo do `AGENTS.md`.
 
 - 🧭 **Fonte única de governança** — 16 módulos de regras em `references/rules/` (princípios, racional, montagem, sessão, fluxo por item, conduta, registro, status, commits, múltiplos planos, roadmap, contagem, planilhas, memória, código e releases).
-- 🤝 **Onze princípios inegociáveis** — Nada sem o "ok" do usuário, um item por vez com ID estável, registro apenas acrescentado, cada informação em um lugar só, conta auditada por script, decisões datadas sem rediscussão, commit do usuário e documento como fonte da verdade.
+- 🤝 **Onze princípios inegociáveis** — Nada sem o "ok" do usuário, um item por vez com ID estável, registro apenas acrescentado, cada informação em um lugar só, conta auditada por script, decisões datadas sem rediscussão, usuário escolhe quem faz o commit (ele ou a IA) e documento como fonte da verdade.
+- 🌿 **Fluxo de Git definido** — `feat/`, `fix/`, `docs/`... → `develop` → `release/vX.Y.Z` → `main`, sempre por PR. A cada commit, a IA sugere a mensagem e o melhor caminho de branch, push e PR.
 - 🗂️ **Gestão de múltiplos planos (`docs/plans/<PLAN>/`)** — Suporte a planos simultâneos ou sequenciais, com módulos opcionais para **Pendências (Módulo A)**, **Itens Adiados (Módulo B)** e **Painel em Planilha `.xlsx` (Módulo C)**.
 - 📄 **Modelos prontos** — Templates para `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `README.md`, `CHANGELOG.md`, PR, `INDEX.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `BUSINESS-RULES.md` e `CUSTOM-RULES.md`.
 - 🔢 **Auditoria automática de progresso (`count_progress.py`)** — Script em Python puro que confere tabelas de fases, itens adicionados depois, pendências, pontos em aberto e avanço diário por plano (`--plan`) ou no projeto inteiro (`--all`).
@@ -117,7 +118,7 @@ dev-skills/
 ├── .claude-plugin/
 │   └── marketplace.json                               # Manifesto do marketplace (evillink) com os 3 plugins
 ├── plugins/
-│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.2.1)
+│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.3.0)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json
 │   │   └── skills/
@@ -135,14 +136,14 @@ dev-skills/
 │   │           │       ├── conduct.md                 # Conduta e comunicação nas conversas
 │   │           │       ├── record.md                  # Registro em planos, registro geral e "Para o padrão"
 │   │           │       ├── status-and-columns.md      # Status válidos e colunas das tabelas de plano
-│   │           │       ├── commits.md                 # Formato e regras para sugestão de commits
+│   │           │       ├── commits.md                 # Commits (mensagem e quem faz), fluxo de branches e PR
 │   │           │       ├── plans.md                   # Múltiplos planos, prefixos de ID, criação e encerramento
 │   │           │       ├── roadmap.md                 # Gestão de versões futuras e ideias sem versão
 │   │           │       ├── counting.md                # Regras de contagem de avanço e uso do script
 │   │           │       ├── spreadsheet.md             # Modelos e preenchimento das planilhas .xlsx
 │   │           │       ├── memory.md                  # O que guardar (ou não) na memória da ferramenta de IA
 │   │           │       ├── code.md                    # Regras gerais de escrita e revisão de código
-│   │           │       └── versions-and-release.md    # Branches, SemVer, changelog e workflow de release
+│   │           │       └── versions-and-release.md    # SemVer, changelog, lançamento e workflow de release
 │   │           └── scripts/
 │   │               └── count_progress.py              # Script base copiado para docs/count_progress.py nos projetos
 │   ├── arquitetura-ddd-n-layered/                     # Plugin 2 — Arquitetura DDD + N-Layered (v1.0.0)
@@ -268,7 +269,7 @@ meu-projeto/
 | Módulo | Versão / Revisão | Status |
 |---|---|---|
 | Manifesto do marketplace (`.claude-plugin/marketplace.json`) | `evillink` (3 plugins) | ✅ Concluído |
-| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.2.1` (`19/12/2026, rev. 3`) | ✅ Concluído |
+| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.3.0` (`20/12/2026, rev. 1`) | ✅ Concluído |
 | Plugin `arquitetura-ddd-n-layered` (camadas, DDD pragmático, nomes e checklists) | `1.0.0` (`18/12/2026, rev. 1`) | ✅ Concluído |
 | Plugin `regras-de-tdd` (investigação, catálogo de regras e modelo do `TESTING.md`) | `1.0.0` (`19/12/2026, rev. 1`) | ✅ Concluído |
 

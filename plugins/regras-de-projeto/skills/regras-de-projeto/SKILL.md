@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 19/12/2026, revisão 3.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 20/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
@@ -44,8 +44,8 @@ já montado".
 Os onze princípios do padrão estão em [references/rules/principles.md](references/rules/principles.md): leia-os
 antes de qualquer trabalho num projeto. Em resumo: nada sem o "ok" do usuário; um item por vez, com ID estável;
 registro só acrescentado; cada informação num lugar só; a conta é do script; decisão com data, origem e alternativas,
-sem rediscutir; commit é do usuário; o documento é a fonte da verdade; a solução mais simples que funciona; o escopo é
-o do item; datas absolutas. O motivo de cada regra está em [references/rules/rationale.md](references/rules/rationale.md):
+sem rediscutir; quem faz o commit é escolha do usuário; o documento é a fonte da verdade; a solução mais simples que
+funciona; o escopo é o do item; datas absolutas. O motivo de cada regra está em [references/rules/rationale.md](references/rules/rationale.md):
 consulte-o antes de propor mudar ou simplificar uma delas.
 
 ## Idioma e formatos
@@ -136,20 +136,20 @@ de o skill carregar.
 | Conduta nas conversas | [rules/conduct.md](references/rules/conduct.md) | Ao trabalhar com o usuário num projeto |
 | Registro: onde, quando e como registrar (planos e registro geral), pendências e "Para o padrão" | [rules/record.md](references/rules/record.md) | Depois de cada implementação, no fim da sessão, ao registrar uma decisão ou pendência e no começo da sessão |
 | Status e colunas do plano | [rules/status-and-columns.md](references/rules/status-and-columns.md) | Ao criar ou mudar itens do plano |
-| Mensagem de commit | [rules/commits.md](references/rules/commits.md) | Ao sugerir um commit |
+| Commit (mensagem e quem faz), fluxo de branches e PR | [rules/commits.md](references/rules/commits.md) | Ao sugerir um commit, criar uma branch ou abrir uma PR |
 | Vários planos: IDs com prefixo, novo plano, encerrar | [rules/plans.md](references/rules/plans.md) | Com mais de um plano, ao criar um plano novo ou ao encerrar um |
 | Roadmap: versões futuras e ideias sem versão | [rules/roadmap.md](references/rules/roadmap.md) | Antes de propor uma funcionalidade nova, ao abrir ou encerrar um plano e ao lançar uma versão |
 | Contagem do avanço (de cada plano e do projeto inteiro) e o script | [rules/counting.md](references/rules/counting.md) | Ao atualizar o avanço, instalar o script ou quando ele não encontrar um arquivo |
 | Planilhas: a do plano e a do projeto inteiro, passo a passo de quem preenche e modelos | [rules/spreadsheet.md](references/rules/spreadsheet.md) | Se o projeto tiver ou quiser uma planilha |
 | Memória da IA | [rules/memory.md](references/rules/memory.md) | Ao guardar algo na memória da ferramenta |
 | Código | [rules/code.md](references/rules/code.md) | Antes de escrever ou revisar código |
-| Branches, versões, como lançar uma versão e o workflow de lançamento | [rules/versions-and-release.md](references/rules/versions-and-release.md) | Ao preparar ou lançar uma versão, ou ao montar o workflow |
+| Versões, como lançar uma versão e o workflow de lançamento | [rules/versions-and-release.md](references/rules/versions-and-release.md) | Ao preparar ou lançar uma versão, ou ao montar o workflow |
 
 ## Onde está cada coisa
 
 | Para | Leia |
 |---|---|
-| Regras de trabalho (princípios, motivos, montagem, sessão, fluxo, registro, conduta, status, commit, planos, roadmap, contagem, planilha, memória, código, versões) | `references/rules/`, pela tabela de "Regras de trabalho" |
+| Regras de trabalho (princípios, motivos, montagem, sessão, fluxo, registro, conduta, status, commit, branches e PR, planos, roadmap, contagem, planilha, memória, código, versões) | `references/rules/`, pela tabela de "Regras de trabalho" |
 | Criar README, CHANGELOG, AGENTS.md, CLAUDE.md, .gitignore e o modelo de PR | [references/repository.md](references/repository.md) |
 | Criar ou manter INDEX.md, ROADMAP.md, o registro geral (HISTORY.md, LOG.md, PENDING.md), ARCHITECTURE.md, CONVENTIONS.md, BUSINESS-RULES.md, CUSTOM-RULES.md e os arquivos de cada plano (plano, pendências, histórico, log e avanço), com os modelos de entrada | [references/documents.md](references/documents.md) |
 | Contar o avanço de um plano (`--plan`) ou do projeto inteiro (`--all`) | `scripts/count_progress.py`, criado no `docs/` do projeto |
