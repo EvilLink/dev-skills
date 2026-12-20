@@ -23,8 +23,8 @@ nos "Dados do plano" do `<PLAN>.md`.
 6. **Toda decisão é registrada com data e origem** ("decisão do usuário em 12/12/2026"), com as alternativas
    descartadas e, se ela mudou, o que valia antes. **Decisão registrada não é rediscutida** sem o usuário pedir.
 7. **Quem faz o commit é escolha do usuário.** A IA sugere a mensagem e o melhor caminho (branch, commit, push e PR) e
-   pergunta quem faz: ela ou ele. Nunca troca, cria ou apaga branch, faz commit ou dá push sem consultá-lo antes. O
-   merge é sempre do usuário. ([commits.md](commits.md)).
+   pergunta quem faz: ela ou ele. Nunca troca, cria ou apaga branch, faz commit, dá push, abre ou mescla PR, nem cria
+   tag ou Release sem consultá-lo antes. ([commits.md](commits.md)).
 8. **O documento é a fonte da verdade, não o código.** Código antigo pode ser legado; o exemplo a seguir está no
    `<ARCHITECTURE>` e no `<CONVENTIONS>`, e a regra de negócio no `BUSINESS-RULES.md`; assim ninguém (pessoa ou IA)
    copia o erro. Regra nova **do projeto** (arquitetura, convenção, negócio) vai na hora para o documento do assunto,

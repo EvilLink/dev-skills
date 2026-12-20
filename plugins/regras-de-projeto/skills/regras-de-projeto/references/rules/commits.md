@@ -6,10 +6,10 @@ projeto. O lançamento de uma versão (`release/` e `hotfix/`) está em
 
 ## Nada no git sem consultar o usuário
 
-**Nunca troque, crie ou apague branch, faça commit ou dê push sem consultar o usuário antes.** Vale para qualquer
-comando do git que altere o repositório, local ou remoto, inclusive os que parecem inofensivos (`git switch` com tudo
-commitado, apagar uma branch já mesclada, `git stash`). Sem consultar, só os de leitura: `git status`, `git log`,
-`git diff`, `git branch --show-current`.
+**Nunca troque, crie ou apague branch, faça commit, dê push, abra ou mescle PR, nem crie tag ou Release sem consultar o
+usuário antes.** Vale para qualquer comando do git ou do GitHub (`gh`) que altere o repositório, local ou remoto,
+inclusive os que parecem inofensivos (`git switch` com tudo commitado, apagar uma branch já mesclada, `git stash`). Sem
+consultar, só os de leitura: `git status`, `git log`, `git diff`, `git branch --show-current`.
 
 Consultar é dizer o que vai ser feito e em qual branch, e esperar a resposta. O "ok" para implementar um item não
 autoriza nada no git, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no caminho apresentado,
@@ -17,8 +17,9 @@ pergunte de novo.
 
 ## Sugerir o commit e perguntar quem faz
 
-A IA sugere o commit e **pergunta quem faz: ela ou o usuário**. Antes de sugerir, confira o `git status`, a branch atual e o `git log`, para a mensagem cobrir
-tudo o que entra no commit (inclusive o que ficou de sessões anteriores) e não repetir o que já foi commitado.
+A IA sugere o commit e **pergunta quem faz: ela ou o usuário**. Antes de sugerir, confira o `git status`, a branch
+atual e o `git log`, para a mensagem cobrir tudo o que entra no commit (inclusive o que ficou de sessões anteriores) e
+não repetir o que já foi commitado.
 
 A sugestão tem sempre, nesta ordem:
 
@@ -39,8 +40,10 @@ A sugestão tem sempre, nesta ordem:
   nome (nunca `git add .`), confira que nenhum segredo entra e, no fim, informe o hash, a branch e o link da PR. Se um
   comando falhar ou houver conflito, pare e pergunte.
 - **Se for o usuário:** a IA não roda nada; os comandos e a mensagem da sugestão bastam para ele seguir.
-- **Sempre do usuário:** o merge da PR e a criação da tag e da Release. `push --force`, reescrever commit já enviado e
-  apagar branch não mesclada só com um pedido explícito dele.
+- **Merge da PR, tag e Release** seguem a mesma regra, cada um com a sua pergunta, na hora dele: o "ok" para o commit
+  ou para a PR não os inclui. Ao perguntar, diga o que a ação dispara (o merge na `main` pode lançar a versão pelo
+  workflow).
+- **Só com pedido explícito do usuário:** `push --force`, reescrever commit já enviado e apagar branch não mesclada.
 
 ## Branches
 

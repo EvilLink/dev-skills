@@ -16,9 +16,9 @@ seção 3); os dados do projeto que o lançamento usa (a fonte da versão e o wo
 
 ## Como lançar uma versão
 
-O roteiro de quem lança. Cada passo que muda arquivo segue [item-flow.md](item-flow.md). Em branch, commit, push e PR,
-a IA diz o próximo passo e pergunta quem faz ([commits.md](commits.md)); o merge, a tag e a Release são do usuário (ou
-do workflow).
+O roteiro de quem lança. Cada passo que muda arquivo segue [item-flow.md](item-flow.md). Em branch, commit, push, PR,
+merge, tag e Release, a IA diz o próximo passo e pergunta quem faz ([commits.md](commits.md)). Com workflow de
+lançamento, a tag e a Release são dele, e quem autoriza o merge na `main` autoriza o lançamento: diga isso ao perguntar.
 
 1. Crie a branch `release/vX.Y.Z` a partir da `develop` (correção urgente: `hotfix/vX.Y.Z` a partir da `main`).
 2. Nela, atualize:

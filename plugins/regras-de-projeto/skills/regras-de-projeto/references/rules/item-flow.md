@@ -51,8 +51,8 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
   e `--all`. Comando que
   gera ou altera arquivos (gerador de migration, formatador, instalador de pacote) e arquivo que a ferramenta de
   edição não produz (a planilha `.xlsx`, por exemplo) entram na proposta com o comando escrito; o usuário roda ele
-  mesmo ou dá o "ok" para a IA rodar. Branch, commit, push e PR seguem [commits.md](commits.md): a IA só os roda quando
-  o usuário responde que é ela quem faz.
+  mesmo ou dá o "ok" para a IA rodar. Branch, commit, push, PR, merge, tag e Release seguem
+  [commits.md](commits.md): a IA só os faz quando o usuário responde que é ela quem faz.
 - **Apagar ou mover arquivo** (renomear também é mover): avise qual arquivo e por quê, e espere o "ok" antes, mesmo
   que a proposta aprovada já o previsse. Com o "ok", mover/renomear (`git mv`, para preservar o histórico do git) ou
   apagar pode ser feito pelo usuário ou por comando no terminal aprovado por ele.
@@ -69,6 +69,6 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
 - mudar uma regra do `<ARCHITECTURE>`, do `<CONVENTIONS>` ou do `<DOCS>BUSINESS-RULES.md` (inclusive uma
   permissão), ou uma decisão deliberada;
 - ir além do trecho que a tarefa toca (migrar o legado vizinho, por exemplo);
-- trocar, criar ou apagar branch, fazer commit, dar push ou abrir PR: pergunte quem faz, a cada commit
-  ([commits.md](commits.md)). Merge, tag e Release são sempre do usuário.
+- trocar, criar ou apagar branch, fazer commit, dar push, abrir ou mesclar PR, criar tag ou Release: pergunte quem faz,
+  a cada vez ([commits.md](commits.md)).
 
