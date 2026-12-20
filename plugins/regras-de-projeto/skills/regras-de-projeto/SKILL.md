@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 20/12/2026, revisão 4.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 20/12/2026, revisão 5.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
@@ -44,7 +44,7 @@ já montado".
 Os onze princípios do padrão estão em [references/rules/principles.md](references/rules/principles.md): leia-os
 antes de qualquer trabalho num projeto. Em resumo: nada sem o "ok" do usuário; um item por vez, com ID estável;
 registro só acrescentado; cada informação num lugar só; a conta é do script; decisão com data, origem e alternativas,
-sem rediscutir; quem faz o commit é escolha do usuário, e nada muda no git sem consultá-lo; o documento é a fonte da verdade; a solução mais simples que
+sem rediscutir; quem faz o commit é escolha do usuário, e nada muda no versionamento sem consultá-lo; o documento é a fonte da verdade; a solução mais simples que
 funciona; o escopo é o do item; datas absolutas. O motivo de cada regra está em [references/rules/rationale.md](references/rules/rationale.md):
 consulte-o antes de propor mudar ou simplificar uma delas.
 

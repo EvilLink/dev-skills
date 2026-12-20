@@ -4,15 +4,18 @@
 projeto. O lançamento de uma versão (`release/` e `hotfix/`) está em
 [versions-and-release.md](versions-and-release.md).
 
-## Nada no git sem consultar o usuário
+## Nada no versionamento sem consultar o usuário
 
 **Nunca troque, crie ou apague branch, faça commit, dê push, abra ou mescle PR, nem crie tag ou Release sem consultar o
-usuário antes.** Vale para qualquer comando do git ou do GitHub (`gh`) que altere o repositório, local ou remoto,
-inclusive os que parecem inofensivos (`git switch` com tudo commitado, apagar uma branch já mesclada, `git stash`). Sem
-consultar, só os de leitura: `git status`, `git log`, `git diff`, `git branch --show-current`.
+usuário antes.** Vale para qualquer sistema de versionamento (Git, Mercurial, SVN...) e qualquer serviço que hospede o
+repositório (GitHub, GitLab, Bitbucket, Azure DevOps...), por comando, API, site ou integração, e para toda ação que
+altere o repositório, local ou remoto, inclusive as que parecem inofensivas (`git switch` com tudo commitado, apagar uma
+branch já mesclada, `git stash`). Sem consultar, só as de leitura, como `git status`, `git log`, `git diff` e
+`git branch --show-current`. Os comandos deste arquivo são do Git; em outro sistema, vale o equivalente (a PR é a *merge
+request* do GitLab, por exemplo).
 
 Consultar é dizer o que vai ser feito e em qual branch, e esperar a resposta. O "ok" para implementar um item não
-autoriza nada no git, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no caminho apresentado,
+autoriza nada no versionamento, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no caminho apresentado,
 pergunte de novo.
 
 ## Sugerir o commit e perguntar quem faz
