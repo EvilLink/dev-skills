@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 20/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 20/12/2026, revisão 2.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é

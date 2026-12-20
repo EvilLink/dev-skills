@@ -60,8 +60,9 @@ Também é um item: proponha e espere o "ok".
    dd/mm/aaaa". Sem `BUSINESS-RULES.md` no projeto, ele é criado neste passo (atualizando `Existe?` para `Sim` e o link
    no `<DOCS>INDEX.md`). Do mesmo jeito, as pendências e os pontos em aberto do `<PLAN>-PENDING.md` que continuam
    valendo vão para o `<DOCS>PENDING.md` ([record.md](record.md)).
-4. Na tabela "Planos" do `<DOCS>INDEX.md`, o status vira "Encerrado em dd/mm/aaaa", e no Avanço total do
-   `<DOCS>PROGRESS.md` também. O plano continua contando no `--all`.
+4. Na tabela "Planos" do `<DOCS>INDEX.md`, o status vira "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", e no
+   Avanço total do `<DOCS>PROGRESS.md` também. A data de início que já estava no status é mantida, nunca substituída
+   pela de encerramento. O plano continua contando no `--all`.
 5. Acrescente no fim do `<PLAN>-LOG.md` a última entrada, "Plano encerrado", com o avanço final.
 6. Ideias para versões futuras: o usuário decide quais viram um plano novo. As outras ficam no `<DOCS>ROADMAP.md`
    ([roadmap.md](roadmap.md)).

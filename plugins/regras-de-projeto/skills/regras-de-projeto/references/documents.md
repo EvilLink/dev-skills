@@ -565,7 +565,8 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
   que cobrem arquivos por plano (`<PLAN>.md`…, `<PLAN>-PENDING.md`, `<PLAN>-PROGRESS.xlsx`), aponte para a seção
   `[Planos](#planos)` quando `Existe?` for `Sim` (os links diretos de cada arquivo ficam em `## Plano <PLAN>: <GOAL>`).
 - **Tabela "Planos":** uma linha por plano, ativo ou encerrado, na ordem em que começaram. O status é "Ativo desde
-  dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa"; é o único lugar do status de um plano (o `AGENTS.md` aponta para cá).
+  dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", que mantém a data de início; é o único lugar do
+  status de um plano (o `AGENTS.md` aponta para cá).
 - Cada plano tem a sua seção "Plano <PLAN>: <GOAL>", com todos os arquivos do modelo (obrigatórios e opcionais de
   módulo), também depois de encerrado. Projeto ainda sem plano: a seção `## Planos` fica sem tabela (ex.: "Nenhum plano
   aberto ainda."), sem seções `## Plano <PLAN>`, e as linhas de planos, `PROGRESS.md`, `PROGRESS.xlsx` e
