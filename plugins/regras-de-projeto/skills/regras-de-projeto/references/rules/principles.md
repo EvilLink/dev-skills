@@ -15,7 +15,7 @@ nos "Dados do plano" do `<PLAN>.md`.
 4. **Cada informação fica num lugar só:** o status no plano, as decisões no histórico, onde parou no log, os números
    no arquivo de avanço, a versão no arquivo do projeto, as pendências no `<PLAN>-PENDING.md` (as que não são de um
    plano, no `<DOCS>PENDING.md`; [record.md](record.md)) e as regras no
-   documento do assunto (trabalho neste skill — com eventuais divergências permanentes do projeto no
+   documento do assunto (trabalho neste skill — com as regras próprias do projeto, se houver, no
    `<DOCS>CUSTOM-RULES.md` —, arquitetura no `<ARCHITECTURE>`, convenções no `<CONVENTIONS>`, regras de negócio que
    valem sempre no `BUSINESS-RULES.md`). Os outros arquivos apontam para lá, e o `<DOCS>INDEX.md` diz onde está cada
    assunto.
@@ -29,11 +29,9 @@ nos "Dados do plano" do `<PLAN>.md`.
 8. **O documento é a fonte da verdade, não o código.** Código antigo pode ser legado; o exemplo a seguir está no
    `<ARCHITECTURE>` e no `<CONVENTIONS>`, e a regra de negócio no `BUSINESS-RULES.md`; assim ninguém (pessoa ou IA)
    copia o erro. Regra nova **do projeto** (arquitetura, convenção, negócio) vai na hora para o documento do assunto,
-   e o assunto, para o `<DOCS>INDEX.md`. Regra nova **de trabalho** vale para todos os projetos: vai para a seção
-   "Para o padrão" do `<DOCS>PENDING.md`, e entra neste skill na próxima atualização dele. O `AGENTS.md` só tem o
-   pré-requisito, o ponteiro para o índice e as regras que precisam valer antes de abrir os outros arquivos;
-   divergências permanentes do projeto em relação ao skill ficam no `<DOCS>CUSTOM-RULES.md` (opcional, listado no
-   `<DOCS>INDEX.md`).
+   e o assunto, para o `<DOCS>INDEX.md`. Regra nova **de trabalho**, que diverge deste skill ou que ele não prevê, vai
+   para o `<DOCS>CUSTOM-RULES.md` (opcional, listado no `<DOCS>INDEX.md`) e vale só naquele projeto. O `AGENTS.md` só
+   tem o pré-requisito, o ponteiro para o índice e as regras que precisam valer antes de abrir os outros arquivos.
 9. **Vale a solução mais simples que funciona.** Cada peça nova (tabela, pasta, abstração, trava, cache) se justifica
    por um uso concreto do sistema real.
 10. **O escopo é o do item.** Não se altera além do trecho que o item toca; os desvios vistos e não corrigidos são

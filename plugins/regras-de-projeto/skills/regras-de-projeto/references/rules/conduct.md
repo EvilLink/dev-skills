@@ -46,13 +46,10 @@
     e na entrada do histórico/log (`<PLAN>-HISTORY.md` / `<PLAN>-LOG.md` ou `<DOCS>HISTORY.md` / `<DOCS>LOG.md`), sem
     criar regra permanente no `<DOCS>CUSTOM-RULES.md` nem alterar o `AGENTS.md`. Se o ajuste pontual alterar uma regra
     já registrada no `<DOCS>CUSTOM-RULES.md`, acrescente na linha dela o link para o `HISTORY`/`LOG` dessa alteração.
-  - **Deste projeto** (ajuste permanente neste repositório): registre no `<DOCS>CUSTOM-RULES.md` (criando o arquivo e
+  - **Deste projeto** (regra permanente neste repositório): registre no `<DOCS>CUSTOM-RULES.md` (criando o arquivo e
     atualizando o `INDEX.md` para `Sim` com link se for o primeiro, sem alterar o `AGENTS.md`; modelo em
     [../documents.md](../documents.md), seção 14), **sempre apontando para a entrada do `HISTORY`/`LOG` que criou ou
-    alterou o desvio (seja ajuste permanente ou pontual)**, e registre a decisão completa no `<DOCS>HISTORY.md` (ou
+    alterou a regra (seja ajuste permanente ou pontual)**, e registre a decisão completa no `<DOCS>HISTORY.md` (ou
     `<PLAN>-HISTORY.md`).
-  - **Para todos os projetos** (caso não previsto ou melhoria do padrão): anote em "Para o padrão" do
-    `<DOCS>PENDING.md` ([record.md](record.md)).
-- **Preferência nova do usuário que se repete** vira regra do padrão, e vale para todos os projetos: com o "ok" dele,
-  anote-a na seção "Para o padrão" do `<DOCS>PENDING.md`, e ela entra neste skill na próxima atualização. Até lá,
-  siga a preferência anotada.
+- **Preferência nova do usuário que se repete**, ou caso que o skill não prevê, vira regra do projeto: com o "ok" dele,
+  registre-a no `<DOCS>CUSTOM-RULES.md`, como em "Deste projeto", acima, e siga-a desde já.

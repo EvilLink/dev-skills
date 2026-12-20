@@ -1,9 +1,9 @@
 # Regras: registro
 
-**Para:** ler depois de cada implementação, no fim da sessão, ao registrar uma decisão ou uma pendência e no começo
-da sessão (a seção "Para o padrão"). Vale direto deste skill: não é copiado para o projeto. Os modelos dos arquivos e
-das entradas estão em [../documents.md](../documents.md); aqui ficam as regras de onde, quando e como registrar, para
-os planos e para o registro geral.
+**Para:** ler depois de cada implementação, no fim da sessão e ao registrar uma decisão ou uma pendência. Vale direto
+deste skill: não é copiado para o projeto. Os modelos dos arquivos e das entradas estão em
+[../documents.md](../documents.md); aqui ficam as regras de onde, quando e como registrar, para os planos e para o
+registro geral.
 
 ## Onde registrar
 
@@ -12,7 +12,7 @@ os planos e para o registro geral.
 | O que mudou e as decisões | `<PLAN>-HISTORY.md` | `<DOCS>HISTORY.md` |
 | Onde parou e o "Ao retomar" | `<PLAN>-LOG.md` | `<DOCS>LOG.md` |
 | Pendências e pontos em aberto | `<PLAN>-PENDING.md` (módulo A) | `<DOCS>PENDING.md` |
-| Regra ou preferência nova de trabalho | — | `<DOCS>PENDING.md`, seção "Para o padrão" |
+| Regra ou preferência nova de trabalho | `<DOCS>CUSTOM-RULES.md` ([conduct.md](conduct.md)) | `<DOCS>CUSTOM-RULES.md` |
 | Avanço | `<PLAN>-PROGRESS.md` | `<DOCS>PROGRESS.md` (projeto inteiro: todos os planos + registro geral) |
 
 - **Trabalho de um plano** é o que serve ao objetivo de um plano ativo: vai só para os arquivos dele.
@@ -65,7 +65,7 @@ sair. Os arquivos do plano e o script não mudam.
 
 Uma escolha do usuário que não muda arquivo nenhum agora (uma regra de trabalho do projeto, uma escolha para o
 sistema): entrada `<Assunto> — decisão (dd/mm/aaaa)` no HISTORY do plano a que ela serve ou, se não serve a nenhum, no
-`<DOCS>HISTORY.md`. A regra em si vai para o documento do assunto; a de trabalho, para "Para o padrão".
+`<DOCS>HISTORY.md`. A regra em si vai para o documento do assunto; a de trabalho, para o `<DOCS>CUSTOM-RULES.md`.
 
 ### No fim da sessão
 
@@ -117,24 +117,3 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
   depois da decisão, registre a regra no documento do assunto e tire o tópico da lista.
 - **Encerramento de um plano** ([plans.md](plans.md)): as linhas e os pontos em aberto do `<PLAN>-PENDING.md` que
   continuam valendo vão para o `<DOCS>PENDING.md`, com a confirmação do usuário. No plano, o texto fica como registro.
-
-## Para o padrão
-
-A seção "Para o padrão" do `<DOCS>PENDING.md` guarda as regras e as preferências novas de trabalho, que valem para
-todos os projetos e ainda não estão neste skill ([conduct.md](conduct.md), "Preferência nova"; princípio 8).
-
-1. **Entrada:** uma linha na tabela `Regra ou preferência | Anotada em | Origem | Onde entra no skill`, só com o "ok"
-   do usuário. "Origem" diz a conversa ou o item em que nasceu; "Onde entra no skill", o arquivo de regras de destino
-   (`conduct.md`, `item-flow.md`...).
-2. **Até a atualização do skill:** a IA lê a seção no começo de toda sessão ([session.md](session.md)) e segue o que
-   está anotado, como se já fosse regra.
-3. **Atualização do skill:** as linhas entram no arquivo de regras indicado, em lote, revisadas com o usuário. Se o
-   usuário decidir **não** levar uma linha para o skill, ele escolhe se ela é descartada ou se vira uma regra
-   customizada no `<DOCS>CUSTOM-RULES.md` daquele projeto (atualizando `Existe?` para `Sim` com link no `INDEX.md`, sem
-   alterar o `AGENTS.md`); nos dois
-   casos, o texto e a decisão vão para uma entrada do `<DOCS>HISTORY.md` (referenciada no `CUSTOM-RULES.md`, se ele a
-   receber) antes de a linha sair da tabela.
-4. **Atualização do projeto** para a versão nova do skill ([setup.md](setup.md), "Atualizar um projeto já montado"):
-   as linhas já incorporadas no skill saem, e o texto delas vai para uma entrada do `<DOCS>HISTORY.md`.
-
-O `count_progress.py` não conta esta seção: ela não é pendência do sistema.

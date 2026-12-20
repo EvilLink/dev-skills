@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 20/12/2026, revisão 7.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 20/12/2026, revisão 8.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
@@ -30,18 +30,17 @@ sistema tem regra de negócio, `BUSINESS-RULES.md`). Este skill é **pré-requis
 num desses projetos: o `AGENTS.md` deles diz isso no topo, com a versão mínima. Sem o skill, a IA para e avisa o
 usuário.
 
-**Precedência.** Vale este skill, com três exceções do projeto:
+**Precedência.** Vale este skill, com duas exceções do projeto:
 
 - o conteúdo dos documentos dele (a arquitetura, as convenções da stack e as regras de negócio daquele sistema);
 - o `<DOCS>CUSTOM-RULES.md` (opcional, listado no `INDEX.md`), que registra, com a decisão do usuário e link para o
-  histórico/log, onde o projeto se afasta do skill de propósito;
-- a seção "Para o padrão" do `<DOCS>PENDING.md`, com as regras novas que o usuário já aprovou e que valem desde já, até
-  entrarem no skill.
+  histórico/log, as regras de trabalho próprias do projeto: onde ele se afasta do skill de propósito e o que o skill não
+  prevê.
 
 Fora isso, uma divergência entre o projeto e o skill é atraso de atualização: siga "Atualizar um projeto já montado".
 
-**Regra nova de trabalho** vale para todos os projetos: numa conversa, ela vai para a seção "Para o padrão" do
-`docs/PENDING.md` do projeto, com o "ok" do usuário, e entra neste skill na próxima atualização dele.
+**Regra nova de trabalho** que surge numa conversa vale para aquele projeto: com o "ok" do usuário, ela vai para o
+`<DOCS>CUSTOM-RULES.md` dele. Nenhum projeto altera este skill.
 
 ## Princípios
 
@@ -85,13 +84,13 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     ├── ROADMAP.md               o futuro: versões ainda não lançadas e ideias sem versão
     ├── HISTORY.md               registro geral: o trabalho fora dos planos e as decisões que não dependem de um plano
     ├── LOG.md                   registro geral: uma entrada por sessão com trabalho fora dos planos
-    ├── PENDING.md               registro geral: pendências gerais, pontos em aberto e "Para o padrão"
+    ├── PENDING.md               registro geral: pendências gerais e pontos em aberto
     ├── PROGRESS.md              avanço do projeto inteiro: todos os planos e o registro geral (com o primeiro plano)
     ├── PROGRESS.xlsx            painel do projeto inteiro, só do usuário (opcional; por padrão, não existe)
     ├── ARCHITECTURE.md          padrão alvo da arquitetura: módulos ou camadas, decisões deliberadas, checklists
     ├── CONVENTIONS.md           convenções da stack: idioma, nomes, estilo, build, testes e lançamento
     ├── BUSINESS-RULES.md        regras de negócio que valem sempre, como quem pode fazer o quê (se houver)
-    ├── CUSTOM-RULES.md          regras de trabalho próprias que divergem do skill (opcional; só quando houver)
+    ├── CUSTOM-RULES.md          regras de trabalho próprias do projeto, acima do skill (opcional; só quando houver)
     ├── count_progress.py        um por projeto: conta o avanço de cada plano (--plan) ou do projeto (--all) e confere
     └── plans/                   uma pasta por plano, sempre, mesmo com um plano só
         └── <PLAN>/
@@ -138,7 +137,7 @@ de o skill carregar.
 | Começo e fim de sessão | [rules/session.md](references/rules/session.md) | Ao começar, retomar ou encerrar uma sessão |
 | Fluxo por item: proposta, como alterar arquivos e confirmações | [rules/item-flow.md](references/rules/item-flow.md) | Antes de propor, implementar ou alterar qualquer arquivo |
 | Conduta nas conversas | [rules/conduct.md](references/rules/conduct.md) | Ao trabalhar com o usuário num projeto |
-| Registro: onde, quando e como registrar (planos e registro geral), pendências e "Para o padrão" | [rules/record.md](references/rules/record.md) | Depois de cada implementação, no fim da sessão, ao registrar uma decisão ou pendência e no começo da sessão |
+| Registro: onde, quando e como registrar (planos e registro geral), pendências e pontos em aberto | [rules/record.md](references/rules/record.md) | Depois de cada implementação, no fim da sessão e ao registrar uma decisão ou pendência |
 | Status e colunas do plano | [rules/status-and-columns.md](references/rules/status-and-columns.md) | Ao criar ou mudar itens do plano |
 | Commit (mensagem e quem faz), fluxo de branches e PR | [rules/commits.md](references/rules/commits.md) | Ao sugerir um commit, criar uma branch ou abrir uma PR |
 | Vários planos: IDs com prefixo, novo plano, encerrar | [rules/plans.md](references/rules/plans.md) | Com mais de um plano, ao criar um plano novo ou ao encerrar um |

@@ -135,7 +135,7 @@ Regras de contagem:
    todos os itens: um item vale o mesmo em qualquer plano.
 4. Os blocos e os adiados de um plano entram aqui como itens comuns.
 5. **Pendências gerais** são as linhas da tabela de "Pendências" do `<DOCS>PENDING.md`; **Pontos em aberto**, os
-   tópicos da seção deles. Sem numeração fixa, contam o que resta, sem percentual. A seção "Para o padrão" não conta.
+   tópicos da seção deles. Sem numeração fixa, contam o que resta, sem percentual.
 
 Uso: `<PY> <DOCS>count_progress.py --all` (hoje) ou com `--date AAAA-MM-DD`. Não combina com o `--plan`. O script
 imprime o avanço por plano e o total, o registro geral, a **linha do dia sugerida** (com `—` no Δ da primeira linha)

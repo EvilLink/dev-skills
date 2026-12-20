@@ -39,7 +39,7 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou camadas e a coluna `Existe?`), a
    tabela "Planos" e o mapa de **todos os documentos obrigatórios e opcionais** do padrão — mantendo os opcionais ainda
    não criados citados em crases e marcados como `Não` em `Existe?` ([../documents.md](../documents.md), seção 9). O
-   `<DOCS>CUSTOM-RULES.md` só é criado se o projeto já tiver alguma divergência explícita em relação ao skill
+   `<DOCS>CUSTOM-RULES.md` só é criado se o projeto já tiver alguma regra de trabalho própria
    ([../documents.md](../documents.md), seção 14).
 9. **Instale o script** `count_progress.py` em `<DOCS>`, com a entrada do plano em `CONFIGS`, e crie o
    `<DOCS>PROGRESS.md` do projeto inteiro ([../documents.md](../documents.md), seção 13). Rode o script com
@@ -118,8 +118,8 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
 
 1. **Compare o projeto com o skill atual**, seção por seção, frase a frase, e mostre a tabela
    `Assunto | Hoje | Padrão novo | Proposta`. Cada diferença tem um destino:
-   - **Regra de trabalho que o projeto tem e o skill não** (uma preferência do usuário que só chegou ao projeto): vai
-     para o skill antes da atualização, ou para "Para o padrão" do `<DOCS>PENDING.md` ([record.md](record.md)).
+   - **Regra de trabalho que o projeto tem e o skill não** (uma preferência do usuário): vai para o
+     `<DOCS>CUSTOM-RULES.md`.
    - **Regra do projeto ou da stack** (vale só para esta linguagem, ferramenta ou sistema): fica no documento do
      assunto do projeto (`<ARCHITECTURE>`, `<CONVENTIONS>`, `BUSINESS-RULES.md`). O skill é genérico.
    - **O que o projeto faz diferente de propósito** (decisão registrada): vai para o `<DOCS>CUSTOM-RULES.md` (listado
@@ -151,14 +151,16 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - Arquivos que faltarem: `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`) e o
      `<DOCS>PROGRESS.md`, pelos modelos de [../documents.md](../documents.md). Os que já existirem perdem os modelos
      e as regras, como os do plano.
+   - `<DOCS>PENDING.md`: sai a seção "Para o padrão" (projetos montados até 20/12/2026, revisão 7). As linhas que o skill
+     ainda não tem vão para o `<DOCS>CUSTOM-RULES.md`; as que ele já tem só saem. O texto de todas fica na entrada do
+     passo 5.
    - `count_progress.py`: trocado pelo do skill, com o `CONFIGS` do projeto.
 5. **Registre** no `<DOCS>HISTORY.md` a entrada `Atualização para o padrão de <versão> (dd/mm/aaaa)`: o que mudou em
    cada arquivo e, **por inteiro**, o texto das regras que saíram dos arquivos (o `WORKFLOW.md`, a seção 1 do
    `<CONVENTIONS>`, os modelos, as regras de contagem, o guia da planilha), citando o commit em que esse texto estava
    por último.
 6. **Confira:** a contagem igual à de antes, no `--plan` de cada plano e no `--all`; os links funcionando; nenhuma
-   regra perdida entre o texto antigo e o skill (passo 1); a versão no pré-requisito do `AGENTS.md`. As linhas de
-   "Para o padrão" que o skill novo já tem saem do `<DOCS>PENDING.md`, com o texto na entrada do passo 5.
+   regra perdida entre o texto antigo e o skill (passo 1); a versão no pré-requisito do `AGENTS.md`.
 
 Quando o script não encontra um arquivo por causa de nomes ou lugares antigos, veja também "Arquivo não encontrado",
 em [counting.md](counting.md).

@@ -18,7 +18,7 @@ Um arquivo só com as instruções para agentes de IA (`AGENTS.md`); os outros s
 que a IA carrega sozinha, por isso traz o **pré-requisito** (este skill), o ponteiro para o `<DOCS>INDEX.md` e **só
 as regras que precisam valer antes de ela abrir os outros**. Ele não resume os documentos nem as regras de trabalho:
 elas moram neste skill, e o `<DOCS>INDEX.md` diz em que arquivo e seção está cada assunto do projeto (inclusive o
-`CUSTOM-RULES.md`, se o projeto tiver regras próprias que divergem do skill). As "Regras essenciais" são a única
+`CUSTOM-RULES.md`, se o projeto tiver regras de trabalho próprias). As "Regras essenciais" são a única
 repetição: uma linha cada, só com o núcleo que não muda de uma revisão do skill para outra. O detalhe fica no skill,
 para a cópia não envelhecer separada.
 
@@ -61,9 +61,8 @@ Este arquivo só tem o que precisa valer antes de abrir os outros. Se algo daqui
 
 ## Manutenção deste arquivo
 
-Regra nova do projeto vai para o documento do assunto (ou para o `<DOCS>CUSTOM-RULES.md`, quando divergir do skill),
-e o assunto, para o INDEX.md; regra nova de trabalho para todos os projetos vai para a seção "Para o padrão" do
-[<DOCS>PENDING.md](<DOCS>PENDING.md). Aqui só entra o que precisa valer antes de abrir os outros arquivos.
+Regra nova do sistema (arquitetura, convenção, negócio) vai para o documento do assunto, e o assunto, para o INDEX.md;
+regra nova de trabalho vai para o `<DOCS>CUSTOM-RULES.md`. Aqui só entra o que precisa valer antes de abrir os outros arquivos.
 ````
 
 - **Regras de código:** escolha as que mais se quebram no projeto, no `<CONVENTIONS>`, no `<ARCHITECTURE>` e em
