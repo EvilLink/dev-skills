@@ -18,8 +18,9 @@ Um arquivo só com as instruções para agentes de IA (`AGENTS.md`); os outros s
 que a IA carrega sozinha, por isso traz o **pré-requisito** (este skill), o ponteiro para o `<DOCS>INDEX.md` e **só
 as regras que precisam valer antes de ela abrir os outros**. Ele não resume os documentos nem as regras de trabalho:
 elas moram neste skill, e o `<DOCS>INDEX.md` diz em que arquivo e seção está cada assunto do projeto (inclusive o
-`CUSTOM-RULES.md`, se o projeto tiver regras próprias que divergem do skill). Assim nenhuma regra tem duas cópias que
-envelhecem separadas.
+`CUSTOM-RULES.md`, se o projeto tiver regras próprias que divergem do skill). As "Regras essenciais" são a única
+repetição: uma linha cada, só com o núcleo que não muda de uma revisão do skill para outra. O detalhe fica no skill,
+para a cópia não envelhecer separada.
 
 ````markdown
 # <Projeto>: instruções para agentes de IA
@@ -39,15 +40,15 @@ trabalhe pelo que achar nos arquivos.
 Abra o [<DOCS>INDEX.md](<DOCS>INDEX.md): ele tem os dados do projeto, diz em que arquivo e seção está cada assunto e
 quais são os planos. Leia a parte do que vai tocar **antes** de propor ou alterar qualquer coisa.
 
-Este arquivo só tem o que precisa valer antes de abrir os outros. Em caso de dúvida, valem o skill e os documentos.
+Este arquivo só tem o que precisa valer antes de abrir os outros. Se algo daqui divergir deles, vale o
+`<DOCS>CUSTOM-RULES.md` (se existir) e, depois, o skill e os documentos.
 
 ## Regras essenciais
 
 **Trabalho**
 - Nada é implementado sem o "ok" do usuário.
 - Nunca troque, crie ou apague branch, faça commit, dê push, abra ou mescle PR, nem crie tag ou Release sem consultar o
-  usuário antes: a IA sugere a mensagem do commit e pergunta quem faz, ela ou o usuário. Comandos e caminho (branch,
-  push, PR), só se ele pedir. Nunca commit direto na `develop` nem na `main`.
+  usuário antes. Nunca commit direto na `develop` nem na `main`.
 - Alterar arquivos só pelas ferramentas de edição da IA, para cada mudança aparecer como diff na IDE e o usuário
   aceitar ou recusar; nunca por script ou terminal.
 - Não leia documentos inteiros: busque no arquivo ou leia só as linhas e seções de que precisa.
@@ -188,7 +189,7 @@ seguido da mesma lista numerada em texto.>
 
 ## 🗺️ Roadmap
 
-- [ ] <Próxima funcionalidade>
+O que vem nas próximas versões está no [ROADMAP](<DOCS>ROADMAP.md).
 
 ---
 
@@ -244,8 +245,9 @@ Mudanças relevantes do <Projeto>, da mais recente para a mais antiga. Formato b
 
 - Só as seções com conteúdo (`Adicionado`, `Alterado`, `Removido`, `Corrigido`; `Obsoleto` e `Segurança` quando
   houver).
-- Durante um plano, o "Não lançado" só aponta para o plano; a seção da versão é montada no fim, a partir do
-  `<PLAN>-HISTORY.md`, que já classifica cada mudança nesses termos.
+- Entre uma versão e outra, o "Não lançado" não precisa ser preenchido: basta apontar para o `<DOCS>HISTORY.md` e para o
+  plano ativo, se houver. A seção da versão é montada no lançamento, a partir do `<DOCS>HISTORY.md` e do
+  `<PLAN>-HISTORY.md` de cada plano, que já classificam cada mudança nesses termos.
 - Os títulos das seções seguem o formato `## [X.Y.Z] - AAAA-MM-DD`: o workflow acha as notas da versão por ele.
 - O passo a passo do lançamento não fica aqui: está em [rules/versions-and-release.md](rules/versions-and-release.md).
   Num projeto montado antes de 18/12/2026, a seção "Como lançar uma versão" sai do CHANGELOG na atualização, e o que

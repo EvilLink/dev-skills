@@ -39,7 +39,8 @@ módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só val
    passaram a existir (`PROGRESS.md`, `count_progress.py` e, nas linhas por plano de "Onde está cada assunto", o link
    para `[Planos](#planos)`). Na mesma mudança, a linha do plano entra no Avanço total do `<DOCS>PROGRESS.md`; no
    primeiro plano do projeto, crie esse arquivo ([../documents.md](../documents.md), seção 13).
-6. Rode `<PY> <DOCS>count_progress.py --plan <PLAN>` e `--all`: os dois têm de dar "Confere", sem avisos.
+6. Rode `<PY> <DOCS>count_progress.py --plan <PLAN>` e `--all`, ponha a linha do dia sugerida no `<PLAN>-PROGRESS.md` e
+   no `<DOCS>PROGRESS.md` (se ela já existir, atualize-a) e rode de novo: os dois têm de dar "Confere", sem avisos.
 7. Informe os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Se o plano nasce de uma versão do `<DOCS>ROADMAP.md`, troque o **Status** dela para `Plano aberto` e ponha o link do

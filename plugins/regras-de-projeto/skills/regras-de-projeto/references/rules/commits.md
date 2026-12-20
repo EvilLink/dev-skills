@@ -27,7 +27,9 @@ não repetir o que já foi commitado.
 A sugestão tem sempre, nesta ordem:
 
 1. **A mensagem**, no formato abaixo, e os arquivos que entram (e os alterados que ficam de fora, com o motivo).
-2. **A pergunta:** "Quem faz: eu ou você?"
+2. **A branch atual**, em uma linha. Se for a `develop` ou a `main`, avise que o commit não deve ir direto nela (a não
+   ser o primeiro do repositório).
+3. **A pergunta:** "Quem faz: eu ou você?"
 
 **Não ofereça comandos nem o caminho** (branch, push, PR): eles estão em "Melhor caminho até a PR", abaixo, e só entram
 na resposta quando o usuário pedir.
@@ -53,7 +55,7 @@ passos. Responda só o que ele pediu, com os nomes reais da branch e dos arquivo
 | Numa branch de trabalho do mesmo assunto | Commit e push nela. Abrir a PR quando o assunto estiver pronto; se ela já existe, o push a atualiza |
 | Numa branch de trabalho de outro assunto | Criar outra branch a partir da `develop`. Se a mudança depende do que ainda não foi mesclado, avise e recomende mesclar a primeira antes |
 | Numa `release/vX.Y.Z` ou `hotfix/vX.Y.Z` | Commit e push nela, e PR para a `main` ([versions-and-release.md](versions-and-release.md)) |
-| Sem repositório remoto | Branch e commit; push e PR ficam para quando houver remoto |
+| Sem repositório remoto | Commit na branch de trabalho e, com o assunto pronto, merge local na `develop` (`git switch develop` e `git merge --no-ff <tipo>/<nome>`). Push e PR ficam para quando houver remoto |
 | Com a PR já mesclada | Voltar para a `develop`, atualizá-la e apagar a branch de trabalho |
 
 | Passo | Comando |
@@ -73,12 +75,15 @@ passos. Responda só o que ele pediu, com os nomes reais da branch e dos arquivo
 
 - **Ninguém commita direto na `develop` nem na `main`**, nem um ajuste de uma linha: toda mudança nasce numa branch de
   trabalho, criada da `develop`, e volta para ela por **PR**.
+- **Sem repositório remoto** não há PR: enquanto for assim, o caminho é o mesmo, com merge local no lugar dela, sempre
+  com o "ok" do usuário.
 - **Uma branch por assunto:** um item do plano, ou itens seguidos que só fazem sentido juntos. O registro do item
-  (plano, histórico, avanço) vai na mesma branch que ele.
+  (plano, histórico, avanço) vai na mesma branch que ele. O do fim da sessão (os LOG e o `<DOCS>PROGRESS.md`) vai na
+  branch do último trabalho ou, se ela já foi mesclada, numa `docs/`.
 - **Nome:** `<tipo>/<nome>`, em português, minúsculas, sem acento e com hífen, em poucas palavras
   (`feat/arquivo-morto-formulario`). Os IDs do plano vão no título do commit e da PR, não no nome da branch.
-- **Repositório novo ou sem `develop`:** o primeiro commit do repositório vai na `main`; a partir dele, proponha criar
-  a `develop` antes da primeira branch de trabalho.
+- **Repositório novo ou sem `develop`:** o primeiro commit do repositório vai na `main`, e a `develop` nasce dele,
+  antes da primeira branch de trabalho.
 
 | Tipo | Use para |
 |---|---|

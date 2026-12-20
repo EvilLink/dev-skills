@@ -16,15 +16,15 @@ seção 3); os dados do projeto que o lançamento usa (a fonte da versão e o wo
 
 ## Como lançar uma versão
 
-O roteiro de quem lança. Cada passo que muda arquivo segue [item-flow.md](item-flow.md). Em branch, commit, push, PR,
-merge, tag e Release, a IA diz o próximo passo e pergunta quem faz ([commits.md](commits.md)). Com workflow de
-lançamento, a tag e a Release são dele, e quem autoriza o merge na `main` autoriza o lançamento: diga isso ao perguntar.
+O roteiro de quem lança. Cada passo que muda arquivo segue [item-flow.md](item-flow.md). Pedir o lançamento já é pedir
+o roteiro: em branch, commit, push, PR, merge, tag e Release, a IA diz o próximo passo e pergunta quem faz
+([commits.md](commits.md)). Com workflow de lançamento, a tag e a Release são dele, e quem autoriza o merge na `main` autoriza o lançamento: diga isso ao perguntar.
 
 1. Crie a branch `release/vX.Y.Z` a partir da `develop` (correção urgente: `hotfix/vX.Y.Z` a partir da `main`).
 2. Nela, atualize:
    - a versão na fonte da versão do projeto;
-   - a seção `## [X.Y.Z] - AAAA-MM-DD` do `CHANGELOG.md`, com o que estava em "Não lançado" (durante um plano, montada
-     a partir do `<PLAN>-HISTORY.md`);
+   - a seção `## [X.Y.Z] - AAAA-MM-DD` do `CHANGELOG.md`, com as mudanças relevantes desde a última versão: as entradas
+     do `<DOCS>HISTORY.md` **e** do `<PLAN>-HISTORY.md` de cada plano, mais o que já estiver em "Não lançado";
    - o badge de versão no `README.md`;
    - se a versão estava no `<DOCS>ROADMAP.md`, apague a seção dela de lá (o que saiu fica no CHANGELOG;
      [roadmap.md](roadmap.md)).

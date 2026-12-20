@@ -185,6 +185,7 @@ arquivo que o `count_progress.py` lê no `PENDING_FILE`.
 
 Desvios conhecidos do padrão e decisões ainda não tomadas. O padrão está no [<ARCHITECTURE>](../../<ARCHITECTURE>) e
 no [<CONVENTIONS>](../../<CONVENTIONS>); os itens que resolvem cada pendência, no [<PLAN>.md](<PLAN>.md) (coluna P).
+Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção 4, e references/rules/record.md.
 
 ## Pendências
 
@@ -282,8 +283,8 @@ criou a fase, com a data; a ordem sugerida dos adiados, por ID; e a regra: item 
 | ID | Item | P | Seção | Status | Decisão / observação |
 |---|---|---|---|---|---|
 | F<n>-01 | Validação final (build e testes); comparar com a sondagem inicial do Marco de validação | — | — | Pendente | |
-| F<n>-02 | Montar o changelog da versão a partir do <PLAN>-HISTORY.md | — | — | Pendente | |
-| F<n>-03 | Módulo A: tabela de Pendências do <PLAN>-PENDING.md vazia (a seção fica, sem a tabela) e Pontos em aberto resolvidos | — | — | Pendente | |
+| F<n>-02 | Montar o changelog da versão a partir do <PLAN>-HISTORY.md e do HISTORY.md geral | — | — | Pendente | |
+| F<n>-03 | Módulo A: tabela de Pendências do <PLAN>-PENDING.md vazia (a seção fica, sem a tabela) e Pontos em aberto resolvidos, ou com o destino de cada um decidido (o PENDING.md geral) | — | — | Pendente | |
 ````
 
 - Ideias para depois do objetivo do plano não ficam aqui: vão para o `ROADMAP.md` (rules/roadmap.md).
@@ -354,7 +355,7 @@ Modelo da entrada:
 - **Decisões abertas:** <o que espera o usuário>.
 - **Preferências do usuário nesta sessão:** <como ele quis trabalhar, se apareceu algo novo>.
 - **Avanço:** <bloco principal, se houver> X/Y (Z%), total X/Y (Z%); no dia, N resolvidos (<IDs>).
-- **Sessão encerrada** <com tudo commitado | com <IDs> sem commit; mensagem sugerida: "...">.
+- **Sessão encerrada** <com tudo commitado, menos este registro | com <IDs> sem commit; mensagem sugerida: "...">.
 - **Ao retomar:** conferir o `git status` e <o próximo passo concreto>. Ordem sugerida:
   1. **<ID>** (<o que é>): <o que decidir; se pede confirmação de banco ou de pacote>.
   2. ...
@@ -400,8 +401,8 @@ Atualizado em: **DD/MM/AAAA**.
 
 ## Avanço por dia
 
-Uma linha por dia de trabalho: a primeira implementação do dia acrescenta a linha, e as seguintes a atualizam.
-As linhas antigas não mudam. Mede **itens**, não esforço.
+Uma linha por dia de trabalho. A primeira nasce com o plano, como ponto de partida; depois, a primeira implementação do
+dia acrescenta a linha, e as seguintes a atualizam. As linhas antigas não mudam. Mede **itens**, não esforço.
 
 | Data | No dia | Plano inicial | Plano atual | Δ | Em aberto | Pendências (módulo A) |
 |---|---|---|---|---|---|---|
@@ -437,7 +438,7 @@ que célula digitar cada valor; como preencher: skill `regras-de-projeto`, refer
 | Aba "Avanço total": blocos e Total | <ex.: linhas 18 a 21> |
 | Células de conferência | <ex.: `C24` e `C25`> |
 | Aba "Avanço por dia": tabela do Excel | <ex.: `tblAvancoDia`> |
-| Colunas próprias, além das do modelo | <ex.: `K` % resolvido de todas as fases; `T` a `W` totais fora do bloco principal, em fórmula> |
+| Colunas próprias, além das do modelo | <ex.: `T` a `W` totais fora do bloco principal, em fórmula> |
 ```
 
 - O Avanço total é reescrito depois de cada implementação; o Avanço por dia só ganha linhas (a do dia é atualizada).
@@ -565,8 +566,8 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
   que cobrem arquivos por plano (`<PLAN>.md`…, `<PLAN>-PENDING.md`, `<PLAN>-PROGRESS.xlsx`), aponte para a seção
   `[Planos](#planos)` quando `Existe?` for `Sim` (os links diretos de cada arquivo ficam em `## Plano <PLAN>: <GOAL>`).
 - **Tabela "Planos":** uma linha por plano, ativo ou encerrado, na ordem em que começaram. O status é "Ativo desde
-  dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", que mantém a data de início; é o único lugar do
-  status de um plano (o `AGENTS.md` aponta para cá).
+  dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", que mantém a data de início. É aqui que o
+  status de um plano é mantido: o `AGENTS.md` aponta para cá, e a coluna Status do `PROGRESS.md` geral é cópia.
 - Cada plano tem a sua seção "Plano <PLAN>: <GOAL>", com todos os arquivos do modelo (obrigatórios e opcionais de
   módulo), também depois de encerrado. Projeto ainda sem plano: a seção `## Planos` fica sem tabela (ex.: "Nenhum plano
   aberto ainda."), sem seções `## Plano <PLAN>`, e as linhas de planos, `PROGRESS.md`, `PROGRESS.xlsx` e
@@ -709,7 +710,7 @@ Modelo da entrada:
 - **Visto e não corrigido:** <desvios encontrados fora do escopo, com onde estão>.
 - **Decisões abertas:** <o que espera o usuário>.
 - **Preferências do usuário nesta sessão:** <como ele quis trabalhar, se apareceu algo novo>.
-- **Sessão encerrada** <com tudo commitado | com <assunto> sem commit; mensagem sugerida: "...">.
+- **Sessão encerrada** <com tudo commitado, menos este registro | com <assunto> sem commit; mensagem sugerida: "...">.
 - **Ao retomar:** conferir o `git status` e <o próximo passo concreto>.
 ```
 

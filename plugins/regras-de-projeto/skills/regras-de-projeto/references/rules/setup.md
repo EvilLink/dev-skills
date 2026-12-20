@@ -33,12 +33,7 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    do plano na `<PLAN_DIR>` (`<DOCS>plans/<PLAN>/`), sempre em pasta, mesmo com um plano só. Nenhum arquivo do projeto
    recebe o texto das regras deste skill. O que você não sabe vira `<!-- TODO: ... -->`: não invente funcionalidade,
    requisito nem status. No módulo A, crie também o `<PLAN>-PENDING.md`.
-8. **Instale o script** `count_progress.py` em `<DOCS>`, com a entrada do plano em `CONFIGS`, crie o
-   `<DOCS>PROGRESS.md` do projeto inteiro ([../documents.md](../documents.md), seção 13) e rode o script com
-   `--plan <PLAN>` e com `--all`: os dois têm de dar "Confere", sem avisos (veja [counting.md](counting.md),
-   "Montagem"). O script é um por projeto: se ele já existir,
-   só acrescente a entrada do plano.
-9. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
+8. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
    com `@AGENTS.md`; `.github/copilot-instructions.md` apontando para o `AGENTS.md` (modelos em
    [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os "Dados do projeto" (os valores das
    variáveis do projeto), "Onde está cada assunto" (inclusive o mapa de módulos ou camadas e a coluna `Existe?`), a
@@ -46,6 +41,11 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    não criados citados em crases e marcados como `Não` em `Existe?` ([../documents.md](../documents.md), seção 9). O
    `<DOCS>CUSTOM-RULES.md` só é criado se o projeto já tiver alguma divergência explícita em relação ao skill
    ([../documents.md](../documents.md), seção 14).
+9. **Instale o script** `count_progress.py` em `<DOCS>`, com a entrada do plano em `CONFIGS`, e crie o
+   `<DOCS>PROGRESS.md` do projeto inteiro ([../documents.md](../documents.md), seção 13). Rode o script com
+   `--plan <PLAN>` e com `--all` (que lê o `INDEX.md` do passo 8), ponha a linha do dia sugerida em cada PROGRESS.md e
+   rode de novo: os dois têm de dar "Confere", sem avisos (veja [counting.md](counting.md), "Montagem"). O script é um
+   por projeto: se ele já existir, só acrescente a entrada do plano.
 10. **Planilhas:** a do plano (módulo C), só se o usuário pedir ([spreadsheet.md](spreadsheet.md), "Criar a
     planilha"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no

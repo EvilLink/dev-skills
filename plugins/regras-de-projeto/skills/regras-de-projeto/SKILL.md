@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 20/12/2026, revisão 6.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 20/12/2026, revisão 7.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
@@ -30,11 +30,15 @@ sistema tem regra de negócio, `BUSINESS-RULES.md`). Este skill é **pré-requis
 num desses projetos: o `AGENTS.md` deles diz isso no topo, com a versão mínima. Sem o skill, a IA para e avisa o
 usuário.
 
-**Precedência.** Vale este skill, com duas exceções do projeto: o conteúdo dos documentos dele (a arquitetura, as
-convenções da stack e as regras de negócio daquele sistema) e o `<DOCS>CUSTOM-RULES.md` (opcional, listado no
-`INDEX.md`), que registra, com a decisão do usuário e link para o histórico/log, onde o projeto se afasta do skill de
-propósito. Fora isso, uma divergência entre o projeto e o skill é atraso de atualização: siga "Atualizar um projeto
-já montado".
+**Precedência.** Vale este skill, com três exceções do projeto:
+
+- o conteúdo dos documentos dele (a arquitetura, as convenções da stack e as regras de negócio daquele sistema);
+- o `<DOCS>CUSTOM-RULES.md` (opcional, listado no `INDEX.md`), que registra, com a decisão do usuário e link para o
+  histórico/log, onde o projeto se afasta do skill de propósito;
+- a seção "Para o padrão" do `<DOCS>PENDING.md`, com as regras novas que o usuário já aprovou e que valem desde já, até
+  entrarem no skill.
+
+Fora isso, uma divergência entre o projeto e o skill é atraso de atualização: siga "Atualizar um projeto já montado".
 
 **Regra nova de trabalho** vale para todos os projetos: numa conversa, ela vai para a seção "Para o padrão" do
 `docs/PENDING.md` do projeto, com o "ok" do usuário, e entra neste skill na próxima atualização dele.

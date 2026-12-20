@@ -36,7 +36,7 @@ modelo; o "Mapa da planilha" diz se a planilha do projeto difere):
 
 Cada planilha criada tem, no PROGRESS.md dela (seção "Planilha"), uma tabela com os dados que só ela tem: as abas, as
 linhas de cada parte (ex.: as fases nas linhas 7 a 15), as células de conferência, o nome da tabela do Excel da aba
-diária e as colunas próprias, além das do modelo (ex.: um "% resolvido" ou totais fora do bloco principal). Quem cria
+diária e as colunas próprias, além das do modelo (ex.: totais fora do bloco principal). Quem cria
 a planilha, ou acrescenta uma coluna a ela, atualiza o mapa. O passo a passo abaixo usa os endereços de lá.
 
 ## Passo a passo de quem preenche

@@ -38,10 +38,11 @@ e mais de um item pode citar o mesmo `P`. Pendência nova aumenta o total; as li
 
 ## Montagem
 
-### Bloco principal (opcional)
+### Bloco principal (opcional; obrigatório com o módulo B)
 
-Quando o plano tem uma parte que importa medir à parte, o avanço ganha blocos. Proponha o bloco quando o plano tiver
-a fase dos adiados (módulo B) ou fases de fechamento: o principal é o resto. Sem elas, não há bloco, e a tabela do
+Quando o plano tem uma parte que importa medir à parte, o avanço ganha blocos. Com a fase dos adiados (módulo B), o
+bloco é obrigatório: sem ele, o script desliga o módulo. Com fases de fechamento, proponha-o. Nos dois casos, o
+principal é o resto. Sem elas, não há bloco, e a tabela do
 dia fica com `Δ` e `Em aberto` sobre o plano todo (decisão do usuário em 13/12/2026). No Sistema Exemplo, a
 "Lógica" (F1–F7 sem os itens de tela) é a métrica principal; os itens de tela, adiados para a F8, formam o bloco
 "GUI"; a F9 é o "Fechamento". Nesse caso:
@@ -59,7 +60,8 @@ O script vive em `scripts/count_progress.py` deste skill. É **um por projeto**,
 cada plano tem a sua entrada em `CONFIGS`, no bloco CONFIGURAÇÃO do topo, com o prefixo do plano como chave
 (`"MIGRATION"` → `plans/MIGRATION/MIGRATION.md`, `plans/MIGRATION/MIGRATION-PROGRESS.md`). Num projeto novo, crie o `<DOCS>count_progress.py` com o conteúdo dele
 (pela ferramenta de edição, como manda [item-flow.md](item-flow.md)), troque a entrada `"PLAN"` do modelo pela do
-plano e rode-o: tem de dar "Confere", sem avisos. Plano novo num projeto que já tem o script: acrescente a entrada dele
+plano, rode-o, ponha no PROGRESS.md a linha do dia que ele sugere e rode de novo: tem de dar "Confere", sem avisos. Essa
+primeira linha, do dia em que o plano é criado, é o ponto de partida da evolução. Plano novo num projeto que já tem o script: acrescente a entrada dele
 em `CONFIGS`, sem copiar o script. A configuração de cada plano e os "Parâmetros do plano" do PROGRESS.md dele andam
 juntos.
 
@@ -73,7 +75,7 @@ As chaves de cada entrada (a que fica de fora vale o padrão do script, em `DEFA
 | `PHASE_NAMES` | Opcional: nome de cada fase na saída; sem ele, vale o título da fase no plano |
 | `PENDING_FILE` | Módulo A: o `<PLAN>-PENDING.md`, na pasta do plano (o caminho é relativo a ela); `None` desliga os indicadores de pendências e pontos em aberto |
 | `PENDING_SECTION`, `OPEN_POINTS_SECTION` | Módulo A: o começo do título das duas seções do `<PLAN>-PENDING.md` (`## Pendências`, `## Pontos em aberto`) |
-| `MAIN_BLOCK`, `MAIN_PHASES` | Opcional: o bloco principal e as fases dele |
+| `MAIN_BLOCK`, `MAIN_PHASES` | O bloco principal e as fases dele. Opcional; obrigatório com o módulo B |
 | `DEFERRED_PHASE`, `DEFERRED_NAME`, `DEFERRED_MARK` | Módulo B: a fase que recebe os itens adiados das fases principais, o nome desse bloco e a marca na observação que identifica o item adiado (com qualquer status) |
 | `OTHERS_NAME` | Opcional: o nome do bloco das fases que sobram |
 | `DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS` | Opcional: as células azuis da planilha, para a saída dizer onde digitar cada valor |
@@ -126,7 +128,7 @@ alterou arquivos ([record.md](record.md)): o avanço de cada item já fica no `<
 Regras de contagem:
 
 1. Entram **todos os planos de `CONFIGS`**, os encerrados inclusive. O status de cada um vem da tabela "Planos" do
-   `<DOCS>INDEX.md`, que é o único lugar dele.
+   `<DOCS>INDEX.md`, onde ele é mantido; a coluna Status do `<DOCS>PROGRESS.md` é cópia.
 2. Cada plano conta pelo **plano atual** (o total de itens de hoje). A comparação com o plano inicial fica só no
    `<PLAN>-PROGRESS.md`.
 3. O total do projeto é a **soma dos itens** resolvidos (`Feito` + `Cancelado`) de todos os planos sobre a soma de

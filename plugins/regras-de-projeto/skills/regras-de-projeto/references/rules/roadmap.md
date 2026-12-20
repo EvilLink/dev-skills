@@ -30,5 +30,6 @@ vazio.
    plano.
 4. **Lançamento:** quando a versão sai, **apague a seção dela** daqui; o que saiu fica no `CHANGELOG.md`
    ([versions-and-release.md](versions-and-release.md), "Como lançar uma versão").
-5. **Versionamento:** versão menor (`X.Y.0`) para funcionalidade nova; versão de correção (`X.Y.Z`) para bug.
+5. **Versionamento:** versão maior (`X.0.0`) para mudança que quebra a compatibilidade ou refaz o sistema (ex.: uma
+   migração); versão menor (`X.Y.0`) para funcionalidade nova; versão de correção (`X.Y.Z`) para bug.
 6. **Antes de propor** uma funcionalidade, confira o ROADMAP: ela pode já estar planejada, com decisões tomadas.
