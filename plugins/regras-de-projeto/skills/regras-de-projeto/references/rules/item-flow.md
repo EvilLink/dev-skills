@@ -16,8 +16,8 @@ projeto.
    implementação" de [record.md](record.md).
 6. **Informar** os arquivos alterados, o que foi feito, como foi validado (e o que não foi compilado ou testado), os
    desvios do padrão que você viu e não corrigiu e os riscos que restam.
-7. **Sugerir o commit e perguntar quem faz** (a IA ou o usuário), com a mensagem e o melhor caminho de branch, commit,
-   push e PR, como em [commits.md](commits.md).
+7. **Sugerir a mensagem do commit e perguntar quem faz** (a IA ou o usuário), como em [commits.md](commits.md). Os
+   comandos e o caminho de branch, push e PR, só se o usuário pedir.
 
 Trabalho fora dos planos segue o mesmo caminho, sem status, e é registrado no registro geral ([record.md](record.md)).
 Fora do plano, uma correção pequena e reversível pode ir direto — sempre pelas ferramentas de edição, para o usuário

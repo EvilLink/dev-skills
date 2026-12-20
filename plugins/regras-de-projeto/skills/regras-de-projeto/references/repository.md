@@ -46,8 +46,8 @@ Este arquivo só tem o que precisa valer antes de abrir os outros. Em caso de d�
 **Trabalho**
 - Nada é implementado sem o "ok" do usuário.
 - Nunca troque, crie ou apague branch, faça commit, dê push, abra ou mescle PR, nem crie tag ou Release sem consultar o
-  usuário antes: a IA sugere a mensagem e o caminho e pergunta quem faz, ela ou o usuário. Nunca commit direto na
-  `develop` nem na `main`.
+  usuário antes: a IA sugere a mensagem do commit e pergunta quem faz, ela ou o usuário. Comandos e caminho (branch,
+  push, PR), só se ele pedir. Nunca commit direto na `develop` nem na `main`.
 - Alterar arquivos só pelas ferramentas de edição da IA, para cada mudança aparecer como diff na IDE e o usuário
   aceitar ou recusar; nunca por script ou terminal.
 - Não leia documentos inteiros: busque no arquivo ou leia só as linhas e seções de que precisa.

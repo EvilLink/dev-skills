@@ -15,8 +15,8 @@ branch já mesclada, `git stash`). Sem consultar, só as de leitura, como `git s
 request* do GitLab, por exemplo).
 
 Consultar é dizer o que vai ser feito e em qual branch, e esperar a resposta. O "ok" para implementar um item não
-autoriza nada no versionamento, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no caminho apresentado,
-pergunte de novo.
+autoriza nada no versionamento, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no que foi
+autorizado, pergunte de novo.
 
 ## Sugerir o commit e perguntar quem faz
 
@@ -27,9 +27,25 @@ não repetir o que já foi commitado.
 A sugestão tem sempre, nesta ordem:
 
 1. **A mensagem**, no formato abaixo, e os arquivos que entram (e os alterados que ficam de fora, com o motivo).
-2. **O melhor caminho**, de onde o repositório está até a PR: em que branch commitar (a atual ou uma nova, com o nome),
-   se já é hora do push e se abre PR, e para qual branch. Com os comandos prontos, quem quer que os rode.
-3. **A pergunta:** "Quem faz: eu ou você?"
+2. **A pergunta:** "Quem faz: eu ou você?"
+
+**Não ofereça comandos nem o caminho** (branch, push, PR): eles estão em "Melhor caminho até a PR", abaixo, e só entram
+na resposta quando o usuário pedir.
+
+- **Se for a IA:** a resposta vale só para aquele commit, na branch atual. Se o commit não puder ser nela (a `develop`
+  ou a `main`, por exemplo), diga em qual seria e espere o "ok"; push e PR, só se o usuário pedir. Adicione os arquivos
+  pelo nome (nunca `git add .`), confira que nenhum segredo entra e, no fim, informe o hash e a branch (e o link da PR,
+  se houver). Se um comando falhar ou houver conflito, pare e pergunte.
+- **Se for o usuário:** a IA não roda nada.
+- **Merge da PR, tag e Release** seguem a mesma regra, cada um com a sua pergunta, na hora dele: o "ok" para o commit
+  ou para a PR não os inclui. Ao perguntar, diga o que a ação dispara (o merge na `main` pode lançar a versão pelo
+  workflow).
+- **Só com pedido explícito do usuário:** `push --force`, reescrever commit já enviado e apagar branch não mesclada.
+
+## Melhor caminho até a PR (só quando o usuário pedir)
+
+Use quando o usuário perguntar como commitar, enviar ou abrir a PR, pedir os comandos ou pedir que a IA faça esses
+passos. Responda só o que ele pediu, com os nomes reais da branch e dos arquivos.
 
 | Onde o repositório está | Melhor caminho |
 |---|---|
@@ -38,15 +54,15 @@ A sugestão tem sempre, nesta ordem:
 | Numa branch de trabalho de outro assunto | Criar outra branch a partir da `develop`. Se a mudança depende do que ainda não foi mesclado, avise e recomende mesclar a primeira antes |
 | Numa `release/vX.Y.Z` ou `hotfix/vX.Y.Z` | Commit e push nela, e PR para a `main` ([versions-and-release.md](versions-and-release.md)) |
 | Sem repositório remoto | Branch e commit; push e PR ficam para quando houver remoto |
+| Com a PR já mesclada | Voltar para a `develop`, atualizá-la e apagar a branch de trabalho |
 
-- **Se for a IA:** ela faz só o caminho apresentado, e a resposta vale só para aquele commit. Adicione os arquivos pelo
-  nome (nunca `git add .`), confira que nenhum segredo entra e, no fim, informe o hash, a branch e o link da PR. Se um
-  comando falhar ou houver conflito, pare e pergunte.
-- **Se for o usuário:** a IA não roda nada; os comandos e a mensagem da sugestão bastam para ele seguir.
-- **Merge da PR, tag e Release** seguem a mesma regra, cada um com a sua pergunta, na hora dele: o "ok" para o commit
-  ou para a PR não os inclui. Ao perguntar, diga o que a ação dispara (o merge na `main` pode lançar a versão pelo
-  workflow).
-- **Só com pedido explícito do usuário:** `push --force`, reescrever commit já enviado e apagar branch não mesclada.
+| Passo | Comando |
+|---|---|
+| Criar a branch de trabalho, estando na `develop` | `git switch -c <tipo>/<nome>` |
+| Commit | `git add <arquivos>` e `git commit`, com título e corpo |
+| Primeiro push da branch (depois, só `git push`) | `git push -u origin <tipo>/<nome>` |
+| Abrir a PR (GitHub) | `gh pr create --base develop`, ou pelo site |
+| Depois do merge | `git switch develop`, `git pull` e `git branch -d <tipo>/<nome>` |
 
 ## Branches
 
@@ -56,8 +72,7 @@ A sugestão tem sempre, nesta ordem:
 ```
 
 - **Ninguém commita direto na `develop` nem na `main`**, nem um ajuste de uma linha: toda mudança nasce numa branch de
-  trabalho, criada da `develop`, e volta para ela por **PR**. Depois do merge, a IA sugere apagar a branch e
-  pergunta antes.
+  trabalho, criada da `develop`, e volta para ela por **PR**.
 - **Uma branch por assunto:** um item do plano, ou itens seguidos que só fazem sentido juntos. O registro do item
   (plano, histórico, avanço) vai na mesma branch que ele.
 - **Nome:** `<tipo>/<nome>`, em português, minúsculas, sem acento e com hífen, em poucas palavras
