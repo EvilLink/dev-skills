@@ -4,10 +4,20 @@
 projeto. O lançamento de uma versão (`release/` e `hotfix/`) está em
 [versions-and-release.md](versions-and-release.md).
 
+## Nada no git sem consultar o usuário
+
+**Nunca troque, crie ou apague branch, faça commit ou dê push sem consultar o usuário antes.** Vale para qualquer
+comando do git que altere o repositório, local ou remoto, inclusive os que parecem inofensivos (`git switch` com tudo
+commitado, apagar uma branch já mesclada, `git stash`). Sem consultar, só os de leitura: `git status`, `git log`,
+`git diff`, `git branch --show-current`.
+
+Consultar é dizer o que vai ser feito e em qual branch, e esperar a resposta. O "ok" para implementar um item não
+autoriza nada no git, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no caminho apresentado,
+pergunte de novo.
+
 ## Sugerir o commit e perguntar quem faz
 
-A IA sugere o commit e **pergunta quem faz: ela ou o usuário**. Sem a resposta, não roda nenhum comando do git que
-altere o repositório. Antes de sugerir, confira o `git status`, a branch atual e o `git log`, para a mensagem cobrir
+A IA sugere o commit e **pergunta quem faz: ela ou o usuário**. Antes de sugerir, confira o `git status`, a branch atual e o `git log`, para a mensagem cobrir
 tudo o que entra no commit (inclusive o que ficou de sessões anteriores) e não repetir o que já foi commitado.
 
 A sugestão tem sempre, nesta ordem:
@@ -40,7 +50,8 @@ A sugestão tem sempre, nesta ordem:
 ```
 
 - **Ninguém commita direto na `develop` nem na `main`**, nem um ajuste de uma linha: toda mudança nasce numa branch de
-  trabalho, criada da `develop`, e volta para ela por **PR**. Depois do merge, a branch é apagada.
+  trabalho, criada da `develop`, e volta para ela por **PR**. Depois do merge, a IA sugere apagar a branch e
+  pergunta antes.
 - **Uma branch por assunto:** um item do plano, ou itens seguidos que só fazem sentido juntos. O registro do item
   (plano, histórico, avanço) vai na mesma branch que ele.
 - **Nome:** `<tipo>/<nome>`, em português, minúsculas, sem acento e com hífen, em poucas palavras

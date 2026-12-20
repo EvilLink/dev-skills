@@ -69,6 +69,6 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
 - mudar uma regra do `<ARCHITECTURE>`, do `<CONVENTIONS>` ou do `<DOCS>BUSINESS-RULES.md` (inclusive uma
   permissão), ou uma decisão deliberada;
 - ir além do trecho que a tarefa toca (migrar o legado vizinho, por exemplo);
-- criar branch, fazer commit, dar push ou abrir PR: pergunte quem faz, a cada commit ([commits.md](commits.md)). Merge,
-  tag e Release são sempre do usuário.
+- trocar, criar ou apagar branch, fazer commit, dar push ou abrir PR: pergunte quem faz, a cada commit
+  ([commits.md](commits.md)). Merge, tag e Release são sempre do usuário.
 
