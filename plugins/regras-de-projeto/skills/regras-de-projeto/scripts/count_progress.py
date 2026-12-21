@@ -314,17 +314,17 @@ def count(phases, items):
     dif_res = sum(c[f]["dif_res"] for f in main_phases)
     dif_blo = sum(c[f]["dif_blo"] for f in main_phases)
 
-    rows = {}  # por fase: (itens, resolvidos, pendentes, bloqueados, adiados[, fração resolvida])
+    rows = {}  # por fase: (itens, resolvidos, pendentes, bloqueados, adiados, fração resolvida)
     for f, x in c.items():
         if f == target:
             rows[f] = (x["n"] + dif, x["res"] + dif_res, x["pen"] + x["dfr"] + dif - dif_res - dif_blo,
                        x["blo"] + dif_blo, "—")
         else:
             rows[f] = (x["n"], x["res"], x["pen"], x["blo"], x["dfr"])
-        if uses_blocks:
-            # Os adiados contam só na fase para onde foram: assim a coluna soma exatamente o total do plano.
-            n, res = (rows[f][0] if f == target else x["n"] - x["dif"]), rows[f][1]
-            rows[f] += (f"{res}/{n} ({pct(res, n)})",)
+        # Com blocos, os adiados contam só na fase para onde foram: assim a coluna soma exatamente o total do plano.
+        # Sem blocos, não há adiados (dif = 0) e a fração é resolvidos sobre itens.
+        n, res = (rows[f][0] if f == target else x["n"] - x["dif"]), rows[f][1]
+        rows[f] += (f"{res}/{n} ({pct(res, n)})",)
 
     blocks = []  # (nome, itens, resolvidos, bloqueados)
     if uses_blocks:
@@ -545,8 +545,7 @@ def main():
     date_title = f"{DATE_CELL} = " if DATE_CELL else ""
     print(f"AVANÇO TOTAL   ({date_title}{date:%d/%m/%Y})")
     cols = [label(c, TOTAL_COLUMNS) for c in ("Itens", "Resolvidos", "Pendentes", "Bloqueados", "Adiados")]
-    if blocks:
-        cols.append("Resolvido")
+    cols.append("Resolvido")  # sem blocos, o percentual dela vai na coluna "Resolvidos" do PROGRESS.md
     widths = [max(len(c), *(len(str(rows[f][i])) for f in phases)) + 3 for i, c in enumerate(cols)]
     width = max(len(PHASE_NAMES.get(f, t)) for f, t in phases.items()) + 2
     print(f"{'Fase':<{width}}" + "".join(f"{c:>{w}}" for c, w in zip(cols, widths)))

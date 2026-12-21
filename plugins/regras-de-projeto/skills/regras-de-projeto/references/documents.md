@@ -444,7 +444,8 @@ que célula digitar cada valor; como preencher: skill `regras-de-projeto`, refer
 - O Avanço total é reescrito depois de cada implementação; o Avanço por dia só ganha linhas (a do dia é atualizada).
 - **Com blocos:** a tabela `Bloco | Itens | Resolvidos | %` fica no Avanço total, e no Avanço por dia as colunas `Δ` e
   `Em aberto` viram `<Bloco> | Δ <bloco> | Falta na <bloco>` ([rules/counting.md](rules/counting.md)). Sem blocos,
-  saem a coluna "Resolvido" e a tabela de blocos.
+  saem a coluna "Resolvido" e a tabela de blocos, e a coluna "Resolvidos" de cada fase leva o percentual, como a do
+  Total (ex.: `3 (60%)`, o percentual da coluna "Resolvido" da saída do script).
 - Em "Outros indicadores" (módulo A), `Pontos em aberto` mostra em `Total` os tópicos **restantes** (sem numeração
   fixa) e `—` em `Resolvidos` e `%`, mantendo todos os indicadores do módulo A na mesma tabela.
 - Os "Parâmetros do plano" guardam o que é **daquele plano** (números, fases, decisões com data). O que vale para

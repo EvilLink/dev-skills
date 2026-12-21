@@ -42,8 +42,9 @@ e mais de um item pode citar o mesmo `P`. Pendência nova aumenta o total; as li
 
 Quando o plano tem uma parte que importa medir à parte, o avanço ganha blocos. Com a fase dos adiados (módulo B), o
 bloco é obrigatório: sem ele, o script desliga o módulo. Com fases de fechamento, proponha-o. Nos dois casos, o
-principal é o resto. Sem elas, não há bloco, e a tabela do
-dia fica com `Δ` e `Em aberto` sobre o plano todo (decisão do usuário em 13/12/2026). No Sistema Exemplo, a
+principal é o resto. Sem elas, não há bloco: a tabela do
+dia fica com `Δ` e `Em aberto` sobre o plano todo (decisão do usuário em 13/12/2026), e no Avanço total o percentual
+de cada fase (resolvidos sobre itens) vai na coluna "Resolvidos", como no Total (decisão do usuário em 21/12/2026). No Sistema Exemplo, a
 "Lógica" (F1–F7 sem os itens de tela) é a métrica principal; os itens de tela, adiados para a F8, formam o bloco
 "GUI"; a F9 é o "Fechamento". Nesse caso:
 
