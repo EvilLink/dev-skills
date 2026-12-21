@@ -5,7 +5,7 @@
 Catálogo de plugins e skills reutilizáveis para padronizar **governança de repositórios**, **arquitetura de software** e **regras de TDD** com agentes de IA, empacotados de forma independente para você instalar apenas o que precisa — ou combiná-los no mesmo projeto.
 
 <!-- Badges estáticos: atualizar as versões/revisões a cada atualização das skills -->
-[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.3.8%20(21%2F12%2F2026%20rev.%201)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
+[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.4.0%20(21%2F12%2F2026%20rev.%202)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
 [![arquitetura-ddd-n-layered](https://img.shields.io/badge/arquitetura--ddd--n--layered-1.0.0%20(18%2F12%2F2026%20rev.%201)-0969da)](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)
 [![regras-de-tdd](https://img.shields.io/badge/regras--de--tdd-1.0.0%20(19%2F12%2F2026%20rev.%201)-d97706)](plugins/regras-de-tdd/skills/regras-de-tdd/SKILL.md)
 
@@ -47,7 +47,7 @@ O **dev-skills** é um marketplace de plugins para Claude Code e agentes compat�
 
 | Plugin / Skill | Versão | Revisão do padrão | Foco |
 |---|---|---|---|
-| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.3.8` | `21/12/2026, rev. 1` | Governança de repositórios e fluxo de trabalho com agentes de IA |
+| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.4.0` | `21/12/2026, rev. 2` | Governança de repositórios e fluxo de trabalho com agentes de IA |
 | **[`arquitetura-ddd-n-layered`](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)** | `1.0.0` | `18/12/2026, rev. 1` | Arquitetura de referência DDD pragmático + N-Layered e checklists por camada |
 | **[`regras-de-tdd`](plugins/regras-de-tdd/skills/regras-de-tdd/SKILL.md)** | `1.0.0` | `19/12/2026, rev. 1` | Criação das regras de TDD próprias de cada projeto |
 
@@ -118,7 +118,7 @@ dev-skills/
 ├── .claude-plugin/
 │   └── marketplace.json                               # Manifesto do marketplace (evillink) com os 3 plugins
 ├── plugins/
-│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.3.8)
+│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.4.0)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json
 │   │   └── skills/
@@ -269,7 +269,7 @@ meu-projeto/
 | Módulo | Versão / Revisão | Status |
 |---|---|---|
 | Manifesto do marketplace (`.claude-plugin/marketplace.json`) | `evillink` (3 plugins) | ✅ Concluído |
-| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.3.8` (`21/12/2026, rev. 1`) | ✅ Concluído |
+| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.4.0` (`21/12/2026, rev. 2`) | ✅ Concluído |
 | Plugin `arquitetura-ddd-n-layered` (camadas, DDD pragmático, nomes e checklists) | `1.0.0` (`18/12/2026, rev. 1`) | ✅ Concluído |
 | Plugin `regras-de-tdd` (investigação, catálogo de regras e modelo do `TESTING.md`) | `1.0.0` (`19/12/2026, rev. 1`) | ✅ Concluído |
 
