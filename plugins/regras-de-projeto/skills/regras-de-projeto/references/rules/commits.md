@@ -14,13 +14,14 @@ branch já mesclada, `git stash`). Sem consultar, só as de leitura, como `git s
 `git branch --show-current`. Os comandos deste arquivo são do Git; em outro sistema, vale o equivalente (a PR é a *merge
 request* do GitLab, por exemplo).
 
-Consultar é dizer o que vai ser feito e em qual branch, e esperar a resposta. O "ok" para implementar um item não
+Consultar é dizer o que vai ser feito e em qual branch, e esperar a resposta. O "ok" para implementar um lote não
 autoriza nada no versionamento, e o "ok" para uma ação não vale para a seguinte: se o passo não estava no que foi
 autorizado, pergunte de novo.
 
 ## Sugerir o commit e perguntar quem faz
 
-A IA sugere o commit e **pergunta quem faz: ela ou o usuário**. Antes de sugerir, confira o `git status`, a branch
+A IA sugere o commit e **pergunta quem faz: ela ou o usuário**. No trabalho de um plano, é **um commit por lote**,
+no fim dele, com o código e o registro do lote juntos ([item-flow.md](item-flow.md)). Antes de sugerir, confira o `git status`, a branch
 atual e o `git log`, para a mensagem cobrir tudo o que entra no commit (inclusive o que ficou de sessões anteriores) e
 não repetir o que já foi commitado.
 
@@ -77,7 +78,7 @@ passos. Responda só o que ele pediu, com os nomes reais da branch e dos arquivo
   trabalho, criada da `develop`, e volta para ela por **PR**.
 - **Sem repositório remoto** não há PR: enquanto for assim, o caminho é o mesmo, com merge local no lugar dela, sempre
   com o "ok" do usuário.
-- **Uma branch por assunto:** um item do plano, ou itens seguidos que só fazem sentido juntos. O registro do item
+- **Uma branch por assunto:** um lote do plano, ou lotes seguidos que só fazem sentido juntos. O registro do lote
   (plano, histórico, avanço) vai na mesma branch que ele. O do fim da sessão (os LOG e o `<DOCS>PROGRESS.md`) vai na
   branch do último trabalho ou, se ela já foi mesclada, numa `docs/`.
 - **Nome:** `<tipo>/<nome>`, em português, minúsculas, sem acento e com hífen, em poucas palavras
@@ -104,11 +105,12 @@ Mudança que cabe em mais de um tipo leva o do objetivo principal: funcionalidad
 
 ## Mensagem de commit
 
-- **Título:** `<COMMIT_PREFIX> <IDs>: <resumo>` para itens do plano (`Migração F6-12: arquivo morto do formulário`);
-  `<Assunto>: <resumo>` para o que está fora dele (`Workflow de lançamento: conferir versão na PR e notas do
-  CHANGELOG`). Em português, resumo começando em minúscula, sem ponto final e **com no máximo 70 caracteres** (para não
-  quebrar nem truncar no `git log`). Vários itens: liste os IDs e use intervalo quando forem seguidos
-  (`Migração F4-01 a F4-04, F4-13: ...`). O tipo da branch (`feat`, `fix`) não entra no título.
+- **Título:** `<COMMIT_PREFIX> <IDs>: <resumo>` para um lote do plano (`Migração F6-12: arquivo morto do
+  formulário`); `<Assunto>: <resumo>` para o que está fora dele (`Workflow de lançamento: conferir versão na PR e notas
+  do CHANGELOG`). Em português, resumo começando em minúscula, sem ponto final e **com no máximo 70 caracteres** (para
+  não quebrar nem truncar no `git log`). No lote, liste os IDs e use intervalo quando forem seguidos
+  (`Migração F4-01 a F4-04, F4-13: ...`), com a entrega do lote no resumo. Se os IDs não couberem, o título leva só a
+  entrega (`<COMMIT_PREFIX>: <entrega>`), e os IDs vão no corpo. O tipo da branch (`feat`, `fix`) não entra no título.
 - **Corpo:** várias linhas, uma por mudança relevante (o que entrou, mudou ou saiu). A mensagem sempre tem título
   e corpo.
 - **Sem `Co-Authored-By` nem outra linha de atribuição.** É preferência do usuário e vale mesmo que a ferramenta da

@@ -4,12 +4,12 @@
 
 - **Pergunta não é pedido de implementação.** Diante de "como ficaria?" ou "o que precisaríamos alterar?", responda
   sem implementar: onde muda, o que não muda, as decisões em aberto e o tamanho. Só vira item ou revisão depois da
-  escolha do usuário. Antes de um item que mexe no anterior, sugira commitar o anterior.
+  escolha do usuário. Antes de um lote que mexe no anterior, sugira commitar o anterior.
 - **Questionamento** ("é mesmo necessário?", "qual a diferença prática?", "mostre no meu código"): responda com a
   diferença prática, um exemplo concreto do próprio código e uma recomendação. As alternativas descartadas vão para o
   histórico.
 - **Respostas curtas** ("A", "Concordo") valem para a pergunta numerada. Uma subpergunta dentro dela ("aplico também
-  na F3?") não está respondida pela letra: confirme à parte antes de mexer fora do item.
+  na F3?") não está respondida pela letra: confirme à parte antes de mexer fora do lote.
 - **Proposta que mudou no debate:** reapresente a versão final consolidada (decisões, arquivos, regras por método,
   riscos) e espere o "pode seguir"; responder às perguntas não é a liberação. Se a proposta não mudou, as respostas
   às perguntas numeradas bastam para implementar.
@@ -20,8 +20,8 @@
   implementação".
 - **Dúvida no próprio diff:** ao recusar uma alteração, o usuário pode fazer uma pergunta. Responda à dúvida antes de
   reenviar a alteração.
-- **Fim de um item:** termine o item, com o registro, a sugestão de commit e a pergunta de quem faz
-  ([commits.md](commits.md)), e espere. Não adiante a próxima proposta: quem diz quando seguir é o usuário.
+- **Fim de um lote:** termine o lote, com o registro, a sugestão de commit e a pergunta de quem faz
+  ([commits.md](commits.md)), e espere. Não adiante a proposta do próximo lote: quem diz quando seguir é o usuário.
 - **Decisões deliberadas** do `<ARCHITECTURE>` (o que se afasta do padrão de propósito): avise quando a proposta
   esbarrar nelas, sem "corrigi-las".
 - **Ponto em aberto** do `<PLAN>-PENDING.md` (módulo A) ou do `<DOCS>PENDING.md` não se resolve por conta própria:

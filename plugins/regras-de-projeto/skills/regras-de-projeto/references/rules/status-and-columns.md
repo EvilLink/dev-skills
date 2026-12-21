@@ -60,8 +60,21 @@ Quando a fase pede regras de negócio decididas com o usuário, elas entram no c
 
 - **Item criado depois do primeiro dia:** anote "Criado em DD/MM/AAAA" na observação e acrescente o ID na lista de
   itens criados depois do `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]` no script.
-- **Bloco:** itens que tocam os mesmos arquivos podem ser propostos e feitos juntos, com uma entrada só no histórico
-  (título em [record.md](record.md)).
+- **Lote:** os itens que fecham juntos uma entrega que o usuário consegue testar, mesmo que mexam em arquivos
+  diferentes. Os itens que tocam os mesmos arquivos são um caso dele. Cada lote tem uma proposta, uma implementação,
+  uma validação, uma entrada no `<PLAN>-HISTORY.md` (título em [record.md](record.md)) e um commit
+  ([item-flow.md](item-flow.md)). Cada item continua com ID e status próprios, e os itens são registrados juntos, no
+  fim do lote. A contagem não muda: o script conta por item.
+  - **Tamanho:** em geral, de 2 a 7 itens: uma fase pequena ou uma fatia de ponta a ponta (ex.: a regra e a tela
+    dela). Divida o lote quando ele misturar uma decisão grande de desenho (uma tela nova, um modelo novo) com
+    trabalho mecânico, quando o diff ficar grande demais para revisar numa passada ou quando uma confirmação (banco,
+    pacote, mover ou apagar arquivo) merecer uma parada própria. Um item sozinho só vira lote quando nada combina com
+    ele. Nunca junte itens de planos diferentes.
+  - **Divisão:** a IA propõe como dividir os itens pendentes de uma fase ou do plano, e o usuário aprova. A divisão
+    fica no `<PLAN>.md`: numa linha no cabeçalho da fase (ex.: "Lotes (decisão do usuário em 21/12/2026): 1. F3-02 a
+    F3-04 — cadastro de armário; 2. F3-05, F3-07 — relatório") ou, quando junta itens de fases diferentes,
+    na observação de cada item (ex.: "Lote: cadastro de armário, com F3-02 e F3-03 (decisão do usuário em
+    21/12/2026)"). Divisão alterada segue a regra das revisões: o texto anterior fica, riscado.
 - **Item feito em partes:** a observação diz o que já entrou ("parte 1: ..."); o status só vira `Feito` na última.
 - **Revisão de item feito:** a nota "Revisto em dd/mm/aaaa" na observação e uma entrada de revisão no histórico
   ([record.md](record.md)), sem item novo (a contagem não muda).

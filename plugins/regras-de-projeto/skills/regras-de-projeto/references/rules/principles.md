@@ -7,7 +7,9 @@ nos "Dados do plano" do `<PLAN>.md`.
 1. **Nada é implementado sem o "ok" do usuário.** A IA lê, propõe e espera. ([item-flow.md](item-flow.md)).
    O que custa caro desfazer (banco, dependências, estrutura de pastas) sempre passa por ele. Na correção pequena e
    reversível fora dos planos, que pode ir direto, o "ok" é ele aceitar o diff na IDE.
-2. **Um item por vez, com ID estável.** IDs não são reaproveitados, e a linha de um item nunca é apagada.
+2. **Um lote por vez, com ID estável por item.** O lote junta os itens que fecham juntos uma entrega que o usuário
+   consegue testar, com uma proposta, uma validação, um registro e um commit ([item-flow.md](item-flow.md)). Cada
+   item mantém ID e status próprios: IDs não são reaproveitados, e a linha de um item nunca é apagada.
 3. **O registro só é acrescentado.** Plano, histórico e log não perdem texto: o que deixou de valer é riscado
    (`~~texto~~`) ou anotado ("Revisto em dd/mm/aaaa"). Ao renomear ou dividir um arquivo, as entradas antigas
    continuam com os nomes da época: atualize só os links e ponha uma nota no topo do arquivo dizendo o que mudou de
@@ -34,7 +36,7 @@ nos "Dados do plano" do `<PLAN>.md`.
    tem o pré-requisito, o ponteiro para o índice e as regras que precisam valer antes de abrir os outros arquivos.
 9. **Vale a solução mais simples que funciona.** Cada peça nova (tabela, pasta, abstração, trava, cache) se justifica
    por um uso concreto do sistema real.
-10. **O escopo é o do item.** Não se altera além do trecho que o item toca; os desvios vistos e não corrigidos são
-    listados no fim, e não consertados.
+10. **O escopo é o do lote.** Não se altera além do trecho que os itens do lote tocam; os desvios vistos e não
+    corrigidos são listados no fim, e não consertados.
 11. **Datas são absolutas**, em `dd/mm/aaaa` (nunca "ontem" ou "semana passada"; exceção: `AAAA-MM-DD` nos títulos de
     versão do `CHANGELOG.md`, pelo Keep a Changelog).

@@ -261,7 +261,9 @@ O avanço fica no [<PLAN>-PROGRESS.md](<PLAN>-PROGRESS.md). Os números saem do 
 
 ## F1 — <Nome da fase>
 
-<O que vale para a fase toda, em uma linha (ex.: "Sem efeito no banco."). Regras de negócio da fase, se houver,
+<O que vale para a fase toda, em uma linha (ex.: "Sem efeito no banco."). A divisão da fase em lotes, aprovada pelo
+usuário, numa linha (ex.: "Lotes (decisão do usuário em dd/mm/aaaa): 1. F1-01 a F1-03 — <entrega>; 2. ..."; veja
+rules/status-and-columns.md, no skill). Regras de negócio da fase, se houver,
 numa tabela | # | Regra |, com R1, R2... (veja rules/status-and-columns.md, no skill). Permissão vai direto para o
 BUSINESS-RULES.md; as outras regras que continuam valendo vão para lá no encerramento do plano.>
 
@@ -297,7 +299,7 @@ criou a fase, com a data; a ordem sugerida dos adiados, por ID; e a regra: item 
 
 ## 6. `<PLAN>-HISTORY.md`: histórico de concluídos
 
-Uma entrada por item concluído (ou parte, ou revisão). Serve de base para o changelog, por isso classifica o que
+Uma entrada por lote concluído (ou parte, ou revisão). Serve de base para o changelog, por isso classifica o que
 mudou nos termos do Keep a Changelog.
 
 ```markdown
@@ -327,6 +329,10 @@ Modelo da entrada (onde, quando e como registrar, a ordem e os títulos dos outr
 - **Pendência encerrada** (módulo A): P02 — "<texto da linha removida do <PLAN>-PENDING.md>"
 ```
 
+Num lote de vários itens, o título leva os IDs e a entrega (`### F3-02, F3-03, F4-01 — <entrega> (dd/mm/aaaa)`), e
+cada linha do modelo que muda de um item para outro ganha uma linha por item (`- **Adicionado:**`, seguida de
+`  - F3-02: ...` e `  - F3-03: ...`).
+
 ---
 
 ## 7. `<PLAN>-LOG.md`: log de sessões
@@ -348,7 +354,7 @@ Modelo da entrada:
 ```markdown
 ### dd/mm/aaaa
 - Ao retomar: <o que o `git status` mostrou e de quem eram as mudanças>.
-- **<ID> feito** (<resumo em uma linha>). Decisões do usuário: <...>. Commit `<hash>` (ou "sem commit").
+- **<IDs do lote> feitos** (<a entrega, em uma linha>). Decisões do usuário: <...>. Commit `<hash>` (ou "sem commit").
 - **Itens criados ou cancelados:** <IDs e motivo>.
 - **Regras novas ou alteradas no <ARCHITECTURE>, no <CONVENTIONS> ou no BUSINESS-RULES.md:** <seções ou Rnn e o que mudou>.
 - **Visto e não corrigido:** <desvios encontrados fora do escopo, com onde estão>.

@@ -27,13 +27,14 @@ registro geral.
 
 ### Depois de cada implementação
 
-Logo depois de implementar, e não só no fim da sessão. Vale também quando nenhum item foi resolvido (parte de um
-item, revisão), para conferir.
+Uma vez por lote, com os itens dele juntos, logo depois de implementá-lo, e não só no fim da sessão. Vale também
+quando nenhum item foi resolvido (parte de um item, revisão), para conferir.
 
-**Item de um plano:**
+**Lote de um plano:**
 
-- [ ] `<PLAN>.md`: status → `Feito` e a decisão resumida na observação. A linha nunca é apagada.
-- [ ] `<PLAN>-HISTORY.md`: uma entrada com ID, data, o que mudou e os arquivos.
+- [ ] `<PLAN>.md`: em cada item do lote, status → `Feito` e a decisão resumida na observação. A linha nunca é apagada.
+- [ ] `<PLAN>-HISTORY.md`: uma entrada para o lote, com os IDs, a data, o que mudou e os arquivos; uma linha por item
+      quando o que mudou for diferente entre eles.
 - [ ] Módulo A: quando **todos** os itens que citam uma pendência `Pxx` estiverem `Feito` ou `Cancelado`,
       copie o texto da linha para a entrada do histórico e só então remova a linha da tabela de Pendências do
       `<PLAN>-PENDING.md`.
@@ -98,8 +99,8 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
 
   | Caso | Título |
   |---|---|
-  | Item | `### F1-01 — <título curto> (dd/mm/aaaa)` |
-  | Bloco (itens que tocam os mesmos arquivos, feitos juntos) | `### F3-02, F3-03 — ...`, uma entrada só |
+  | Lote | `### F3-02, F3-03, F4-01 — <entrega> (dd/mm/aaaa)`, uma entrada só, com uma linha por item quando o que mudou for diferente entre eles |
+  | Lote de um item só | `### F1-01 — <título curto> (dd/mm/aaaa)` |
   | Item em partes | `### F5-11 (parte 2) — ...`; a última parte diz "F5-11 concluído" |
   | Revisão de item feito | `### F6-13 (revisão) — ...` |
   | Fora dos planos | `### <Assunto> (dd/mm/aaaa)`, no `<DOCS>HISTORY.md` |

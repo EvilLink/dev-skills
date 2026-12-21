@@ -45,10 +45,10 @@ Fora isso, uma divergência entre o projeto e o skill é atraso de atualização
 ## Princípios
 
 Os onze princípios do padrão estão em [references/rules/principles.md](references/rules/principles.md): leia-os
-antes de qualquer trabalho num projeto. Em resumo: nada sem o "ok" do usuário; um item por vez, com ID estável;
+antes de qualquer trabalho num projeto. Em resumo: nada sem o "ok" do usuário; um lote por vez, com ID estável por item;
 registro só acrescentado; cada informação num lugar só; a conta é do script; decisão com data, origem e alternativas,
 sem rediscutir; quem faz o commit é escolha do usuário, e nada muda no versionamento sem consultá-lo; o documento é a fonte da verdade; a solução mais simples que
-funciona; o escopo é o do item; datas absolutas. O motivo de cada regra está em [references/rules/rationale.md](references/rules/rationale.md):
+funciona; o escopo é o do lote; datas absolutas. O motivo de cada regra está em [references/rules/rationale.md](references/rules/rationale.md):
 consulte-o antes de propor mudar ou simplificar uma delas.
 
 ## Idioma e formatos
@@ -135,7 +135,7 @@ de o skill carregar.
 | Motivos das regras | [rules/rationale.md](references/rules/rationale.md) | Antes de propor mudar ou simplificar uma regra |
 | Montagem de um projeto, variáveis e atualização de um projeto já montado | [rules/setup.md](references/rules/setup.md) | Ao criar um projeto, aplicar o padrão ou atualizar um projeto para a versão atual |
 | Começo e fim de sessão | [rules/session.md](references/rules/session.md) | Ao começar, retomar ou encerrar uma sessão |
-| Fluxo por item: proposta, como alterar arquivos e confirmações | [rules/item-flow.md](references/rules/item-flow.md) | Antes de propor, implementar ou alterar qualquer arquivo |
+| Fluxo por lote: divisão em lotes, proposta, como alterar arquivos e confirmações | [rules/item-flow.md](references/rules/item-flow.md) | Antes de propor, implementar ou alterar qualquer arquivo |
 | Conduta nas conversas | [rules/conduct.md](references/rules/conduct.md) | Ao trabalhar com o usuário num projeto |
 | Registro: onde, quando e como registrar (planos e registro geral), pendências e pontos em aberto | [rules/record.md](references/rules/record.md) | Depois de cada implementação, no fim da sessão e ao registrar uma decisão ou pendência |
 | Status e colunas do plano | [rules/status-and-columns.md](references/rules/status-and-columns.md) | Ao criar ou mudar itens do plano |

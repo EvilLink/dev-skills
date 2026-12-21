@@ -18,10 +18,11 @@
 3. Rode o `git status` e veja a branch atual. O usuário pode ter ficado de fazer o commit, então mudanças da sessão
    anterior podem estar sem commit: diga de quem é cada uma. Se um arquivo do usuário estiver alterado (ex.: a planilha, no módulo C), mencione-o e
    pergunte se ele entra no commit.
-4. **Com plano ativo,** retome primeiro o item que ficou no meio: `Em análise`, reapresente a proposta; `Aprovado`, diga
-   o que falta para terminar. Sem nenhum, proponha o próximo item `Pendente` da fase atual do plano, na ordem do arquivo
-   e respeitando a ordem que o plano definir (ex.: "primeiro toda a lógica, depois a GUI"), no formato da proposta
-   ([item-flow.md](item-flow.md)).
+4. **Com plano ativo,** retome primeiro o lote que ficou no meio: com itens `Em análise`, reapresente a proposta do
+   lote; com itens `Aprovado`, diga o que falta para terminá-lo. Sem nenhum, proponha o próximo lote da divisão
+   aprovada, com os itens `Pendente` da fase atual, na ordem do arquivo e respeitando a ordem que o plano definir
+   (ex.: "primeiro toda a lógica, depois a GUI"), no formato da proposta ([item-flow.md](item-flow.md)). Se os
+   pendentes da fase ainda não têm divisão aprovada, proponha-a antes (passo 0 do [item-flow.md](item-flow.md)).
 
 **Ao encerrar** (quando o usuário encerra a sessão ou se despede: "por hoje é isso", "até amanhã", "vamos parar
 por aqui"; na dúvida, pergunte se é o fim da sessão): registre a sessão no LOG de cada plano trabalhado e, se houve
