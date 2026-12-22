@@ -181,7 +181,7 @@ dev-skills/
 
 | Item | Requisito |
 |---|---|
-| **Agente de IA** | Claude Code (suporte nativo a `.claude-plugin/marketplace.json`) ou qualquer agente compatível com `SKILL.md` (Antigravity, Cursor, GitHub Copilot, etc.) |
+| **Agente de IA** | Claude Code, Codex CLI ou Antigravity CLI (instalação por comando, veja [Instalação](#-instalação)) ou qualquer agente compatível com `SKILL.md` (Cursor, GitHub Copilot, etc.) |
 | **Git** | Qualquer versão recente para versionamento dos projetos gerenciados |
 | **Python** | Python `3.8+` (apenas biblioteca padrão) nos projetos que usam planos e o script `count_progress.py` de `regras-de-projeto` |
 
@@ -191,55 +191,126 @@ dev-skills/
 
 ## 📥 Instalação
 
-### 1. Via Marketplace no Claude Code (recomendado)
+Os plugins são independentes: em qualquer uma das opções, instale só os que precisar. Depois de instalar, abra uma sessão nova do agente para carregar as skills.
 
-Adicione este repositório como marketplace e instale apenas o(s) plugin(s) desejado(s):
+### 1. Claude Code (`claude`)
+
+No terminal, adicione este repositório como marketplace e instale os plugins:
 
 ```bash
 # 1. Adicionar o marketplace
-/plugin marketplace add EvilLink/dev-skills
+claude plugin marketplace add EvilLink/dev-skills
 
-# 2. Instalar os plugins que precisar (independentes)
+# 2. Instalar os plugins
+claude plugin install regras-de-projeto@evillink
+claude plugin install arquitetura-ddd-n-layered@evillink
+claude plugin install regras-de-tdd@evillink
+```
+
+A instalação vale para todos os seus projetos. Para limitar ao projeto da pasta atual, acrescente `--scope project` ao `install`.
+
+Se preferir, faça o mesmo de dentro de uma sessão do Claude Code:
+
+```text
+/plugin marketplace add EvilLink/dev-skills
 /plugin install regras-de-projeto@evillink
 /plugin install arquitetura-ddd-n-layered@evillink
 /plugin install regras-de-tdd@evillink
 ```
 
-### 2. Como skill global (disponível em todos os seus projetos)
+### 2. Codex CLI (`codex`)
 
-Clone o repositório e copie (ou crie um link simbólico) apenas a(s) pasta(s) de skill desejada(s) para o diretório global de skills do seu agente (por exemplo, `~/.claude/skills/`):
+O Codex lê o mesmo marketplace. No terminal:
+
+```bash
+# 1. Adicionar o marketplace
+codex plugin marketplace add EvilLink/dev-skills
+
+# 2. Instalar os plugins
+codex plugin add regras-de-projeto@evillink
+codex plugin add arquitetura-ddd-n-layered@evillink
+codex plugin add regras-de-tdd@evillink
+```
+
+### 3. Antigravity CLI (`agy`)
+
+O `agy` instala direto pela URL do GitHub, sem adicionar o marketplace antes, e converte os plugins para o formato dele. No terminal:
+
+```bash
+# Todos os plugins de uma vez
+agy plugin install https://github.com/EvilLink/dev-skills
+
+# Ou só os que precisar, pela URL da pasta de cada um
+agy plugin install https://github.com/EvilLink/dev-skills/tree/main/plugins/regras-de-projeto
+agy plugin install https://github.com/EvilLink/dev-skills/tree/main/plugins/arquitetura-ddd-n-layered
+agy plugin install https://github.com/EvilLink/dev-skills/tree/main/plugins/regras-de-tdd
+```
+
+> ℹ️ O formato `plugin@evillink` não funciona no `agy`, que não reconhece este marketplace pelo nome. Use as URLs acima.
+
+### Conferir, atualizar e remover
+
+Os exemplos usam `regras-de-projeto`; troque pelo nome do plugin desejado.
+
+| Ação | Claude Code | Codex CLI | Antigravity CLI |
+|---|---|---|---|
+| **Conferir** | `claude plugin list` | `codex plugin list` | `agy plugin list` |
+| **Atualizar** | `claude plugin marketplace update evillink` e depois `claude plugin update regras-de-projeto@evillink` | `codex plugin marketplace upgrade evillink` | Repita o `agy plugin install` com a mesma URL |
+| **Remover** | `claude plugin uninstall regras-de-projeto@evillink` | `codex plugin remove regras-de-projeto@evillink` | `agy plugin uninstall regras-de-projeto` |
+
+### 4. Como skill global (disponível em todos os seus projetos)
+
+Clone o repositório e copie (ou crie um link simbólico) apenas a(s) pasta(s) de skill desejada(s) para a pasta global de skills do seu agente:
+
+| Agente | Pasta global |
+|---|---|
+| **Claude Code** | `~/.claude/skills/` |
+| **Codex** | `~/.agents/skills/` |
+| **Antigravity** (CLI e IDE) | `~/.gemini/config/skills/` |
+
+> ℹ️ O `agy` também lê `~/.agents/skills/`. Se você usa o Codex e o `agy`, uma cópia só nessa pasta atende os dois. A IDE do Antigravity não lê essa pasta.
+
+Nos exemplos, troque o destino pela pasta do seu agente:
 
 ```powershell
 # Exemplo no Windows (PowerShell)
+$destino = "$HOME\.claude\skills"   # Codex: "$HOME\.agents\skills" | Antigravity: "$HOME\.gemini\config\skills"
+
 git clone https://github.com/EvilLink/dev-skills.git
-Copy-Item -Recurse ".\dev-skills\plugins\regras-de-projeto\skills\regras-de-projeto" "$HOME\.claude\skills\regras-de-projeto"
-Copy-Item -Recurse ".\dev-skills\plugins\arquitetura-ddd-n-layered\skills\arquitetura-ddd-n-layered" "$HOME\.claude\skills\arquitetura-ddd-n-layered"
-Copy-Item -Recurse ".\dev-skills\plugins\regras-de-tdd\skills\regras-de-tdd" "$HOME\.claude\skills\regras-de-tdd"
+New-Item -ItemType Directory -Force $destino
+Copy-Item -Recurse ".\dev-skills\plugins\regras-de-projeto\skills\regras-de-projeto" $destino
+Copy-Item -Recurse ".\dev-skills\plugins\arquitetura-ddd-n-layered\skills\arquitetura-ddd-n-layered" $destino
+Copy-Item -Recurse ".\dev-skills\plugins\regras-de-tdd\skills\regras-de-tdd" $destino
 ```
 
 ```bash
 # Exemplo no Linux / macOS
+destino=~/.claude/skills   # Codex: ~/.agents/skills | Antigravity: ~/.gemini/config/skills
+
 git clone https://github.com/EvilLink/dev-skills.git
-mkdir -p ~/.claude/skills
-cp -r ./dev-skills/plugins/regras-de-projeto/skills/regras-de-projeto ~/.claude/skills/
-cp -r ./dev-skills/plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered ~/.claude/skills/
-cp -r ./dev-skills/plugins/regras-de-tdd/skills/regras-de-tdd ~/.claude/skills/
+mkdir -p "$destino"
+cp -r ./dev-skills/plugins/regras-de-projeto/skills/regras-de-projeto "$destino"
+cp -r ./dev-skills/plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered "$destino"
+cp -r ./dev-skills/plugins/regras-de-tdd/skills/regras-de-tdd "$destino"
 ```
 
-### 3. Uso restrito a um único projeto
+### 5. Uso restrito a um único projeto
 
-Para disponibilizar uma ou mais skills apenas dentro de um repositório específico, copie a(s) pasta(s) para `.claude/skills/` na raiz daquele projeto:
+Para disponibilizar uma ou mais skills apenas dentro de um repositório específico, copie a(s) pasta(s) para a pasta de skills na raiz daquele projeto: `.claude/skills/` no Claude Code, ou `.agents/skills/` no Codex e no Antigravity.
 
 ```text
 meu-projeto/
-└── .claude/
-    └── skills/
-        ├── regras-de-projeto/
-        │   └── SKILL.md
-        ├── arquitetura-ddd-n-layered/
-        │   └── SKILL.md
-        └── regras-de-tdd/
-            └── SKILL.md
+├── .claude/
+│   └── skills/                          # Claude Code
+│       ├── regras-de-projeto/
+│       │   └── SKILL.md
+│       ├── arquitetura-ddd-n-layered/
+│       │   └── SKILL.md
+│       └── regras-de-tdd/
+│           └── SKILL.md
+└── .agents/
+    └── skills/                          # Codex e Antigravity
+        └── (as mesmas pastas)
 ```
 
 ---
