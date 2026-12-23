@@ -374,7 +374,8 @@ Só as linhas que se aplicam.
 
 ## 8. `<PLAN>-PROGRESS.md`: avanço
 
-O único lugar do avanço. Os números não nascem aqui: saem do status dos itens no plano. O script confere.
+O único lugar do avanço. Os números não nascem aqui: saem do status dos itens no plano. O `count_progress.py --update`
+os grava e confere.
 
 ```markdown
 # <GOAL>: avanço
@@ -382,8 +383,8 @@ O único lugar do avanço. Os números não nascem aqui: saem do status dos iten
 Onde fica o **avanço** do plano ([Avanço total](#avanço-total) e [Avanço por dia](#avanço-por-dia)) e os parâmetros
 dele. Os números não nascem aqui: saem do status dos itens no [<PLAN>.md](<PLAN>.md) e, no módulo A, da tabela de
 [Pendências](<PLAN>-PENDING.md#pendências) do <PLAN>-PENDING.md. O `count_progress.py`, do skill `regras-de-projeto`,
-conta tudo de lá e grava aqui o Avanço total e a linha do dia. Se divergirem, vale a contagem do script. Modelo e regras de contagem: skill
-`regras-de-projeto`, references/documents.md, seção 8, e references/rules/counting.md.
+conta tudo de lá e grava aqui o Avanço total e a linha do dia. Se divergirem, vale a contagem do script. Modelo e
+regras de contagem: skill `regras-de-projeto`, references/documents.md, seção 8, e references/rules/counting.md.
 
 ## Avanço total
 
@@ -568,14 +569,15 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
   aqui. Ela aponta, não repete a regra. Seção nova, renumerada ou movida num documento: atualize a linha na mesma
   mudança.
 - **Todos os documentos citados desde a montagem (obrigatórios e opcionais):** `BUSINESS-RULES.md`, `CUSTOM-RULES.md`,
-  `PROGRESS.md`, `PROGRESS.xlsx`, `progress_config.py` e os arquivos opcionais dos
-  planos (`<PLAN>-PENDING.md` e `<PLAN>-PROGRESS.xlsx`) **não são removidos** do `INDEX.md` quando ainda não existem ou
-  quando um módulo não é usado. Enquanto um arquivo não existir no projeto, marque `Não` na coluna `Existe?` de "Onde está cada assunto" e escreva o
-  nome dele em crases, sem link quebrado (ex.: `` `CUSTOM-RULES.md` ``, `` `PROGRESS.xlsx` ``), em todas as tabelas do
-  índice (indicando "(módulo não usado)" na seção do plano, quando for o caso). Assim que o arquivo existir (inclusive
-  as planilhas `.xlsx`), troque `Existe?` para `Sim` e transforme o nome em link; nas linhas de "Onde está cada assunto"
-  que cobrem arquivos por plano (`<PLAN>.md`…, `<PLAN>-PENDING.md`, `<PLAN>-PROGRESS.xlsx`), aponte para a seção
-  `[Planos](#planos)` quando `Existe?` for `Sim` (os links diretos de cada arquivo ficam em `## Plano <PLAN>: <GOAL>`).
+  `PROGRESS.md`, `PROGRESS.xlsx`, `progress_config.py` e os arquivos opcionais dos planos (`<PLAN>-PENDING.md` e
+  `<PLAN>-PROGRESS.xlsx`) **não são removidos** do `INDEX.md` quando ainda não existem ou quando um módulo não é
+  usado. Enquanto um arquivo não existir no projeto, marque `Não` na coluna `Existe?` de "Onde está cada assunto" e
+  escreva o nome dele em crases, sem link quebrado (ex.: `` `CUSTOM-RULES.md` ``, `` `PROGRESS.xlsx` ``), em todas as
+  tabelas do índice (indicando "(módulo não usado)" na seção do plano, quando for o caso). Assim que o arquivo existir
+  (inclusive as planilhas `.xlsx`), troque `Existe?` para `Sim` e transforme o nome em link; nas linhas de "Onde está
+  cada assunto" que cobrem arquivos por plano (`<PLAN>.md`…, `<PLAN>-PENDING.md`, `<PLAN>-PROGRESS.xlsx`), aponte para
+  a seção `[Planos](#planos)` quando `Existe?` for `Sim` (os links diretos de cada arquivo ficam em
+  `## Plano <PLAN>: <GOAL>`).
 - **Tabela "Planos":** uma linha por plano, ativo ou encerrado, na ordem em que começaram. O status é "Ativo desde
   dd/mm/aaaa" ou "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", que mantém a data de início. É aqui que o
   status de um plano é mantido: o `AGENTS.md` aponta para cá, e a coluna Status do `PROGRESS.md` geral é cópia.
@@ -755,16 +757,16 @@ tópicos de "Pontos em aberto". Regra ou preferência nova de trabalho não entr
 ## 13. `PROGRESS.md`: o avanço do projeto inteiro
 
 Todos os planos, os encerrados inclusive, e o registro geral. Fica na raiz de `<DOCS>` e nasce com o primeiro plano,
-junto com o `progress_config.py`. O `count_progress.py --all --update` grava os números. Regras de contagem: rules/counting.md,
-"Projeto inteiro (`--all`)"; quando atualizar: rules/record.md.
+junto com o `progress_config.py`. O `count_progress.py --all --update` grava os números. Regras de contagem:
+rules/counting.md, "Projeto inteiro (`--all`)"; quando atualizar: rules/record.md.
 
 ```markdown
 # Avanço do projeto
 
 O **avanço do projeto inteiro**: todos os planos, os encerrados inclusive, e o registro geral. O avanço de cada plano,
 fase a fase, fica no `<PLAN>-PROGRESS.md` dele. Os números saem do status dos itens de cada plano, da tabela "Planos"
-do [INDEX.md](INDEX.md) e do [PENDING.md](PENDING.md); o `count_progress.py`, do skill `regras-de-projeto`,
-conta e os grava aqui. Se divergirem, vale a contagem do script. Modelo e regras: skill `regras-de-projeto`,
+do [INDEX.md](INDEX.md) e do [PENDING.md](PENDING.md); o `count_progress.py`, do skill `regras-de-projeto`, conta e os
+grava aqui. Se divergirem, vale a contagem do script. Modelo e regras: skill `regras-de-projeto`,
 references/documents.md, seção 13, e references/rules/counting.md.
 
 ## Avanço total

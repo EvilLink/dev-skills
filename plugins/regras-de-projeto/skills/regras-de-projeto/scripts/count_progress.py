@@ -52,10 +52,11 @@ def load_config(docs):
     """Lê o CONFIGS e o GENERAL_SHEET do progress_config.py do projeto."""
     path = docs / CONFIG_FILE
     if not path.is_file():
-        if (docs / "count_progress.py").is_file():
-            sys.exit(f"{CONFIG_FILE} não encontrado em {docs}, mas há um count_progress.py lá: o projeto foi montado antes "
-                     "da versão 3.0.0 do skill, e a configuração ainda está nesse script. Siga 'Atualizar um projeto já "
-                     "montado', em references/rules/setup.md.")
+        old = next((name for name in ("count_progress.py", "contar_avanco.py") if (docs / name).is_file()), None)
+        if old:
+            sys.exit(f"{CONFIG_FILE} não encontrado em {docs}, mas há um {old} lá: o projeto foi montado antes da "
+                     "versão 3.0.0 do skill, e a configuração ainda está nesse script. Siga 'Atualizar um projeto já montado', em "
+                     "references/rules/setup.md.")
         sys.exit(f"{CONFIG_FILE} não encontrado em {docs}: confira o --docs ou crie o arquivo pelo modelo do skill "
                  "(references/documents.md, seção 15).")
     try:

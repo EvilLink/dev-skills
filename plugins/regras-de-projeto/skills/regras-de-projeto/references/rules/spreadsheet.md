@@ -6,11 +6,12 @@ planilha guarda só os dados dela, no "Mapa da planilha" ([../documents.md](../d
 
 ## Regras da planilha
 
-- **Nada na planilha sem o usuário pedir.** A IA não a cria, não a atualiza e não propõe atualizá-la no registro do lote
-  nem no fim da sessão. Um pedido vale para aquela vez. Como os dias que faltam entram todos juntos, nada se perde entre
-  um pedido e outro.
-- **Na planilha que já existe, a IA só mexe pelo `progress_spreadsheet.py`**, que muda as células dos números e deixa o resto como está. Nunca
-  por outra biblioteca ou por um script próprio, que podem perder gráficos e formatação.
+- **Nada na planilha sem o usuário pedir.** A IA a **oferece uma vez**, porque o usuário pode não saber que ela
+  existe: a do plano, ao criar o plano; a do projeto inteiro, na montagem do primeiro. Aceitar a oferta vale como
+  pedido. Depois disso, a IA não a cria, não a atualiza e não volta a oferecer. Um pedido vale para aquela vez. Como
+  os dias que faltam entram todos juntos, nada se perde entre um pedido e outro.
+- **Na planilha que já existe, a IA só mexe pelo `progress_spreadsheet.py`**, que muda as células dos números e deixa
+  o resto como está. Nunca por outra biblioteca ou por um script próprio, que podem perder gráficos e formatação.
 - **O usuário faz nela o que quiser:** formatar, criar colunas, gráficos e abas, ou digitar os números à mão.
 - **Renomear a pedido do usuário** é outra coisa: `git mv`, que mantém o arquivo idêntico.
 
@@ -44,17 +45,18 @@ planilha" diz se a do projeto difere; na criada pelo script, os bloqueados ficam
 
 Cada planilha criada tem, no PROGRESS.md dela (seção "Planilha"), uma tabela com os dados que só ela tem: as abas, as
 linhas de cada parte (ex.: as fases nas linhas 7 a 15), as células de conferência, o nome da tabela do Excel da aba
-diária e as colunas próprias, além das do modelo (ex.: totais fora do bloco principal). Quem cria
-a planilha, ou acrescenta uma coluna a ela, atualiza o mapa. O passo a passo de quem preenche à mão usa os endereços de lá.
+diária e as colunas próprias, além das do modelo (ex.: totais fora do bloco principal). Quem cria a planilha, ou
+acrescenta uma coluna a ela, atualiza o mapa. O passo a passo de quem preenche à mão usa os endereços de lá.
 
 ## Atualizar com o script
 
-Só para a planilha que o `--create` criou, e só quando o usuário pedir:
+Só quando o usuário pedir. Serve para toda planilha com a estrutura do modelo, inclusive as criadas antes da versão
+3.0.0; se a estrutura for outra, o script diz o que falta e para.
 
-1. Rode `count_progress.py --plan <PLAN> --read`. Se não der "Confere", atualize antes o avanço ([counting.md](counting.md)).
-2. Peça ao usuário que feche a planilha, se ela estiver aberta no Excel, e rode
-   `progress_spreadsheet.py --plan <PLAN> --update`.
-3. Diga o que mudou: os dias acrescentados e os corrigidos, como o script informa.
+1. Peça ao usuário que feche a planilha, se ela estiver aberta no Excel, e rode
+   `progress_spreadsheet.py --plan <PLAN> --update`. O script confere a contagem com a última linha do Avanço por dia e,
+   se não baterem, para.
+2. Diga o que mudou: os dias acrescentados e os corrigidos, como o script informa.
 
 O script põe no Avanço total a contagem do `<PLAN>.md` e, no Avanço por dia, a tabela do `<PLAN>-PROGRESS.md`: corrige os
 dias que diferem, acrescenta os que faltam e estende os gráficos e as fórmulas que cobrem todos os dias. Células em que
@@ -117,9 +119,9 @@ Para plano sem blocos, sem os módulos A e B e com `INITIAL_ITEMS`. Só usa a bi
 
 ### Modelo com blocos, adiados e pendências
 
-Para os outros planos: use o skill de planilhas (`.xlsx`), se o agente tiver um, ou um script Python com `openpyxl`, com o
-comando aprovado na proposta ([item-flow.md](item-flow.md)). A IA a cria **uma vez**; depois, quem a preenche é o
-usuário. O modelo é o do Sistema Exemplo:
+Para os outros planos: use o skill de planilhas (`.xlsx`), se o agente tiver um, ou um script Python com `openpyxl`,
+com o comando aprovado na proposta ([item-flow.md](item-flow.md)). A IA a cria **uma vez**; depois, quem a preenche é
+o usuário. O modelo é o do Sistema Exemplo:
 
 - **Aba "Avanço total":** data do retrato em `C4` (data de verdade, não texto); uma linha por fase, com `D`
   Resolvidos, `E` Pendentes, `F` Bloqueados e `G` Adiados em azul, e `C` Itens, `H` Itens principais, `I` Principal
@@ -136,6 +138,8 @@ usuário. O modelo é o do Sistema Exemplo:
 
 ### Depois de criar
 
+- Se o plano não tinha o módulo C, acrescente-o em "Módulos", nos "Dados do plano" do `<PLAN>.md`, e crie a seção
+  "Planilha" no `<PLAN>-PROGRESS.md` ([../documents.md](../documents.md), seção 8).
 - Planilha preenchida à mão: ponha as células azuis no `<DOCS>progress_config.py` (`DATE_CELL`, `TOTAL_COLUMNS`,
   `DAILY_COLUMNS` de `CONFIGS["<PLAN>"]`, em [counting.md](counting.md)), para a saída do `--read` dizer onde digitar cada
   valor. A que o script atualiza não precisa.
@@ -145,8 +149,8 @@ usuário. O modelo é o do Sistema Exemplo:
 
 ## Criar a planilha geral
 
-A planilha do projeto inteiro, `<DOCS>PROGRESS.xlsx`. Por padrão o projeto não tem: na montagem do primeiro plano,
-pergunte ao usuário se ele a quer. Como a do plano, a IA a cria **uma vez**, só quando o usuário pede, pelo skill de
+A planilha do projeto inteiro, `<DOCS>PROGRESS.xlsx`. Por padrão o projeto não tem: ofereça-a na montagem do
+primeiro plano. Como a do plano, a IA a cria **uma vez**, só quando o usuário pede, pelo skill de
 planilhas (`.xlsx`), se disponível, ou por script Python com `openpyxl` (com o comando aprovado na proposta), e depois
 não mexe mais nela. Modelo:
 
@@ -161,6 +165,6 @@ não mexe mais nela. Modelo:
   linha de cima), `F` % e `G` Δ em pontos percentuais (`—` na primeira linha) em fórmula; notas "Como usar" e, abaixo,
   os gráficos: a linha do % do projeto e as colunas de pendências gerais e pontos em aberto. Sem colunas por plano.
 - Com a planilha criada, configure o `GENERAL_SHEET` do `<DOCS>progress_config.py` (o exemplo está no modelo dele,
-  [../documents.md](../documents.md), seção 15), para a saída do `--all` dizer onde digitar cada valor, troque a seção "Planilha"
-  do `<DOCS>PROGRESS.md` pelo "Mapa da planilha" e atualize o `<DOCS>INDEX.md` (`Existe?` → `Sim` e o link
+  [../documents.md](../documents.md), seção 15), para a saída do `--all` dizer onde digitar cada valor, troque a seção
+  "Planilha" do `<DOCS>PROGRESS.md` pelo "Mapa da planilha" e atualize o `<DOCS>INDEX.md` (`Existe?` → `Sim` e o link
   `[PROGRESS.xlsx](PROGRESS.xlsx)` em "Onde está cada assunto" e em "Comuns").

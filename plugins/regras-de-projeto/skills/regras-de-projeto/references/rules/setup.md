@@ -28,11 +28,10 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 7. **Com o "ok", crie os arquivos** pelos modelos de [../repository.md](../repository.md) (raiz e `.github`) e de
    [../documents.md](../documents.md) (`<DOCS>`): os comuns (`<ARCHITECTURE>`, `<CONVENTIONS>`, o `ROADMAP.md` só com
    o "Sem versão" vazio, o registro geral vazio, com `HISTORY.md`, `LOG.md` e `PENDING.md` (seção 12) e, quando o
-   sistema tem regra de negócio, `BUSINESS-RULES.md`, com os níveis de acesso e as
-   permissões já conhecidos) em `<DOCS>` e os
-   do plano na `<PLAN_DIR>` (`<DOCS>plans/<PLAN>/`), sempre em pasta, mesmo com um plano só. Nenhum arquivo do projeto
-   recebe o texto das regras deste skill. O que você não sabe vira `<!-- TODO: ... -->`: não invente funcionalidade,
-   requisito nem status. No módulo A, crie também o `<PLAN>-PENDING.md`.
+   sistema tem regra de negócio, `BUSINESS-RULES.md`, com os níveis de acesso e as permissões já conhecidos) em
+   `<DOCS>` e os do plano na `<PLAN_DIR>` (`<DOCS>plans/<PLAN>/`), sempre em pasta, mesmo com um plano só. Nenhum
+   arquivo do projeto recebe o texto das regras deste skill. O que você não sabe vira `<!-- TODO: ... -->`: não
+   invente funcionalidade, requisito nem status. No módulo A, crie também o `<PLAN>-PENDING.md`.
 8. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
    com `@AGENTS.md`; `.github/copilot-instructions.md` apontando para o `AGENTS.md` (modelos em
    [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os "Dados do projeto" (os valores das
@@ -46,16 +45,16 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update` (que lê o `INDEX.md` do passo 8): eles
    gravam a primeira linha do dia em cada PROGRESS.md, e os dois têm de terminar com "Confere", sem avisos (veja
    [counting.md](counting.md), "Montagem"). Os scripts não são copiados para o projeto.
-10. **Planilhas:** a do plano (módulo C), só se o usuário pedir ([spreadsheet.md](spreadsheet.md), "Criar a
-    planilha de um plano"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
+10. **Planilhas:** ofereça a do plano (módulo C) e a do projeto inteiro, dizendo em uma linha o que cada uma mostra, e
+    crie só a que o usuário aceitar ([spreadsheet.md](spreadsheet.md)). Por padrão, nenhuma.
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
     pré-requisito do `AGENTS.md`, como no modelo: é a versão mínima do skill que o projeto exige.
 12. **Informe** os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
-Projeto ainda sem plano de itens (pequeno ou começando): `AGENTS.md`, `README.md`, `CHANGELOG.md`, o
-`<DOCS>INDEX.md`, o `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`), o `<ARCHITECTURE>`,
-o `<CONVENTIONS>` e, se o sistema tem regra de negócio, o `BUSINESS-RULES.md` bastam. O `progress_config.py`, o `PROGRESS.md` e a
-pasta `plans/` entram com o primeiro plano. Pergunte.
+Projeto ainda sem plano de itens (pequeno ou começando): `AGENTS.md`, `README.md`, `CHANGELOG.md`, o `<DOCS>INDEX.md`,
+o `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`), o `<ARCHITECTURE>`, o `<CONVENTIONS>`
+e, se o sistema tem regra de negócio, o `BUSINESS-RULES.md` bastam. O `progress_config.py`, o `PROGRESS.md` e a pasta
+`plans/` entram com o primeiro plano. Pergunte.
 
 ## Variáveis
 
@@ -154,11 +153,17 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - `<DOCS>PENDING.md`: sai a seção "Para o padrão" (projetos montados até 20/12/2026, revisão 7). As linhas que o skill
      ainda não tem vão para o `<DOCS>CUSTOM-RULES.md`; as que ele já tem só saem. O texto de todas fica na entrada do
      passo 5.
-   - `<DOCS>count_progress.py` (projetos montados antes de 23/12/2026): o `CONFIGS` e o `GENERAL_SHEET` dele vão, sem
-     mudar nada, para um `<DOCS>progress_config.py` novo ([../documents.md](../documents.md), seção 15). Se o projeto
-     alterou outra parte do script, pare e pergunte antes. Rode o script do projeto e o do skill (`--read`), com o mesmo
-     `--date`: os números têm de ser iguais. Só então, com o "ok" do usuário, apague o do projeto, e troque a linha
-     dele no `INDEX.md` pela do `progress_config.py`.
+   - `<DOCS>count_progress.py` (projetos montados antes de 23/12/2026):
+     1. **Configuração:** leve o `CONFIGS` e o `GENERAL_SHEET` dele para um `<DOCS>progress_config.py` novo
+        ([../documents.md](../documents.md), seção 15), com os mesmos valores. No `contar_avanco.py`, de antes de
+        15/12/2026, as chaves têm nomes em português: troque-os pelos atuais ([counting.md](counting.md), "Configurar o
+        plano"). Se o projeto alterou outra parte do script, pare e pergunte antes.
+     2. **Conferência:** rode o script do projeto (que não conhece o `--read`) e o do skill, com `--read`, para o mesmo
+        dia: os números têm de ser iguais.
+     3. **Textos que citam o script antigo ou a planilha "só do usuário":** troque pelos dos modelos atuais. Ficam no
+        `INDEX.md`; no "Avanço" do `<PLAN>.md`; na abertura, nos "Parâmetros do plano" e na "Planilha" do
+        `<PLAN>-PROGRESS.md`; e na abertura e na "Planilha" do `<DOCS>PROGRESS.md`. O histórico e o log não mudam.
+     4. **Só então**, com o "ok" do usuário, apague o script do projeto.
 5. **Registre** no `<DOCS>HISTORY.md` a entrada `Atualização para o padrão de <versão> (dd/mm/aaaa)`: o que mudou em
    cada arquivo e, **por inteiro**, o texto das regras que saíram dos arquivos (o `WORKFLOW.md`, a seção 1 do
    `<CONVENTIONS>`, os modelos, as regras de contagem, o guia da planilha), citando o commit em que esse texto estava

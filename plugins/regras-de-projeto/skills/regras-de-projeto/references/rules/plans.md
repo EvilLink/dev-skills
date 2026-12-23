@@ -27,20 +27,22 @@ módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só val
 | **C. Planilha** | O usuário quer gráficos do avanço | A `<PLAN>-PROGRESS.xlsx`, criada e atualizada só quando o usuário pede ([spreadsheet.md](spreadsheet.md)), e a seção "Planilha" do `<PLAN>-PROGRESS.md` |
 
 1. Proponha o prefixo (`<PLAN>`, em inglês e maiúsculas, diferente do de todos os planos do projeto, encerrados
-   inclusive), o objetivo, os módulos (A, B, C) e os outros dados do plano, com a sua sugestão para cada um.
+   inclusive), o objetivo, os módulos (A, B e C; o C, a planilha, é uma oferta: diga em uma linha o que ela mostra) e
+   os outros dados do plano, com a sua sugestão para cada um.
 2. Monte com o usuário as fases, os itens e a ordem, até o "ok". A data do "ok" é a `<START_DATE>`, e o número de
    itens nesse dia, o `<INITIAL_ITEMS>`.
-3. Crie a pasta `<DOCS>plans/<PLAN>/` com os arquivos do plano, pelos modelos de [../documents.md](../documents.md): `<PLAN>.md`, `<PLAN>-HISTORY.md`, `<PLAN>-LOG.md`, `<PLAN>-PROGRESS.md` e,
-   no módulo A, `<PLAN>-PENDING.md`.
+3. Crie a pasta `<DOCS>plans/<PLAN>/` com os arquivos do plano, pelos modelos de [../documents.md](../documents.md):
+   `<PLAN>.md`, `<PLAN>-HISTORY.md`, `<PLAN>-LOG.md`, `<PLAN>-PROGRESS.md` e, no módulo A, `<PLAN>-PENDING.md`.
 4. Acrescente a entrada do plano em `CONFIGS`, no `<DOCS>progress_config.py` ([counting.md](counting.md),
    "Configurar o plano"). No primeiro plano do projeto, crie o arquivo ([../documents.md](../documents.md), seção 15).
 5. No `<DOCS>INDEX.md`, acrescente a linha do plano na tabela "Planos" e a seção com os arquivos dele (citando também
    os opcionais de módulo, em crases se não usados), e atualize `Existe?` para `Sim` e os links dos arquivos que
    passaram a existir (`PROGRESS.md`, `progress_config.py` e, nas linhas por plano de "Onde está cada assunto", o link
-   para `[Planos](#planos)`). No
-   primeiro plano do projeto, crie também o `<DOCS>PROGRESS.md` ([../documents.md](../documents.md), seção 13).
+   para `[Planos](#planos)`). No primeiro plano do projeto, crie também o `<DOCS>PROGRESS.md`
+   ([../documents.md](../documents.md), seção 13).
 6. Rode `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update`: eles gravam a primeira linha do dia
    no `<PLAN>-PROGRESS.md` e a de hoje no `<DOCS>PROGRESS.md`, e os dois têm de terminar com "Confere", sem avisos.
+   Se o usuário aceitou a planilha (módulo C), crie-a agora ([spreadsheet.md](spreadsheet.md)).
 7. Informe os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Se o plano nasce de uma versão do `<DOCS>ROADMAP.md`, troque o **Status** dela para `Plano aberto` e ponha o link do
@@ -61,9 +63,10 @@ Também é um item: proponha e espere o "ok".
    dd/mm/aaaa". Sem `BUSINESS-RULES.md` no projeto, ele é criado neste passo (atualizando `Existe?` para `Sim` e o link
    no `<DOCS>INDEX.md`). Do mesmo jeito, as pendências e os pontos em aberto do `<PLAN>-PENDING.md` que continuam
    valendo vão para o `<DOCS>PENDING.md` ([record.md](record.md)).
-4. Na tabela "Planos" do `<DOCS>INDEX.md`, o status vira "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", e no
-   Avanço total do `<DOCS>PROGRESS.md` também. A data de início que já estava no status é mantida, nunca substituída
-   pela de encerramento. O plano continua contando no `--all`.
+4. Na tabela "Planos" do `<DOCS>INDEX.md`, o status vira "Encerrado em dd/mm/aaaa (ativo desde dd/mm/aaaa)", sem
+   perder a data de início, que nunca é substituída pela de encerramento. Depois, rode
+   `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update`: eles gravam o avanço final e
+   copiam o status para o `<DOCS>PROGRESS.md`. O plano continua contando no `--all`.
 5. Acrescente no fim do `<PLAN>-LOG.md` a última entrada, "Plano encerrado", com o avanço final.
 6. Ideias para versões futuras: o usuário decide quais viram um plano novo. As outras ficam no `<DOCS>ROADMAP.md`
    ([roadmap.md](roadmap.md)).

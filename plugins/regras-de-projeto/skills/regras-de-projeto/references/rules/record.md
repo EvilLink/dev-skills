@@ -28,7 +28,8 @@ registro geral.
 ### Depois de cada implementação
 
 Uma vez por lote, com os itens dele juntos, logo depois de implementá-lo, e não só no fim da sessão. Vale também
-quando nenhum item foi resolvido (parte de um item, revisão), para conferir.
+quando nenhum item foi resolvido (parte de um item, revisão): a linha do dia registra o dia de trabalho, com `No dia`
+0.
 
 **Lote de um plano:**
 
@@ -78,8 +79,9 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
 - **No `<DOCS>LOG.md`**, uma entrada só quando a sessão teve trabalho fora dos planos, só com esse trabalho. Sem ele,
   o `<DOCS>LOG.md` não recebe entrada.
 - **No `<DOCS>PROGRESS.md`**, em toda sessão que alterou algum arquivo (e também na mesma mudança em que um plano é
-  criado ou encerrado, [plans.md](plans.md)): rode o `count_progress.py --all --update`, que grava o Avanço total e
-  a linha do dia ([counting.md](counting.md), "Projeto inteiro") e tem de terminar com "Confere", sem avisos. Projeto ainda sem plano não tem esse arquivo.
+  criado ou encerrado, [plans.md](plans.md)): rode o `count_progress.py --all --update`, que grava o Avanço total e a
+  linha do dia ([counting.md](counting.md), "Projeto inteiro") e tem de terminar com "Confere", sem avisos. Projeto
+  ainda sem plano não tem esse arquivo.
 - Sugira o commit do que ficou pendente, inclusive destes registros, e pergunte quem faz ([commits.md](commits.md); a
   branch deles está em "Branches").
 

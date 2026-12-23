@@ -66,11 +66,11 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
 - **O que os scripts deste skill calculam:** eles mesmos gravam. O avanço, com o `count_progress.py --update`, faz parte
   do registro do lote e não pede um "ok" à parte; a planilha, com o `progress_spreadsheet.py`, só quando o usuário
   pedir. Vale só para esses dois: um script que a IA criar na hora segue a regra de cima.
-- **No terminal, fora isso, só o que lê ou valida:** `git status`, build, testes, `count_progress.py --read`. Comando que
-  gera ou altera arquivos (gerador de migration, formatador, instalador de pacote) e arquivo que a ferramenta de
-  edição não produz entram na proposta com o comando escrito; o usuário roda ele
-  mesmo ou dá o "ok" para a IA rodar. Branch, commit, push, PR, merge, tag e Release seguem
-  [commits.md](commits.md): a IA só os faz quando o usuário responde que é ela quem faz.
+- **No terminal, fora isso, só o que lê ou valida:** `git status`, build, testes, `count_progress.py --read`. Comando
+  que gera ou altera arquivos (gerador de migration, formatador, instalador de pacote) e arquivo que a ferramenta de
+  edição não produz entram na proposta com o comando escrito; o usuário roda ele mesmo ou dá o "ok" para a IA rodar.
+  Branch, commit, push, PR, merge, tag e Release seguem [commits.md](commits.md): a IA só os faz quando o usuário
+  responde que é ela quem faz.
 - **Apagar ou mover arquivo** (renomear também é mover): avise qual arquivo e por quê, e espere o "ok" antes, mesmo
   que a proposta aprovada já o previsse. Com o "ok", mover/renomear (`git mv`, para preservar o histórico do git) ou
   apagar pode ser feito pelo usuário ou por comando no terminal aprovado por ele.

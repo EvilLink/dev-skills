@@ -10,11 +10,13 @@
    cada plano ativo e do `<DOCS>LOG.md` (o fim de cada arquivo): onde parou e o "Ao retomar". Se o "Ao retomar" do
    `<DOCS>LOG.md` deixou algo por fazer, mencione-o.
 2. **Compare a versão do skill com a do projeto:** a do skill está no topo do `SKILL.md` ("Versão do padrão"); a do
-   projeto, no pré-requisito do `AGENTS.md`. Se a do skill for **mais nova**, avise o usuário, diga em uma ou duas linhas o
-   que muda para o projeto e ofereça a atualização ("Atualizar um projeto já montado", em [setup.md](setup.md)). Quem
-   decide quando é ele. Um projeto sem o `<DOCS>progress_config.py` (montado antes de 23/12/2026) ainda não roda os
-   scripts do skill: até a atualização, conte com o `<DOCS>count_progress.py` dele, que só lê, e leve os números para os
-   PROGRESS.md pela ferramenta de edição.
+   projeto, no pré-requisito do `AGENTS.md`. Se a do skill for **mais nova**, avise o usuário, diga em uma ou duas
+   linhas o que muda para o projeto (as linhas do [rationale.md](rationale.md) com data posterior à versão dele) e
+   ofereça a atualização ("Atualizar um projeto já montado", em [setup.md](setup.md)). Quem decide quando é ele: se
+   deixar para depois, anote isso num ponto em aberto do `<DOCS>PENDING.md`, com a versão recusada, e não ofereça de
+   novo até o skill mudar de versão. Um projeto sem o `<DOCS>progress_config.py` (montado antes de 23/12/2026) ainda
+   não roda os scripts do skill: até a atualização, conte com o `<DOCS>count_progress.py` dele, que só lê, e leve os
+   números para os PROGRESS.md pela ferramenta de edição.
 3. **Qual plano seguir:**
    - **Com mais de um plano ativo:** pergunte em qual plano a sessão vai trabalhar, sugerindo o da entrada mais recente.
    - **Com um só plano ativo:** siga nele.
@@ -22,8 +24,8 @@
      `<DOCS>PENDING.md` e o `<DOCS>ROADMAP.md`, rode o `git status` (passo 4) e pergunte ao usuário o que quer fazer
      (trabalho fora dos planos ou abrir um plano novo em [plans.md](plans.md)).
 4. Rode o `git status` e veja a branch atual. O usuário pode ter ficado de fazer o commit, então mudanças da sessão
-   anterior podem estar sem commit: diga de quem é cada uma. Se um arquivo do usuário estiver alterado (ex.: a planilha, no módulo C), mencione-o e
-   pergunte se ele entra no commit.
+   anterior podem estar sem commit: diga de quem é cada uma. Se um arquivo do usuário estiver alterado (ex.: a
+   planilha, no módulo C), mencione-o e pergunte se ele entra no commit.
 5. **Com plano ativo,** retome primeiro o lote que ficou no meio: com itens `Em análise`, reapresente a proposta do
    lote; com itens `Aprovado`, diga o que falta para terminá-lo. Sem nenhum, proponha o próximo lote da divisão
    aprovada, com os itens `Pendente` da fase atual, na ordem do arquivo e respeitando a ordem que o plano definir

@@ -6,8 +6,7 @@ Vale direto deste skill: não é copiado para o projeto. O modelo do `<DOCS>ROAD
 
 O `<DOCS>ROADMAP.md` guarda o **futuro**: as versões ainda não lançadas e as ideias sem versão. O que já saiu fica no
 `CHANGELOG.md`; o que está em andamento, no plano. Ele não é um plano: não tem itens com status, não entra na contagem
-de avanço. Todo projeto tem um, criado na montagem, mesmo que só com o "Sem versão"
-vazio.
+de avanço. Todo projeto tem um, criado na montagem, mesmo que só com o "Sem versão" vazio.
 
 ## Formato
 

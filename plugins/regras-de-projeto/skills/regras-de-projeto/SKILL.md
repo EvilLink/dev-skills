@@ -9,12 +9,14 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 23/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 23/12/2026, revisão 2.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
 atualizado. Como identificar um projeto de versão anterior:
 
+- **De 18/12 a 21/12/2026:** as regras já não estão no projeto, mas, se ele tem plano, o script está
+  (`<DOCS>count_progress.py`, com o `CONFIGS` dentro), e não há `<DOCS>progress_config.py`.
 - **Antes de 18/12/2026:** as regras estão copiadas no projeto (tem `WORKFLOW.md`, a seção 1 do `CONVENTIONS.md` é
   "Regras de código", e a versão fica no fim do `AGENTS.md`, em "Montado com o padrão de projetos").
 - **15/12/2026 sem revisão:** pode ser de antes ou de depois da mudança de estrutura desse dia; se tem o
