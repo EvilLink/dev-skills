@@ -13,7 +13,9 @@ O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada 
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
-atualizado. Como identificar um projeto de versão anterior:
+atualizado. No começo de toda sessão, compare as duas: o que fazer quando o projeto ou o skill está desatualizado, com o
+comando de cada ferramenta, está em [references/rules/session.md](references/rules/session.md), passo 2. Como identificar
+um projeto de versão anterior:
 
 - **23/12/2026, até a revisão 2:** tem o `<DOCS>progress_config.py`, e o Avanço por dia dos planos tem as colunas "Plano
   inicial" e "Plano atual".

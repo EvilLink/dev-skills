@@ -401,9 +401,9 @@ Atualizado em: **DD/MM/AAAA**.
 
 ## Avanço por dia
 
-Uma linha por dia de trabalho. A primeira nasce com o plano, como ponto de partida; depois, a primeira implementação do
-dia acrescenta a linha, e as seguintes a atualizam. As linhas antigas não mudam. Entre parênteses, a variação em relação à
-linha anterior. Mede **itens**, não esforço.
+Uma linha por dia de trabalho; dia sem sessão fica sem linha. A primeira nasce com o plano, como ponto de partida; depois, a
+primeira implementação do dia acrescenta a linha, e as seguintes a atualizam. As linhas antigas não mudam. Entre parênteses,
+a variação em relação à linha anterior. Mede **itens**, não esforço.
 
 | Data | Feitos | Pendentes | Bloqueados | Adiados | Cancelados | Total | Em aberto | % resolvido | Fases prontas | Pendências | Revisões |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -748,7 +748,8 @@ Atualizado em: **DD/MM/AAAA**.
 
 ## Avanço por dia
 
-Uma linha por dia de sessão. As linhas antigas não mudam. Entre parênteses, a variação em relação à linha anterior.
+Uma linha por dia de sessão; dia sem sessão fica sem linha. As linhas antigas não mudam. Entre parênteses, a variação em
+relação à linha anterior.
 
 | Data | Feitos | Pendentes | Bloqueados | Adiados | Cancelados | Total | Em aberto | % resolvido | Fases prontas | Pendências gerais | Pontos em aberto | Revisões |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -11,16 +11,17 @@ O que contar:
 
 O que fazer:
   --read         (padrão) conta, mostra, sugere a linha do dia e confere a que já estiver lá. Nunca grava.
-  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha do dia (no plano, também a
-                 do "Avanço por fase"), e confere. Se o plano tem a lista de pendências, preenche nela os itens de cada uma e
-                 passa as resolvidas para a tabela delas. Não toca em mais nada: textos, linhas dos outros dias, linhas e
-                 colunas que não conhece. Para, sem gravar nada, se houver algum aviso.
+  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha de hoje (no plano, também
+                 a do "Avanço por fase"), e confere. Se o plano tem a lista de pendências, preenche nela os itens de cada uma
+                 e passa as resolvidas para a tabela delas. Não toca em mais nada: textos, linhas dos outros dias, linhas e
+                 colunas que não conhece. Dia que passou sem linha continua sem ela. Para, sem gravar nada, se houver algum
+                 aviso.
 
 Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
     python <pasta do skill>/scripts/count_progress.py --plan MIGRATION
     python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --update
     python <pasta do skill>/scripts/count_progress.py --all --update --docs outra/pasta
-    python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --date 2026-12-10
+    python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --read --date 2026-12-10
 
 Termina com código 1 quando há avisos (uma pendência citada que não está na lista...) ou divergência na conferência com o
 que está gravado, e quando para porque falta um arquivo ou ele não segue o modelo. Só lê o formato atual dos arquivos.
@@ -501,13 +502,11 @@ class PendingList:
 
 
 def check_update(date, days, warnings, name):
-    """Para o --update, sem gravar, quando há avisos ou quando a data não é a do estado atual."""
+    """Para o --update, sem gravar, quando há avisos ou uma linha com data depois de hoje."""
     newest = max(days, default=date)
     if newest > date:
-        warnings = warnings + [f"O {name} já tem a linha de {newest:%d/%m/%Y}, mais nova que {date:%d/%m/%Y}: a contagem é "
-                               "do estado atual, e as linhas antigas não mudam."]
-    if date > datetime.date.today():
-        warnings = warnings + [f"{date:%d/%m/%Y} ainda não chegou: confira o --date."]
+        warnings = warnings + [f"O {name} tem uma linha de {newest:%d/%m/%Y}, e hoje é {date:%d/%m/%Y}: corrija a data dela ou "
+                               "o relógio da máquina."]
     if warnings:
         sys.exit(f"Nada foi gravado no {name}. Resolva antes:\n" + "\n".join(f"  - {w}" for w in warnings))
 
@@ -573,7 +572,8 @@ def report(path, first, lines, today, extra, warnings, date, update, others=(), 
             diverged.append(f"no {pending.path.name}: {', '.join(f'P{n:02d}' for n in pending.changed)}. Para atualizar a lista, "
                             "rode com --update.")
     if not written:
-        print(f"  Sem linha de {date:%d/%m/%Y}. Para gravar os números, rode com --update.")
+        print(f"  Sem linha de {date:%d/%m/%Y}."
+              + (" Para gravar os números, rode com --update." if date == datetime.date.today() else ""))
     elif not diverged:
         print(f"  Confere: {', '.join(counted)}.")
     for text in diverged:
@@ -645,9 +645,11 @@ def main():
     action = ap.add_mutually_exclusive_group()
     action.add_argument("--read", action="store_true", help="só conta e confere, sem gravar nada (padrão)")
     action.add_argument("--update", action="store_true", help="conta, grava os números no arquivo de avanço e confere")
-    ap.add_argument("--date", help="AAAA-MM-DD (padrão: hoje)")
+    ap.add_argument("--date", help="AAAA-MM-DD, só com o --read: confere a linha de outro dia (padrão: hoje)")
     ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
     a = ap.parse_args()
+    if a.update and a.date:
+        ap.error("o --update grava só a linha de hoje; o --date vale só com o --read")
     docs = Path(a.docs).resolve()
     date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
     if a.all:

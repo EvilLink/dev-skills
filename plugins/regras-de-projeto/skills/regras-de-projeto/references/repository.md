@@ -32,8 +32,9 @@ Responda em português.
 
 Este projeto segue o padrão do skill **`regras-de-projeto`**, versão de <versão do skill> ou posterior.
 Carregue o skill antes de qualquer trabalho: as regras de trabalho (sessão, proposta, registro, commit, planos)
-estão nele, e não neste repositório. Sem o skill, ou com uma versão anterior, **pare** e avise o usuário: não
-trabalhe pelo que achar nos arquivos.
+estão nele, e não neste repositório. Sem o skill, ou com uma versão anterior, **pare** e diga ao usuário como instalá-lo ou
+atualizá-lo na ferramenta em uso (<https://github.com/EvilLink/dev-skills>, "Instalação"): não trabalhe pelo que achar nos
+arquivos.
 
 ## Comece pelo índice
 

@@ -323,7 +323,7 @@ meu-projeto/
 ### Com `regras-de-projeto`
 
 1. **Projeto novo ou ainda fora do padrão:** peça ao agente *"Aplique o padrão da skill `regras-de-projeto` a este repositório"*. Ele lerá o projeto, proporá variáveis, convenções, estrutura de documentos e o primeiro plano, aguardando o seu **"ok"** antes de criar arquivos.
-2. **Projeto que já segue o padrão:** basta abrir a sessão normalmente — o `AGENTS.md` instruirá o agente a carregar `regras-de-projeto`, consultar o `docs/INDEX.md` e ler o `"Ao retomar"` do último log.
+2. **Projeto que já segue o padrão:** basta abrir a sessão normalmente — o `AGENTS.md` instruirá o agente a carregar `regras-de-projeto`, consultar o `docs/INDEX.md` e ler o `"Ao retomar"` do último log. Ele também compara a versão da skill com a do projeto: se o projeto estiver atrasado, oferece a atualização; se for a skill, mostra o comando da sua ferramenta para atualizá-la.
 3. **Projeto em versão anterior do padrão:** peça ao agente *"Atualize este projeto para a versão atual da skill `regras-de-projeto`"*. Ele apresentará uma tabela comparativa (`Assunto | Hoje | Padrão novo | Proposta`) para aprovação passo a passo. Da 2.x para a 3.0.0, o principal é levar o `CONFIGS` do `docs/count_progress.py` para o `docs/progress_config.py`: sem isso, os scripts da skill não rodam.
 
 ### Com `arquitetura-ddd-n-layered`

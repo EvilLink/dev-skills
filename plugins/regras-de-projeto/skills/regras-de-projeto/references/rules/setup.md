@@ -153,7 +153,8 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
      1. **`<PLAN>-PROGRESS.md`:** troque o cabeçalho do Avanço total pelo do modelo ([../documents.md](../documents.md),
         seção 8); os números das fases, o `--update` refaz. Se faltar a tabela "Outros indicadores", acrescente-a. No Avanço
         por dia, troque o cabeçalho e converta cada linha antiga pela tabela abaixo. Acrescente a seção "Avanço por fase",
-        com uma linha por dia: na cópia do passo 2, troque o `<PLAN>.md` pelo do último commit daquele dia e rode o
+        com uma linha para cada dia que já tem a sua no Avanço por dia, e nenhum outro: na cópia do passo 2, troque o
+        `<PLAN>.md` pelo do último commit daquele dia e rode o
         `count_progress.py --plan <PLAN> --read --date <AAAA-MM-DD>`, que a mostra em "Por fase".
      2. **`<PLAN>.md`:** dos "Dados do plano", saem as linhas "Itens no início", "Módulos" e "Marca do adiado".
      3. **Conferência:** `count_progress.py --plan <PLAN> --update` tem de terminar com "Confere", e o total e o % resolvido

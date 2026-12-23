@@ -10,12 +10,23 @@
    cada plano ativo e do `<DOCS>LOG.md` (o fim de cada arquivo): onde parou e o "Ao retomar". Se o "Ao retomar" do
    `<DOCS>LOG.md` deixou algo por fazer, mencione-o.
 2. **Compare a versão do skill com a do projeto:** a do skill está no topo do `SKILL.md` ("Versão do padrão"); a do
-   projeto, no pré-requisito do `AGENTS.md`. Se a do skill for **mais nova**, avise o usuário, diga em uma ou duas
-   linhas o que muda para o projeto (as linhas do [rationale.md](rationale.md) com data posterior à versão dele) e
-   ofereça a atualização ("Atualizar um projeto já montado", em [setup.md](setup.md)). Quem decide quando é ele: se
-   deixar para depois, anote isso num ponto em aberto do `<DOCS>PENDING.md`, com a versão recusada, e não ofereça de
-   novo até o skill mudar de versão. Se a forma do avanço mudou, diga também que os scripts só leem o formato atual: até a
-   atualização, o avanço do projeto não é contado.
+   projeto, no pré-requisito do `AGENTS.md`. Se forem iguais, siga em frente. Se não, veja, pela data e pela revisão, qual
+   dos dois está desatualizado:
+   - **O projeto** (o skill é mais novo): avise o usuário, diga em uma ou duas linhas o que muda para o projeto (as linhas
+     do [rationale.md](rationale.md) com data posterior à versão dele) e ofereça a atualização, que é você quem faz, com o
+     "ok" dele ("Atualizar um projeto já montado", em [setup.md](setup.md)). Quem decide quando é ele: se deixar para
+     depois, anote isso num ponto em aberto do `<DOCS>PENDING.md`, com a versão recusada, e não ofereça de novo até o skill
+     mudar de versão. Se a forma do avanço mudou, diga também que os scripts só leem o formato atual: até a atualização, o
+     avanço do projeto não é contado.
+   - **O skill** (é mais antigo que o exigido): pare, sem trabalhar no projeto, e dê ao usuário o comando da ferramenta em
+     que você está rodando, só o dela. Ele o roda no terminal e abre uma sessão nova, que carrega o skill atualizado.
+
+     | Ferramenta | Comando para atualizar o skill |
+     |---|---|
+     | Claude Code | `claude plugin marketplace update evillink` e, depois, `claude plugin update regras-de-projeto@evillink` |
+     | Codex CLI | `codex plugin marketplace upgrade evillink` |
+     | Antigravity CLI | `agy plugin install https://github.com/EvilLink/dev-skills/tree/main/plugins/regras-de-projeto` |
+     | Outra, ou skill copiado à mão para a pasta de skills | Não há comando: baixar de novo o <https://github.com/EvilLink/dev-skills> e trocar a pasta do skill pela `plugins/regras-de-projeto/skills/regras-de-projeto` de lá |
 3. **Qual plano seguir:**
    - **Com mais de um plano ativo:** pergunte em qual plano a sessão vai trabalhar, sugerindo o da entrada mais recente.
    - **Com um só plano ativo:** siga nele.

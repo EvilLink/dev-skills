@@ -77,14 +77,17 @@ Não toca no resto: os textos, os outros dias e as linhas e colunas que não con
 dos dois arquivos, quando:
 
 - há algum aviso (a lista está abaixo);
-- já existe uma linha mais nova que a data, porque a contagem é sempre do estado atual;
+- o arquivo tem uma linha com data depois de hoje: corrija a data dela ou o relógio da máquina;
 - falta uma tabela, uma linha ou a coluna de uma situação: acrescente-a pelo modelo ([../documents.md](../documents.md),
   seção 8 ou 13) e rode de novo;
 - uma linha nova pede uma coluna que ele não conhece: use o `--read` e escreva a linha pela ferramenta de edição.
 
-`--date AAAA-MM-DD` dá outra data à linha (ex.: a sessão que passou da meia-noite). Num projeto com um plano só, o
-`--plan` é dispensável; com mais de um, o script para e pede o plano. Os documentos sempre o escrevem, para o comando
-continuar valendo quando o projeto ganhar outro plano.
+**A linha gravada é sempre a de hoje**, o dia em que o script roda. Ele não cria a de um dia que já passou, e um dia sem
+sessão fica sem linha: não a escreva à mão. O `--date AAAA-MM-DD` vale só com o `--read`, para conferir a linha de outro
+dia.
+
+Num projeto com um plano só, o `--plan` é dispensável; com mais de um, o script para e pede o plano. Os documentos sempre
+o escrevem, para o comando continuar valendo quando o projeto ganhar outro plano.
 
 Termina com código 1 se houver avisos ou divergência na conferência (mantém 0 quando ainda não existe a linha do dia).
 Os avisos: no plano, um erro na lista de pendências (um `Pnn` que um item cita e não está nela, número repetido ou que
