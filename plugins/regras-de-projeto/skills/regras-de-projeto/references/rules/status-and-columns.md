@@ -96,6 +96,7 @@ Sem ele, o script para com uma mensagem clara:
 - título de fase no formato `## F<n> — <nome>`;
 - tabela de itens com cabeçalho começando em `| ID |` e uma coluna `Status` (as colunas `P` e
   "Decisão / observação" são opcionais);
-- linha de item começando com `| F<n>-<nn> |`, com um dos sete status;
+- toda linha dessa tabela é um item, com o ID (`F<n>-<nn>`) sem riscar nem destacar, nem no cancelado, e um dos sete
+  status;
 - com o `<PLAN>-PENDING.md`, as duas tabelas de pendências com as colunas do modelo ([../documents.md](../documents.md),
   seção 4), e os pontos em aberto como tópicos `- ` na seção deles.

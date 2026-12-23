@@ -77,29 +77,36 @@ def read(path):
 
 # ------------------------------------------------------------------------------------- leitura
 def cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    """As células de uma linha de tabela, sem os espaços em volta. Dentro de um texto, '\\|' não separa as colunas."""
+    found = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+    return found[:-1] if len(found) > 1 and not found[-1] else found  # depois da última barra não há célula
 
 
 def read_plan(path):
     """Devolve (phases, items) de um <PLAN>.md: phases = {fase: título}, na ordem do arquivo; items = {id: (fase, status,
-    coluna P)}, lidos das tabelas com cabeçalho '| ID |'."""
-    phases, items, header = {}, {}, None
+    coluna P)}, lidos das tabelas com cabeçalho '| ID |'. Para numa linha delas que não é um item: pulada, ela sumiria da
+    conta."""
+    phases, items, header, inside = {}, {}, None, False
     for n, line in enumerate(read(path).splitlines(), 1):
+        row = cells(line) if line.startswith("|") else []
+        inside = inside and bool(row)  # numa tabela de itens
         m = re.match(r"## (F\d+)\s*[—–-]\s*(.+?)\s*$", line)
         if m:
             phases[m.group(1)] = f"{m.group(1)} — {m.group(2)}"
             continue
-        if line.startswith("| ID |"):
-            header = cells(line)
+        if row[:1] == ["ID"]:
+            header, inside = row, True
             if "Status" not in header:
                 sys.exit(f"{path.name} linha {n}: tabela de itens sem a coluna 'Status'")
             continue
-        m = re.match(r"\| (F\d+)-(\d+) \|", line)
+        m = re.fullmatch(r"(F\d+)-\d+", row[0]) if row else None
         if not m:
+            if inside and not re.fullmatch(r"[\s|:-]+", line):
+                sys.exit(f"{path.name} linha {n}: '{row[0]}' não é o ID de um item (ex.: F1-01, sem riscar nem destacar)")
             continue
         if header is None:
             sys.exit(f"{path.name} linha {n}: item fora de uma tabela com cabeçalho '| ID | ... | Status | ...'")
-        item = dict(zip(header, cells(line)))
+        item = dict(zip(header, row))
         id_, status = item["ID"], item.get("Status", "")
         if status not in STATUS:
             sys.exit(f"{path.name} linha {n}: status '{status}' desconhecido em {id_}")
@@ -161,7 +168,7 @@ def daily_table(text, first="Data"):
     """(cabeçalho, {data: células}) da tabela de um PROGRESS.md com uma linha por dia: a que começa com '| Data |' é o "Avanço
     por dia"; com '| Dia |', o "Avanço por fase"."""
     lines = text.splitlines()
-    ini = next((i for i, l in enumerate(lines) if l.startswith(f"| {first} |")), None)
+    ini = next((i for i, l in enumerate(lines) if l.startswith("|") and cells(l)[:1] == [first]), None)
     if ini is None:
         return None, {}
     days = {}
@@ -198,12 +205,13 @@ def number(cell):
 
 
 # --------------------------------------------------------------------------------------- conta
-def pct(a, b):
-    return f"{100 * a / b:.0f}%" if b else "—"
-
-
 def pct_int(a, b):
-    return int(f"{100 * a / b:.0f}") if b else 0
+    """Percentual inteiro. O meio sobe, como no Excel: 10 de 16 são 63%."""
+    return (200 * a + b) // (2 * b) if b else 0
+
+
+def pct(a, b):
+    return f"{pct_int(a, b)}%" if b else "—"
 
 
 def situations(phases, items):
@@ -444,15 +452,11 @@ class PendingList:
     def _problem(self, text):
         self.problems.append(f"{self.path.name}: {text}")
 
-    @staticmethod
-    def _cells(line):
-        return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
-
     def _read(self):
         """({tabela: (cabeçalho, fim, colunas)}, {número: (tabela, {coluna: texto}, linha)})."""
         tables, rows = {}, {}
         for head, line in enumerate(self.lines):
-            names = self._cells(line) if line.startswith("|") else []
+            names = cells(line) if line.startswith("|") else []
             kind = next((k for k in (self.OPEN, self.DONE) if names[:1] == ["Nº"] and set(k) <= set(names)), None)
             if kind is None:
                 continue
@@ -466,7 +470,7 @@ class PendingList:
                 end += 1
             tables[kind] = (head, end, names)
             for text in self.lines[head + 2:end]:
-                values = self._cells(text)
+                values = cells(text)
                 found = re.fullmatch(r"P(\d+)", values[0]) if values else None
                 if not found:
                     self._problem(f"linha sem número na coluna Nº (ex.: P07): {text.strip()[:70]}")
@@ -645,13 +649,14 @@ def main():
     action = ap.add_mutually_exclusive_group()
     action.add_argument("--read", action="store_true", help="só conta e confere, sem gravar nada (padrão)")
     action.add_argument("--update", action="store_true", help="conta, grava os números no arquivo de avanço e confere")
-    ap.add_argument("--date", help="AAAA-MM-DD, só com o --read: confere a linha de outro dia (padrão: hoje)")
+    ap.add_argument("--date", metavar="AAAA-MM-DD", type=datetime.date.fromisoformat,
+                    help="só com o --read: confere a linha de outro dia (padrão: hoje)")
     ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
     a = ap.parse_args()
     if a.update and a.date:
         ap.error("o --update grava só a linha de hoje; o --date vale só com o --read")
     docs = Path(a.docs).resolve()
-    date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
+    date = a.date or datetime.date.today()
     if a.all:
         return count_project(docs, date, a.update)
     return count_plan(docs, choose_plan(docs, a.plan), date, a.update)

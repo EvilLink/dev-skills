@@ -99,7 +99,6 @@ Nas regras e nos modelos, o que só vale para o plano que tem alguma pendência 
   apague só a marcação. O `<PLAN>-PROGRESS.md` é igual nos dois casos, com zero no que não usa.
 - **No `INDEX.md`:** mantenha os arquivos opcionais citados na seção do plano (em crases, sem link, com "não usado"), e
   marque `Não` na coluna `Existe?` de "Onde está cada assunto" enquanto nenhum plano os tiver.
-- **Nas regras deste skill**, o texto fica **com a marcação**, para qualquer plano poder ter pendências sem mexer nelas.
 
 ## Atualizar um projeto já montado
 
@@ -149,31 +148,22 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
      ainda não tem vão para o `<DOCS>CUSTOM-RULES.md`; as que ele já tem só saem. O texto de todas fica na entrada do
      passo 5.
    - **Avanço de um plano no formato antigo** (`Plano inicial` e `Plano atual` no Avanço por dia, até 23/12/2026). Converta
-     cada plano **ativo**; os encerrados ficam como estão, porque o `--all` lê só os itens deles:
-     1. **`<PLAN>-PROGRESS.md`:** troque o cabeçalho do Avanço total pelo do modelo ([../documents.md](../documents.md),
-        seção 8); os números das fases, o `--update` refaz. Se faltar a tabela "Outros indicadores", acrescente-a. No Avanço
-        por dia, troque o cabeçalho e converta cada linha antiga pela tabela abaixo. Acrescente a seção "Avanço por fase",
-        com uma linha para cada dia que já tem a sua no Avanço por dia, e nenhum outro: na cópia do passo 2, troque o
-        `<PLAN>.md` pelo do último commit daquele dia e rode o
-        `count_progress.py --plan <PLAN> --read --date <AAAA-MM-DD>`, que a mostra em "Por fase".
-     2. **`<PLAN>.md`:** dos "Dados do plano", saem as linhas "Itens no início", "Módulos" e "Marca do adiado".
-     3. **Conferência:** `count_progress.py --plan <PLAN> --update` tem de terminar com "Confere", e o total e o % resolvido
+     cada plano **ativo**; os encerrados ficam como estão, porque o `--all` lê só os itens deles (converta um só se o usuário
+     quiser a planilha nova dele):
+     1. **`<PLAN>-PROGRESS.md`:** troque o cabeçalho do Avanço total e o do Avanço por dia pelos do modelo
+        ([../documents.md](../documents.md), seção 8) e acrescente o que faltar: a tabela "Outros indicadores" e a seção
+        "Avanço por fase". Os números do Avanço total, o `--update` refaz.
+     2. **As linhas dos dias que já tinham uma**, e de nenhum outro, do mais antigo para o mais novo. Na cópia do passo 2,
+        ponha no lugar do `<PLAN>.md` o do último commit daquele dia e rode
+        `count_progress.py --plan <PLAN> --read --date <AAAA-MM-DD>`: ele mostra a linha do Avanço por dia e, em "Por fase",
+        a do Avanço por fase. Escreva as duas antes de passar para o dia seguinte, porque a variação sai da linha anterior. O
+        total e os resolvidos têm de ser os do "Plano atual" da linha antiga, e a fração das pendências fica a que estava lá,
+        sem o percentual.
+     3. **`<PLAN>.md`:** dos "Dados do plano", saem as linhas "Itens no início", "Módulos" e "Marca do adiado".
+     4. **Conferência:** `count_progress.py --plan <PLAN> --update` tem de terminar com "Confere", e o total e o % resolvido
         do dia têm de ser os de antes.
-     4. **Planilha:** a do formato antigo não é mais atualizada. Diga ao usuário que ele pode renomeá-la e pedir outra
+     5. **Planilha:** a do formato antigo não é mais atualizada. Diga ao usuário que ele pode renomeá-la e pedir outra
         ([spreadsheet.md](spreadsheet.md#criar)).
-
-     | Coluna nova | De onde vem, numa linha antiga |
-     |---|---|
-     | Cancelados | Os itens que já estavam `Cancelado` naquele dia (a data está na observação do item ou no histórico do git) |
-     | Feitos | Os resolvidos do "Plano atual", menos os cancelados |
-     | Bloqueados e Pendentes | Do "Em aberto": `17 (15 + 2 bloqueados)` são 2 bloqueados e 15 pendentes |
-     | Adiados | `0` |
-     | Total | O total do "Plano atual" |
-     | Em aberto, % resolvido e as variações | Calculados das colunas acima, como em [counting.md](counting.md) |
-     | Fases prontas | O que o histórico do git mostrar, ou `—` |
-     | Pendências | A mesma fração, sem o percentual; `0/0` sem a lista |
-     | Revisões | As entradas "(revisão)" daquele dia no `<PLAN>-HISTORY.md` |
-
    - **Lista de pendências no formato antigo** (a tabela do `<PLAN>-PENDING.md` sem a coluna `Nº`, até 23/12/2026). Converta-a
      junto com o avanço de cada plano **ativo**, antes do `--update` da conferência:
      1. **Abertas:** ponha as duas tabelas do modelo ([../documents.md](../documents.md), seção 4) no lugar da antiga. As
@@ -188,10 +178,10 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - **`<DOCS>PROGRESS.md` no formato antigo** (`Projeto` e `Δ` no Avanço por dia, até 23/12/2026), depois dos planos:
      1. Troque o cabeçalho das duas tabelas pelo do modelo ([../documents.md](../documents.md), seção 13); os números do
         Avanço total, o `--update` refaz. Saem a frase "Registro geral: ..." e, se não há planilha, a seção "Planilha".
-     2. Converta cada linha do Avanço por dia: as situações, as fases prontas e as revisões são a soma dos planos naquele dia.
-        De um plano ativo, valem as da linha já convertida (a última até o dia); de um encerrado, os status dos itens dele
-        naquele dia, no histórico do git (depois do encerramento, são sempre os do fim). As pendências gerais e os pontos em
-        aberto não mudam. O total e os resolvidos têm de bater com a fração de `Projeto`.
+     2. Refaça as linhas do Avanço por dia como as de um plano, só nos dias que já tinham uma. Aqui, a cópia recebe a pasta
+        `<DOCS>` inteira do último commit daquele dia, menos o `PROGRESS.md`, que continua o que está sendo convertido, e o
+        comando é `count_progress.py --all --read --date <AAAA-MM-DD>`. O total e os resolvidos têm de ser os da fração de
+        `Projeto`.
      3. **Conferência:** `count_progress.py --all --update` tem de terminar com "Confere".
    - **Script ou configuração no projeto** (`<DOCS>count_progress.py`, `contar_avanco.py` ou `progress_config.py`): não
      existem mais. Depois das conferências e com o "ok" do usuário, apague-os e troque pelos modelos atuais os textos que os
