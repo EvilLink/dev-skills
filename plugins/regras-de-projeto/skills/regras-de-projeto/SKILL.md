@@ -97,7 +97,7 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     └── plans/                   uma pasta por plano, sempre, mesmo com um plano só
         └── <PLAN>/
             ├── <PLAN>.md                dados do plano, fases e status de cada item
-            ├── <PLAN>-PENDING.md        pendências e pontos em aberto (opcional; quando há desvios conhecidos no código)
+            ├── <PLAN>-PENDING.md        pendências, abertas e resolvidas, e pontos em aberto (opcional; nasce com o primeiro)
             ├── <PLAN>-HISTORY.md        o que mudou em cada item concluído (base do changelog)
             ├── <PLAN>-LOG.md            uma entrada por sessão, com o "Ao retomar"
             ├── <PLAN>-PROGRESS.md       avanço total e avanço por dia
@@ -164,7 +164,7 @@ projeto.
 | Comando | O que faz | Quando |
 |---|---|---|
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--read` | Conta o avanço do plano ou do projeto inteiro e confere. Nunca grava | Para saber o avanço ou conferir |
-| `count_progress.py --plan <PLAN>` ou `--all`, com `--update` | Conta, grava os números no `<PLAN>-PROGRESS.md` ou no `<DOCS>PROGRESS.md` e confere | No registro de cada lote (`--plan`) e no fim da sessão (`--all`) |
+| `count_progress.py --plan <PLAN>` ou `--all`, com `--update` | Conta, grava os números no `<PLAN>-PROGRESS.md` ou no `<DOCS>PROGRESS.md` e confere. No `--plan`, passa também as pendências resolvidas para a tabela delas | No registro de cada lote (`--plan`) e no fim da sessão (`--all`) |
 | `progress_spreadsheet.py --plan <PLAN>`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano | **Só quando o usuário pedir** |
 
 Regras: [references/rules/counting.md](references/rules/counting.md) e

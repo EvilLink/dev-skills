@@ -11,7 +11,7 @@ registro geral.
 |---|---|---|
 | O que mudou e as decisões | `<PLAN>-HISTORY.md` | `<DOCS>HISTORY.md` |
 | Onde parou e o "Ao retomar" | `<PLAN>-LOG.md` | `<DOCS>LOG.md` |
-| Pendências e pontos em aberto | `<PLAN>-PENDING.md`, se o plano o tiver; senão, `<DOCS>PENDING.md` | `<DOCS>PENDING.md` |
+| Pendências e pontos em aberto | `<PLAN>-PENDING.md`, criado com o primeiro deles ([../documents.md](../documents.md), seção 4) | `<DOCS>PENDING.md` |
 | Regra ou preferência nova de trabalho | `<DOCS>CUSTOM-RULES.md` ([conduct.md](conduct.md)) | `<DOCS>CUSTOM-RULES.md` |
 | Avanço | `<PLAN>-PROGRESS.md` | `<DOCS>PROGRESS.md` (projeto inteiro: todos os planos + registro geral) |
 
@@ -36,22 +36,20 @@ quando nenhum item foi resolvido (parte de um item, revisão): a linha do dia re
 - [ ] `<PLAN>-HISTORY.md`: uma entrada para o lote, com os IDs, a data, o que mudou e os arquivos; uma linha por item
       quando o que mudou for diferente entre eles. Revisão de item já feito leva "(revisão)" no título: é por ele que o
       script conta as revisões do dia.
-- [ ] Com pendências: quando **todos** os itens que citam uma pendência `Pxx` estiverem `Feito` ou `Cancelado`,
-      copie o texto da linha para a entrada do histórico e só então remova a linha da tabela de Pendências do
-      `<PLAN>-PENDING.md`.
+- [ ] `<PLAN>-PENDING.md`, se o trabalho revelou uma pendência: a linha nova e o item que a resolve ("Pendências e pontos
+      em aberto", abaixo).
 - [ ] Avanço, depois dos passos acima: `count_progress.py --plan <PLAN> --update`. Ele grava o Avanço total e a linha do
-      dia no `<PLAN>-PROGRESS.md` e tem de terminar com "Confere", sem avisos.
+      dia no `<PLAN>-PROGRESS.md`, passa as pendências resolvidas para a tabela delas e tem de terminar com "Confere",
+      sem avisos.
 - [ ] A planilha, se o plano tiver uma, só muda se o usuário pedir ([spreadsheet.md](spreadsheet.md)).
 
 **Mudança de status sem conclusão (`Cancelado`, `Bloqueado`, `Adiado`):**
 
 - **`Cancelado`:** registre o motivo na observação do `<PLAN>.md` e atualize o avanço com o `--update`
-  (`Cancelado` conta no % resolvido). Com pendências, se esse for o último item aberto que cita uma `Pxx`,
-  registre uma entrada curta no `<PLAN>-HISTORY.md` com o texto da pendência ("Pendência encerrada") antes de remover
-  a linha do `<PLAN>-PENDING.md`.
+  (`Cancelado` conta no % resolvido). Com pendências, a que só ele ainda resolvia passa para "Resolvidas". Se o problema
+  dela continua no código, ponha-a antes na coluna P do item que o absorveu ou, em vez de cancelar, adie este.
 - **`Bloqueado`:** registre o motivo na observação do `<PLAN>.md` e atualize o avanço com o `--update`.
-  Se o bloqueio for uma decisão em aberto, anote o tópico em "Pontos em aberto" do `<PLAN>-PENDING.md`, se o plano o
-  tiver, ou do `<DOCS>PENDING.md`.
+  Se o bloqueio for uma decisão em aberto, anote o tópico em "Pontos em aberto" do `<PLAN>-PENDING.md`.
 - **`Adiado`:** registre o motivo e a data na observação do `<PLAN>.md` e atualize o avanço com o `--update`
   ([status-and-columns.md](status-and-columns.md), "Item adiado").
 
@@ -107,12 +105,23 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
 
 ## Pendências e pontos em aberto
 
-- **Do plano (com pendências):** a numeração `Pnn` e a coluna P estão em [status-and-columns.md](status-and-columns.md).
-  A linha sai da tabela quando todos os itens que a citam estão `Feito` ou `Cancelado`, depois de o texto dela ir para a
-  entrada do histórico ("Pendência encerrada"): é o único lugar onde ele fica guardado.
+- **Do plano:** pendência é um desvio do padrão, no código, que o plano deve resolver. Cada uma é uma linha do
+  `<PLAN>-PENDING.md`, com um número (`P07`) que nunca muda nem é reaproveitado. A linha também nunca é apagada:
+  resolvida, ela passa da tabela "Abertas" para a "Resolvidas".
+  - **Como a lista nasce:** numa migração ou refatoração, de um levantamento, na criação do plano
+    ([plans.md](plans.md#novo-plano)).
+  - **Descoberta depois:** uma linha nova em "Abertas", com o próximo número, e o item que a resolve, novo ou já
+    existente, que passa a citá-la na coluna P ([status-and-columns.md](status-and-columns.md)). Proponha os dois juntos.
+  - **Resolvida em parte:** o texto da linha não muda. A coluna "Faltam" diz que itens ainda a resolvem.
+  - **Resolvida:** quando todos os itens que a citam estão `Feito` ou `Cancelado`. O `--update` passa a linha para
+    "Resolvidas", com a data e os itens; o cancelado aparece como "(cancelado)", e o motivo está na observação dele. Se um
+    item reabrir, ou um novo passar a citá-la, ela volta para "Abertas".
+  - **"Sem item no plano"**, na saída do script: ninguém a resolve. Proponha o item. Se o usuário decidir que ela não é
+    mais um problema, passe a linha para "Resolvidas" pela ferramenta de edição, com a data, e registre a decisão no
+    histórico.
 - **Gerais:** uma linha entra no `<DOCS>PENDING.md` só com o "ok" do usuário. Resolvida, o texto dela vai para a
   entrada do `<DOCS>HISTORY.md` ("Pendência resolvida"), e só então a linha sai.
 - **Ponto em aberto** (do plano ou geral) não se resolve por conta própria: quando a tarefa chegar nele, pergunte e,
   depois da decisão, registre a regra no documento do assunto e tire o tópico da lista.
-- **Encerramento de um plano** ([plans.md](plans.md)): as linhas e os pontos em aberto do `<PLAN>-PENDING.md` que
-  continuam valendo vão para o `<DOCS>PENDING.md`, com a confirmação do usuário. No plano, o texto fica como registro.
+- **Do plano para o geral**, só no encerramento, com o que sobrou ([plans.md](plans.md#encerrar-um-plano), passo 2).
+  Enquanto o plano está ativo, a pendência e o ponto em aberto dele ficam no `<PLAN>-PENDING.md`.

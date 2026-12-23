@@ -11,13 +11,11 @@
 ```
 
 - **ID:** `F<fase>-<nn>`, sequencial na fase. Nunca se repete nem se reaproveita, e a linha de um item nunca é apagada.
-- **P** (com pendências): as pendências do `<PLAN>-PENDING.md` que o item fecha: `P07`, `P07 (parte)` ou `(P53)`
-  (relacionada). Sem pendência, `—`. `Pnn` é a posição da linha na tabela de Pendências **como ela estava na
-  `<START_DATE>`** (cite o commit desse dia), contando de cima. A numeração é fixa: uma linha removida não renumera
-  as outras (o texto dela fica no histórico). Uma pendência acrescentada depois recebe o próximo número, anotado no
-  `<PLAN>.md`, na seção "Pendências acrescentadas" (ex.: `P73 = "<texto da linha>" (F3-31)`). Toda pendência é
-  citada por algum item, porque o
-  total é o maior `Pnn` citado no plano.
+- **P** (com pendências): as pendências do `<PLAN>-PENDING.md` que o item resolve, pelo número delas na lista: `P07`,
+  `P05, P16` ou `P53–P57`. O que fica entre parênteses ou riscado não conta: `P07 (parte)` resolve a P07 junto com outros
+  itens, e `(P53)` é só relacionada. Sem pendência, `—`. É por esta coluna que o script sabe o que resolve cada pendência
+  ([record.md](record.md), "Pendências e pontos em aberto"). Se a primeira aparecer com o plano já andando, a coluna
+  entra só nas fases que têm um item que a resolve.
 - **Seção:** a seção do `<ARCHITECTURE>` ou do `<CONVENTIONS>` que orienta o item, ou `—`.
 - **Decisão / observação:** a decisão resumida, com data. Uma revisão é acrescentada ("**Revisto em dd/mm/aaaa
   (decisão do usuário):** ..."), e o texto anterior fica, riscado (`~~texto~~`) se não vale mais.
@@ -99,5 +97,5 @@ Sem ele, o script para com uma mensagem clara:
 - tabela de itens com cabeçalho começando em `| ID |` e uma coluna `Status` (as colunas `P` e
   "Decisão / observação" são opcionais);
 - linha de item começando com `| F<n>-<nn> |`, com um dos sete status;
-- com pendências, a tabela delas é a primeira tabela da seção de Pendências do `<PLAN>-PENDING.md`, e os Pontos
-  em aberto são os tópicos `- ` da seção deles. Com a tabela esvaziada, a seção fica, sem a tabela.
+- com o `<PLAN>-PENDING.md`, as duas tabelas de pendências com as colunas do modelo ([../documents.md](../documents.md),
+  seção 4), e os pontos em aberto como tópicos `- ` na seção deles.

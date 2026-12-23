@@ -3,7 +3,7 @@
 Como criar e manter os documentos da pasta `<DOCS>`. Os modelos usam as variáveis da montagem (`<GOAL>`,
 `<PLAN>`, `<PLAN_DIR>`, `<DOCS>`, `<ARCHITECTURE>`, `<CONVENTIONS>`, `<PY>`...; veja
 references/rules/setup.md) e `<...>` para o que se preenche. O que vem marcado com "(com pendências)" só entra no plano
-que tem a lista de pendências.
+que tem alguma pendência.
 
 Os documentos do projeto guardam o **acompanhamento** (planos, histórico, log, avanço, pendências) e o que é **do
 projeto** (arquitetura, convenções da stack, regras de negócio). As regras de trabalho, os modelos de entrada e as
@@ -51,7 +51,7 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 | `<CONVENTIONS>` | Convenções da linguagem e da stack: idioma, nomes, estilo, visibilidade, build, testes e lançamento | O agente, só com decisão do usuário | Quando uma convenção muda |
 | `BUSINESS-RULES.md` | Regras de negócio que valem sempre: níveis de acesso, quem pode fazer o quê e as regras que saíram dos planos. Só existe quando o sistema tem regra de negócio | O agente, só com decisão do usuário | Quando uma permissão é decidida e quando um plano é encerrado |
 | `CUSTOM-RULES.md` | Regras de trabalho próprias do projeto: as que divergem do skill `regras-de-projeto` e as que ele não prevê (prevalecem sobre o skill). Só existe quando o projeto tem alguma | O agente, só com decisão do usuário | Quando o usuário decide criar, alterar ou revogar uma regra de trabalho neste projeto |
-| `<PLAN>-PENDING.md` (opcional) | Tabelas de Pendências e Pontos em aberto | O agente | Uma pendência sai quando os itens que a citam são concluídos; um ponto sai quando o usuário decide |
+| `<PLAN>-PENDING.md` (opcional) | As pendências do plano, abertas e resolvidas, e os pontos em aberto | O agente; os itens de cada pendência e a passagem para "Resolvidas", o `count_progress.py --update` | Quando aparece uma pendência ou um ponto em aberto, e depois de cada implementação |
 | `ROADMAP.md` | O futuro: versões ainda não lançadas e ideias sem versão, com o que já foi decidido de cada uma | O agente, só com o "ok" do usuário | Quando uma ideia entra ou muda de versão, quando um plano abre e quando uma versão sai |
 | `HISTORY.md`, `LOG.md`, `PENDING.md` | Registro geral: o trabalho fora dos planos, as decisões que não dependem de um plano, as pendências gerais e os pontos em aberto | O agente | Como os do plano (rules/record.md); o LOG só nas sessões com trabalho fora dos planos |
 | `<PLAN>.md` | Dados do plano e fases com o status dos itens | O agente: status **depois de cada implementação** | Durante a sessão |
@@ -179,8 +179,10 @@ Arquitetura em [<ARCHITECTURE>](<ARCHITECTURE>). As regras de código do padrão
 
 ## 4. `<PLAN>-PENDING.md`: pendências e pontos em aberto (opcional)
 
-Só quando há um padrão alvo e desvios conhecidos no código (rules/plans.md, "Novo plano"). Fica na pasta do plano, porque
-os itens do plano citam as pendências (`Pnn`) e as resolvem. O `count_progress.py` o acha pelo nome.
+Nasce com a primeira pendência (um desvio conhecido do padrão, no código) ou o primeiro ponto em aberto do plano, na
+criação dele ou depois. Plano sem nenhum dos dois não tem este arquivo. Fica na pasta do plano, porque os itens do plano
+citam as pendências (`Pnn`) e as resolvem. O `count_progress.py` o acha pelo nome. Como uma pendência entra na lista e é
+resolvida: rules/record.md, "Pendências e pontos em aberto".
 
 ```markdown
 # <GOAL>: pendências e pontos em aberto
@@ -192,11 +194,18 @@ Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção 4, 
 ## Pendências
 
 Desvios conhecidos do padrão. **Não copie estes padrões.** Ao tocar num arquivo, o trecho alterado segue o
-padrão; migrar o resto só com confirmação. A linha sai desta tabela quando todos os itens do plano que a citam
-são concluídos, e fica registrada no histórico.
+padrão; migrar o resto só com confirmação. Quem preenche as duas últimas colunas e passa a linha para "Resolvidas" é o
+`count_progress.py --update`, pelo status dos itens.
 
-| Local | Problema | Padrão correto |
-|---|---|---|
+### Abertas
+
+| Nº | Local | Problema | Padrão correto | Itens que resolvem | Faltam |
+|---|---|---|---|---|---|
+
+### Resolvidas
+
+| Nº | Local | Problema | Padrão correto | Itens que resolveram | Resolvida em |
+|---|---|---|---|---|---|
 
 ## Pontos em aberto
 
@@ -206,9 +215,17 @@ destes pontos, pergunte ao usuário e, depois da decisão, registre a regra no d
 - <decisão pendente>
 ```
 
-- Numa migração, a seção pode se chamar "Pendências de migração" (o script reconhece qualquer título que comece com
-  `## Pendências`; veja `PENDING_SECTION` em references/rules/counting.md).
-- Com a tabela de Pendências vazia no Fechamento, a seção fica, sem a tabela.
+- **Uma pendência nova** é uma linha em "Abertas", com o próximo número (`P01`, `P02`...) e as duas últimas colunas vazias:
+
+  ```markdown
+  | P07 | `<arquivo ou pasta>` | <o que foge do padrão> | <como deve ficar> | | |
+  ```
+
+  Se o F1-04 e o F3-07 a resolvem e o F1-04 já está feito, o script deixa a linha com
+  `| F1-04, F3-07 | F3-07 |` no fim.
+- O script acha as tabelas pela coluna `Nº` e pelas duas últimas: mantenha esses nomes, e as duas tabelas no arquivo, mesmo
+  vazias. Coluna própria do projeto entra em ambas as tabelas, para o texto dela ir junto com a linha. Dentro de um texto,
+  `|` se escreve `\|`.
 
 ---
 
@@ -239,11 +256,6 @@ Os valores deste plano para as variáveis das regras do skill.
 | Início (`<START_DATE>`) | <dd/mm/aaaa> |
 | Validação (`<VALIDATION>`) | <como um item é validado> |
 | Título do commit (`<COMMIT_PREFIX>`) | <Migração> |
-
-## Pendências acrescentadas (com pendências)
-
-<Pendências acrescentadas ao `<PLAN>-PENDING.md` depois da `<START_DATE>`, com o número que receberam (ex.:
-`P73 = "<texto da linha>" (F3-31)`). Veja rules/status-and-columns.md, no skill.>
 
 ## Marco de validação
 
@@ -276,13 +288,13 @@ BUSINESS-RULES.md; as outras regras que continuam valendo vão para lá no encer
 |---|---|---|---|---|---|
 | F<n>-01 | Validação final (build e testes); comparar com a sondagem inicial do Marco de validação | — | — | Pendente | |
 | F<n>-02 | Montar o changelog da versão a partir do <PLAN>-HISTORY.md e do HISTORY.md geral | — | — | Pendente | |
-| F<n>-03 | Com pendências: tabela de Pendências do <PLAN>-PENDING.md vazia (a seção fica, sem a tabela) e Pontos em aberto resolvidos, ou com o destino de cada um decidido (o PENDING.md geral) | — | — | Pendente | |
+| F<n>-03 | Com pendências: nenhuma em "Abertas" e nenhum ponto em aberto no <PLAN>-PENDING.md, ou o destino de cada um decidido pelo usuário (rules/plans.md, "Encerrar um plano", no skill) | — | — | Pendente | |
 ````
 
 - Ideias para depois do objetivo do plano não ficam aqui: vão para o `ROADMAP.md` (rules/roadmap.md).
 
 - Na tabela "Dados do plano", as variáveis ficam trocadas pelos valores; só a coluna "Dado" mostra o nome delas.
-- Sem a lista de pendências, saem a coluna P, a seção "Pendências acrescentadas" e o terceiro item do Fechamento.
+- Sem nenhuma pendência, saem a coluna P e o terceiro item do Fechamento.
 
 ---
 
@@ -315,7 +327,6 @@ Modelo da entrada (onde, quando e como registrar, a ordem e os títulos dos outr
 - **Ajuste à proposta, na implementação:** <o que mudou e por quê> (só se houve)
 - **Regras novas ou alteradas (<ARCHITECTURE>, <CONVENTIONS> ou BUSINESS-RULES.md):** <seção ou Rnn> (<o quê>)
 - **Arquivos:** novos `...`; alterados `...`; apagados `...`
-- **Pendência encerrada** (com pendências): P02 — "<texto da linha removida do <PLAN>-PENDING.md>"
 ```
 
 Num lote de vários itens, o título leva os IDs e a entrega (`### F3-02, F3-03, F4-01 — <entrega> (dd/mm/aaaa)`), e
@@ -370,10 +381,9 @@ os grava e confere.
 
 Onde fica o **avanço** do plano ([Avanço total](#avanço-total) e [Avanço por dia](#avanço-por-dia)). Os números não
 nascem aqui: saem do status dos itens no [<PLAN>.md](<PLAN>.md), das revisões no [<PLAN>-HISTORY.md](<PLAN>-HISTORY.md) e,
-com pendências, da tabela do [<PLAN>-PENDING.md](<PLAN>-PENDING.md#pendências). O `count_progress.py`, do skill
-`regras-de-projeto`, conta tudo de lá e grava aqui o Avanço total e a linha do dia. Se divergirem, vale a contagem do
-script. O que cada coluna quer dizer: skill `regras-de-projeto`, references/rules/counting.md; o modelo deste arquivo:
-references/documents.md, seção 8.
+se houver, das pendências no `<PLAN>-PENDING.md`. O `count_progress.py`, do skill `regras-de-projeto`, conta tudo de lá e
+grava aqui o Avanço total e a linha do dia. Se divergirem, vale a contagem do script. O que cada coluna quer dizer: skill
+`regras-de-projeto`, references/rules/counting.md; o modelo deste arquivo: references/documents.md, seção 8.
 
 ## Avanço total
 
@@ -386,9 +396,9 @@ Atualizado em: **DD/MM/AAAA**.
 |---|---|---|---|---|---|---|---|
 | **Total** | **0** | 0 | 0 | 0 | 0 | 0 | **0%** |
 
-| Outros indicadores (com pendências) | Total | Resolvidos | % |
+| Outros indicadores | Total | Resolvidos | % |
 |---|---|---|---|
-| Pendências do <PLAN>-PENDING.md (linhas removidas) | 0 | 0 | 0% |
+| Pendências do <PLAN>-PENDING.md | 0 | 0 | — |
 | Pontos em aberto do <PLAN>-PENDING.md (restantes) | 0 | — | — |
 
 ## Avanço por dia
@@ -404,8 +414,7 @@ linha anterior. Mede **itens**, não esforço.
 
 As decisões que mudam a contagem só deste plano, com a data.
 
-- **Pendências** (com pendências): total de <n> (P01–P<n>) desde <data>. Pendência acrescentada aumenta o total, com a data.
-- <Outra decisão de contagem deste plano, com a data, se houver.>
+- <Decisão de contagem deste plano, com a data.>
 
 ## Planilha (se o plano tiver uma)
 
@@ -426,10 +435,10 @@ A [`<PLAN>-PROGRESS.xlsx`](<PLAN>-PROGRESS.xlsx) só muda quando o usuário pede
 - O Avanço total é reescrito depois de cada implementação; o Avanço por dia só ganha linhas (a do dia é atualizada). Quem
   grava os dois é o `count_progress.py --update`, que também cria as linhas das fases: mantenha os títulos das colunas, o
   `Atualizado em: **DD/MM/AAAA**` e o `**Total**` como no modelo, que é por eles que o script acha o que mudar.
-- **Todo plano tem as mesmas colunas**, com zero no que não usa. Assim, qualquer plano pode adiar um item ou ganhar uma
-  lista de pendências sem mudar a tabela.
-- Em "Outros indicadores" (com pendências), `Pontos em aberto` mostra em `Total` os tópicos **restantes** (sem numeração
-  fixa) e `—` em `Resolvidos` e `%`, mantendo todos os indicadores da lista na mesma tabela.
+- **Todo plano tem as mesmas tabelas e colunas**, com zero no que não usa. Assim, qualquer plano pode adiar um item ou
+  ganhar uma pendência sem mudar este arquivo.
+- Em "Outros indicadores", `Pontos em aberto` mostra em `Total` os tópicos **restantes** (sem numeração fixa) e `—` em
+  `Resolvidos` e `%`, mantendo todos os indicadores do `<PLAN>-PENDING.md` na mesma tabela.
 - Os "Parâmetros do plano" guardam só o que é **daquele plano**; sem nada assim, a seção sai. O que vale para todos (o que é
   Em aberto, % resolvido...) fica em references/rules/counting.md, e não se repete aqui.
 - Sem planilha, a seção "Planilha" sai. O guia dela (cores, passo a passo, armadilhas) fica em
@@ -715,7 +724,7 @@ Modelo e regras: skill `regras-de-projeto`, references/documents.md, seção 12,
 Com conteúdo, cada seção ganha o seu formato:
 
 - **Pendências:** `| Local | Problema | O que fazer | Anotada em |`, uma linha por pendência (`Local` é um arquivo, uma
-  pasta ou "sistema").
+  pasta ou "sistema"). A que sobrou de um plano encerrado diz de onde veio: `23/12/2026, MIGRATION P53`.
 - **Pontos em aberto:** um tópico (`- `) por decisão ainda não tomada, com a data em que foi anotado.
 
 Com a tabela esvaziada, a seção fica, sem a tabela. O `count_progress.py --all` conta as linhas de "Pendências" e os

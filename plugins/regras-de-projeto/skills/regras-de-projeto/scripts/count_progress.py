@@ -12,9 +12,10 @@ O que contar:
 
 O que fazer:
   --read         (padrão) conta, mostra, sugere a linha do dia e confere a que já estiver lá. Nunca grava.
-  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha do dia, e confere.
-                 Não toca em mais nada: textos, parâmetros, linhas dos outros dias, linhas e colunas que não conhece.
-                 Para, sem gravar nada, se houver algum aviso.
+  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha do dia, e confere. Se o
+                 plano tem a lista de pendências, preenche nela os itens de cada uma e passa as resolvidas para a tabela
+                 delas. Não toca em mais nada: textos, parâmetros, linhas dos outros dias, linhas e colunas que não
+                 conhece. Para, sem gravar nada, se houver algum aviso.
 
 Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
     python <pasta do skill>/scripts/count_progress.py --plan MIGRATION
@@ -22,8 +23,8 @@ Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
     python <pasta do skill>/scripts/count_progress.py --all --update --docs outra/pasta
     python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --date 2026-12-10
 
-Termina com código 1 quando há avisos (pendência que nenhum item cita...) ou divergência na conferência com o arquivo de
-avanço. Para, sem contar, quando não encontra um arquivo de que precisa.
+Termina com código 1 quando há avisos (uma pendência citada que não está na lista...) ou divergência na conferência com o
+que está gravado. Para, sem contar, quando não encontra um arquivo de que precisa.
 """
 import argparse
 import datetime
@@ -39,10 +40,9 @@ CONFIGS = {}        # {plano: configuração}: os planos do CONFIG_FILE e os das
 GENERAL_SHEET = {}  # células azuis da docs/PROGRESS.xlsx, também do CONFIG_FILE
 
 DEFAULTS = {
-    "DIR": None, "PHASE_NAMES": {},
-    "PENDING_FILE": None, "PENDING_SECTION": "## Pendências", "OPEN_POINTS_SECTION": "## Pontos em aberto",
+    "DIR": None, "PHASE_NAMES": {}, "PENDING_FILE": None, "OPEN_POINTS_SECTION": "## Pontos em aberto",
     # daqui para baixo, só para os planos no formato antigo (old_format)
-    "INITIAL_ITEMS": None, "CREATED_LATER": set(),
+    "PENDING_SECTION": "## Pendências", "INITIAL_ITEMS": None, "CREATED_LATER": set(),
     "DATE_CELL": None, "TOTAL_COLUMNS": {}, "DAILY_COLUMNS": {},
 }
 SHEET_DEFAULTS = {"DATE_CELL": None, "TOTAL_COLUMNS": {}, "DAILY_COLUMNS": {}}
@@ -125,7 +125,7 @@ def cells(line):
 
 def read_plan(text):
     """Devolve (phases, items): phases = {fase: título}, na ordem do arquivo;
-    items = {id: (fase, status, observação, [números P])}, lidos das tabelas com cabeçalho '| ID |'."""
+    items = {id: (fase, status, observação, coluna P)}, lidos das tabelas com cabeçalho '| ID |'."""
     phases, items, header = {}, {}, None
     for n, line in enumerate(text.splitlines(), 1):
         m = re.match(r"## (F\d+)\s*[—–-]\s*(.+?)\s*$", line)
@@ -148,7 +148,7 @@ def read_plan(text):
         id_ = cel[0]
         status = cel[header["status"]] if len(cel) > header["status"] else ""
         note = cel[header["note"]] if len(cel) > header["note"] else ""
-        pends = [int(p) for p in re.findall(r"P(\d+)", cel[header["p"]])] if header["p"] is not None else []
+        pends = cel[header["p"]] if header["p"] is not None and len(cel) > header["p"] else ""
         if status not in STATUS:
             sys.exit(f"{PLAN}.md linha {n}: status '{status}' desconhecido em {id_}")
         if id_ in items:
@@ -181,6 +181,15 @@ def table_rows(lines):
             break
         n += 1
     return n
+
+
+def solves(pends):
+    """Números das pendências que o item resolve, na coluna P: 'P07', 'P07 (parte)', 'P53–P57'. O que está entre parênteses
+    ou riscado não conta: '(P53)' é só relacionada."""
+    found = set()
+    for first, last in re.findall(r"P(\d+)(?:\s*[–—-]\s*P?(\d+))?", re.sub(r"\([^)]*\)|~~.*?~~", "", pends)):
+        found.update(range(int(first), int(last or first) + 1))
+    return found
 
 
 def count_pending(text, start=None, name=None):
@@ -380,6 +389,114 @@ class ProgressFile:
         return text
 
 
+class PendingList:
+    """A lista de pendências do plano: as tabelas Abertas e Resolvidas do <PLAN>-PENDING.md.
+
+    O que a pessoa escreveu numa linha nunca muda. O script só preenche as duas últimas colunas, pelo status dos itens que
+    citam a pendência, e passa a linha para a tabela certa, na ordem dos números. A linha que não muda fica byte a byte
+    igual."""
+
+    OPEN, DONE = ("Itens que resolvem", "Faltam"), ("Itens que resolveram", "Resolvida em")
+
+    def __init__(self, path, items, date):
+        self.path, self.problems, self.changed, self.done = path, [], [], 0
+        self.notes = {"Resolvidas agora": [], "Reabertas": [], "Sem item no plano": []}
+        self.original = path.read_bytes().decode("utf-8")
+        self.lines = self.original.split("\n")  # com CRLF, cada linha guarda o seu "\r"
+        tables, rows = self._read()
+        by_number = {}
+        for id_, (_f, status, _note, pends) in items.items():
+            for n in solves(pends):
+                by_number.setdefault(n, []).append((id_, status))
+        unknown = [f"P{n:02d} ({', '.join(id_ for id_, _st in by_number[n])})" for n in sorted(set(by_number) - set(rows))]
+        if unknown and not self.problems:
+            self._problem(f"falta na lista a pendência que um item do plano cita: {', '.join(unknown)}")
+
+        bodies = {kind: [] for kind in tables}
+        for n, (kind, values, line) in sorted(rows.items()):
+            who = by_number.get(n, [])
+            missing = [id_ for id_, status in who if status not in RESOLVED]
+            if missing or not (who or kind is self.DONE):  # sem item, a linha fica onde a pessoa a pôs
+                goal, last = self.OPEN, ", ".join(missing) or "sem item"
+            else:
+                goal, last = self.DONE, values.get("Resolvida em") or f"{date:%d/%m/%Y}"
+            if goal is not kind:
+                self.notes["Resolvidas agora" if goal is self.DONE else "Reabertas"].append(n)
+            if goal is self.OPEN and not who:
+                self.notes["Sem item no plano"].append(n)
+            names = ", ".join(id_ + (" (cancelado)" if status == "Cancelado" else "") for id_, status in who) or "—"
+            new = dict(zip(goal, (names, last)))
+            if goal is not kind or any(values[c] != v for c, v in new.items()):
+                self.changed.append(n)
+                line = self._line(n, {**values, **new}, tables, goal)
+            bodies.get(goal, []).append(line)
+            self.done += goal is self.DONE
+        self.total = len(rows)
+        for kind, (head, end, _names) in sorted(tables.items(), key=lambda t: -t[1][0]):  # de baixo para cima
+            self.lines[head + 2:end] = bodies[kind]
+
+    def _problem(self, text):
+        self.problems.append(f"{self.path.name}: {text}")
+
+    @staticmethod
+    def _cells(line):
+        return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+
+    def _read(self):
+        """({tabela: (cabeçalho, fim, colunas)}, {número: (tabela, {coluna: texto}, linha)})."""
+        tables, rows = {}, {}
+        for head, line in enumerate(self.lines):
+            names = self._cells(line) if line.startswith("|") else []
+            kind = next((k for k in (self.OPEN, self.DONE) if names[:1] == ["Nº"] and set(k) <= set(names)), None)
+            if kind is None:
+                continue
+            if kind in tables:
+                self._problem(f"há duas tabelas com a coluna '{kind[0]}': junte-as numa só")
+                continue
+            if len(set(names)) < len(names):
+                self._problem(f"a tabela da coluna '{kind[0]}' tem duas colunas com o mesmo nome")
+            end = head + 1
+            while end < len(self.lines) and self.lines[end].startswith("|"):
+                end += 1
+            tables[kind] = (head, end, names)
+            for text in self.lines[head + 2:end]:
+                values = self._cells(text)
+                number = re.fullmatch(r"P(\d+)", values[0]) if values else None
+                if not number:
+                    self._problem(f"linha sem número na coluna Nº (ex.: P07): {text.strip()[:70]}")
+                elif len(values) != len(names):
+                    self._problem(f"a linha da {values[0]} tem {len(values)} colunas, e a tabela, {len(names)} (dentro de um texto, "
+                                  "escreva \\| no lugar de |)")
+                elif int(number.group(1)) in rows:
+                    self._problem(f"a {values[0]} está repetida")
+                else:
+                    rows[int(number.group(1))] = (kind, dict(zip(names, values)), text)
+        if len(tables) == 1:
+            self._problem(f"falta a tabela '{'Resolvidas' if self.OPEN in tables else 'Abertas'}' da lista de pendências (modelo em "
+                          "references/documents.md, seção 4)")
+        elif not tables and table_rows(section(self.original, PENDING_SECTION) or []):
+            self._problem("a tabela de pendências não tem as colunas do modelo (references/documents.md, seção 4). Uma lista de "
+                          "antes de 23/12/2026 se converte como diz references/rules/setup.md, em 'Atualizar um projeto já "
+                          "montado'")
+        return tables, rows
+
+    def _line(self, n, values, tables, goal):
+        """A linha da pendência na tabela `goal`, com o texto dela e as colunas calculadas."""
+        names = tables[goal][2] if goal in tables else []
+        lost = [c for c, v in values.items() if v and c not in names and c not in self.OPEN + self.DONE]
+        if lost and names:
+            self._problem(f"a P{n:02d} muda de tabela, e a outra não tem a coluna '{', '.join(lost)}': acrescente-a lá, para o "
+                          "texto não se perder")
+        return "|" + "|".join(f" {values[c]} " if values.get(c) else " " for c in names) + "|" + (
+            "\r" if "\r\n" in self.original else "")
+
+    def save(self):
+        text = "\n".join(self.lines)
+        if text != self.original:
+            self.path.write_bytes(text.encode("utf-8"))
+        print(f"{'GRAVADO' if text != self.original else 'JÁ ESTAVA ATUALIZADO'}: {self.path}")
+
+
 def check_update(date, days, warnings, name):
     """Para o --update, sem gravar, quando há avisos ou quando a data não é a do estado atual do plano."""
     newest = max(days, default=date)
@@ -573,15 +690,13 @@ def day_cell(column, value, before):
     return f"{text} ({value - old:+d}{' p.p.' if column.startswith('%') else ''})"
 
 
-def by_situation(docs, date, update, phases, items, progress, pending_text, total_pend):
+def by_situation(docs, date, update, phases, items, progress, pending_text):
     """Avanço de um plano pela situação dos itens: conta, mostra, grava (update) e confere. Devolve o código de saída."""
-    name, table, warnings = f"{PLAN}-PROGRESS.md", situations(phases, items), []
+    name, table = f"{PLAN}-PROGRESS.md", situations(phases, items)
     total = whole_plan(table)
-    remaining = count_pending(pending_text) if pending_text is not None else 0
-    if remaining > total_pend:
-        warnings.append(f"A tabela de Pendências do {PENDING_FILE} tem {remaining} linhas, mas o plano só cita até "
-                        f"P{total_pend:02d}: toda pendência precisa ser citada por algum item.")
-    solved = total_pend - remaining
+    pending = PendingList(plan_dir(docs) / PENDING_FILE, items, date) if pending_text is not None else None
+    solved, total_pend = (pending.done, pending.total) if pending else (0, 0)
+    warnings = list(pending.problems) if pending else []
     today = {**total, "Total": len(items), "Em aberto": total["Pendentes"] + total["Bloqueados"],
              "% resolvido": pct_int(resolved(total), len(items)),
              "Fases prontas": (sum(resolved(amounts) == sum(amounts.values()) for amounts in table.values()), len(table)),
@@ -595,17 +710,19 @@ def by_situation(docs, date, update, phases, items, progress, pending_text, tota
     for _f, title, values in lines + [("", "Total", total_cells(total))]:
         print(f"{title:<{width}}" + "".join(f"{values[c]:>{len(c) + 3}}" for c in columns))
     others = []
-    if pending_text is not None:
+    if pending:
         open_points = count_open_points(pending_text)
-        others = [(r"Pendências\b", f"Pendências do {PENDING_FILE} (linhas removidas)",
+        others = [(r"Pendências\b", f"Pendências do {PENDING_FILE}",
                    {"Total": str(total_pend), "Resolvidos": str(solved), "%": pct(solved, total_pend)}),
                   (r"Pontos em aberto\b", f"Pontos em aberto do {PENDING_FILE} (restantes)",
                    {"Total": str(open_points), "Resolvidos": "—", "%": "—"})]
         print()
-        print("OUTROS INDICADORES")
-        print(f"  Pendências do {PENDING_FILE} removidas  {solved}/{total_pend} ({pct(solved, total_pend)})"
-              f"   (restam {remaining} linhas)")
-        print(f"  Pontos em aberto do {PENDING_FILE}      {open_points}")
+        print(f"PENDÊNCIAS ({PENDING_FILE})")
+        print(f"  {'Resolvidas':<19}{solved}/{total_pend} ({pct(solved, total_pend)})")
+        for title, numbers in pending.notes.items():
+            if numbers:
+                print(f"  {title:<19}{', '.join(f'P{n:02d}' for n in numbers)}")
+        print(f"  {'Pontos em aberto':<19}{open_points}")
 
     # ---- linha do dia e conferência com o PROGRESS.md
     diverged = False
@@ -633,7 +750,9 @@ def by_situation(docs, date, update, phases, items, progress, pending_text, tota
             if others:
                 file.fill("Outros indicadores", others)
             file.day(date, row)
-            header, days = daily_table(file.save())
+            header, days = daily_table(file.save())  # com algum problema, para aqui, antes de gravar a lista
+            if pending:
+                pending.save()
         else:
             print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {name})")
         print("  | " + " | ".join(row) + " |")
@@ -653,6 +772,10 @@ def by_situation(docs, date, update, phases, items, progress, pending_text, tota
                 print(f"  DIVERGE em {c}: PROGRESS.md {written.get(c) or '—'} × contagem {day_text(c, today[c])}")
         else:
             print(f"  Confere: {', '.join(checked)}.")
+        if written and pending and pending.changed and not update:
+            diverged = True
+            print(f"  DIVERGE no {PENDING_FILE}: {', '.join(f'P{n:02d}' for n in pending.changed)}. Para atualizar a lista, rode com "
+                  "--update.")
 
     if warnings:
         print()
@@ -865,12 +988,13 @@ def main():
         pending_text = (folder / PENDING_FILE).read_text(encoding="utf-8")
 
     phases, items = read_plan(plan)
-    total_pend = max((p for *_, ps in items.values() for p in ps), default=0)
+    total_pend = max((int(p) for *_, pends in items.values() for p in re.findall(r"P(\d+)", pends)), default=0)
     if pending_text is None and total_pend:
         sys.exit(f"O {PLAN}.md cita pendências (até P{total_pend:02d}), mas não há {PLAN}-PENDING.md em {folder}.")
 
-    old = "Plano atual" in (daily_table(progress)[0] or [])
-    return (old_format if old else by_situation)(docs, date, a.update, phases, items, progress, pending_text, total_pend)
+    if "Plano atual" in (daily_table(progress)[0] or []):
+        return old_format(docs, date, a.update, phases, items, progress, pending_text, total_pend)
+    return by_situation(docs, date, a.update, phases, items, progress, pending_text)
 
 
 if __name__ == "__main__":

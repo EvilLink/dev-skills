@@ -27,17 +27,10 @@ outras colunas:
 | **% resolvido** | (Feitos + Cancelados) ÷ todos os itens, inclusive os adiados, que contam como ainda não feitos |
 | **Variação**, entre parênteses | A diferença para a linha anterior: `95 (+2)`, `78% (+1 p.p.)`. Sem ela, nada mudou. Na primeira linha da tabela, só os feitos a têm. Em pontos percentuais, sai dos percentuais já arredondados; na planilha, dos exatos, e pode diferir em até 1 ponto |
 | **Fases prontas** | Fases com todos os itens resolvidos, sobre o total de fases: `5/9`. Diminui quando um item novo reabre uma fase |
-| **Pendências** | Com a lista de pendências, as que já saíram dela, sobre o total: `56/75`. Sem a lista, `0/0` |
+| **Pendências** | As resolvidas sobre o total da lista do `<PLAN>-PENDING.md`: `56/75`. Uma pendência está resolvida quando todos os itens que a citam estão ([record.md](record.md), "Pendências e pontos em aberto"). O total cresce quando uma nova entra na lista. Sem nenhuma, `0/0` |
 | **Revisões** | Entradas do dia no `<PLAN>-HISTORY.md` com "(revisão)" no título ([record.md](record.md)): trabalho em item já feito, que não aparece nas situações |
 
 A planilha não tem regra própria.
-
-### Pendências do <PLAN>-PENDING.md
-
-Só para o plano que tem a lista. Removidas = total do dia − linhas que ainda restam na tabela de Pendências do
-`<PLAN>-PENDING.md`. Conte as **linhas restantes** dessa tabela, não ocorrências de `Pxx` no `<PLAN>.md`: um item do plano
-pode citar mais de um `P`, e mais de um item pode citar o mesmo `P`. Pendência nova aumenta o total; as linhas dos dias
-anteriores não mudam.
 
 ## Configurar
 
@@ -55,7 +48,7 @@ ferramenta de edição, como qualquer arquivo ([item-flow.md](item-flow.md)). As
 | `DIR` | A pasta dos arquivos do plano, relativa a `<DOCS>`, quando não é `plans/<PLAN>`: `"."` para um projeto montado antes das pastas por plano, com os arquivos soltos em `<DOCS>` |
 | `PHASE_NAMES` | Nome de cada fase na saída e na planilha; sem ele, vale o título da fase no plano |
 | `PENDING_FILE` | O arquivo de pendências, quando não é o `<PLAN>-PENDING.md` (o caminho é relativo à pasta do plano) |
-| `PENDING_SECTION`, `OPEN_POINTS_SECTION` | O começo do título das duas seções dele, quando não são `## Pendências` e `## Pontos em aberto` |
+| `OPEN_POINTS_SECTION` | O começo do título da seção dos pontos em aberto dele, quando não é `## Pontos em aberto` |
 
 ### Planos no formato antigo
 
@@ -67,6 +60,7 @@ ainda precisa destas chaves:
 | Chave | O que é |
 |---|---|
 | `INITIAL_ITEMS`, `CREATED_LATER` | Itens do plano no primeiro dia e IDs criados depois (também na lista "Itens criados depois" do PROGRESS.md dele): o denominador fixo do "Plano inicial". Item novo sem o ID aqui faz o script parar |
+| `PENDING_SECTION` | O começo do título da seção com a tabela de pendências, quando não é `## Pendências` |
 | `DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS` | Opcionais: as células azuis da planilha antiga, preenchida à mão, para a saída do `--read` dizer onde digitar cada valor |
 
 Uma chave que o script não usa mais só gera uma nota na saída: apague-a.
@@ -75,13 +69,19 @@ Uma chave que o script não usa mais só gera uma nota na saída: apague-a.
 
 - **`count_progress.py --plan <PLAN> --read`** (o padrão, se nenhum dos dois for dito): conta, mostra o Avanço total, sugere
   a linha do dia e confere a que já estiver no PROGRESS.md. **Nunca grava.** Use para saber o avanço ou conferir.
-- **`count_progress.py --plan <PLAN> --update`**: faz a mesma contagem, grava no `<PLAN>-PROGRESS.md` e confere. Use
-  no registro de cada lote, mesmo quando nenhum item foi resolvido ([record.md](record.md)): a tabela tem uma linha
-  por dia de trabalho. Só para consultar, use o `--read`. Rodar de novo sem mudança não altera o arquivo.
+- **`count_progress.py --plan <PLAN> --update`**: faz a mesma contagem, grava e confere. Use no registro de cada lote,
+  mesmo quando nenhum item foi resolvido ([record.md](record.md)): a tabela tem uma linha por dia de trabalho. Só para
+  consultar, use o `--read`. Rodar de novo sem mudança não altera arquivo nenhum.
 
-O `--update` grava a data, as tabelas do Avanço total (fases e, com a lista de pendências, "Outros indicadores") e a linha
-do dia: corrige a de hoje ou acrescenta uma nova. Não toca no resto: os textos, os "Parâmetros do plano", os outros dias
-e as linhas e colunas que não conhece. Ele **para sem gravar nada** quando:
+O que o `--update` grava:
+
+- **no `<PLAN>-PROGRESS.md`:** a data, as tabelas do Avanço total (fases e, com o `<PLAN>-PENDING.md`, "Outros
+  indicadores") e a linha do dia: corrige a de hoje ou acrescenta uma nova;
+- **no `<PLAN>-PENDING.md`, se houver:** as duas últimas colunas das tabelas de pendências, e a tabela em que cada linha
+  fica, na ordem dos números. O texto da linha não muda.
+
+Não toca no resto: os textos, os "Parâmetros do plano", os outros dias e as linhas e colunas que não conhece. Ele **para sem
+gravar nada**, em nenhum dos dois arquivos, quando:
 
 - há algum aviso (a lista está abaixo);
 - já existe uma linha mais nova que a data, porque a contagem é sempre do estado atual;
@@ -94,8 +94,10 @@ e as linhas e colunas que não conhece. Ele **para sem gravar nada** quando:
 continuar valendo quando o projeto ganhar outro plano.
 
 Termina com código 1 se houver avisos ou divergência na conferência (mantém 0 quando ainda não existe a linha do dia).
-Os avisos: pendência que nenhum item cita e, nos planos do formato antigo, item novo fora do `CREATED_LATER` e `Adiado`,
-que o formato não aceita.
+Os avisos: um erro na lista de pendências (um `Pnn` que um item cita e não está nela, número repetido ou que falta, colunas a
+mais ou a menos na linha) e, nos planos do formato antigo, item novo fora do `CREATED_LATER` e `Adiado`, que o formato não
+aceita. Com pendências, a saída também diz quais mudam de tabela ("Resolvidas agora" e "Reabertas") e quais nenhum item cita
+("Sem item no plano"). Isso não é aviso: a contagem segue.
 
 A linha do dia sai no formato da tabela: o script lê o cabeçalho e preenche as colunas que conhece.
 
@@ -141,7 +143,7 @@ O script para, sem contar nada, quando não acha um arquivo de que precisa:
   antes de 23/12/2026, e a configuração ainda está nesse script. Siga "Atualizar um projeto já montado", em
   [setup.md](setup.md);
 - o `<PLAN>.md` ou o `<PLAN>-PROGRESS.md` na pasta do plano (o `DIR` ou o `--plan` não batem com os arquivos);
-- o arquivo do `PENDING_FILE`, ou a seção de Pendências dentro dele;
+- o arquivo do `PENDING_FILE` ou, num plano do formato antigo, a seção de Pendências dentro dele;
 - o `<PLAN>-PENDING.md`, quando o plano cita `Pnn` na coluna P;
 - no `--all`, o `<DOCS>INDEX.md` (ou a tabela "Planos" dele), o `<DOCS>PENDING.md` (ou a seção "Pendências" dele) e o
   `<PLAN>.md` de algum plano. A falta do `<DOCS>PROGRESS.md` não para a contagem: vira aviso.
@@ -154,8 +156,8 @@ arquivos, sem confiar só no que diz a configuração. Depois, ofereça os camin
 
 1. **Manter onde está:** apontar a configuração para o arquivo real (ex.: `"DIR": "."` para os arquivos soltos em
    `<DOCS>`; `"PENDING_FILE": "ARCHITECTURE.md"`, relativo à pasta do plano), com os nomes novos das chaves.
-2. **Migrar para o formato novo:** mover as seções de Pendências e de Pontos em aberto para o `<PLAN>-PENDING.md`,
-   sem mudar a ordem das linhas (a numeração `Pnn` é a posição delas), ou os arquivos do plano para
+2. **Migrar para o formato novo:** mover as seções de Pendências e de Pontos em aberto para o `<PLAN>-PENDING.md` e
+   numerar as linhas ([setup.md](setup.md), "Lista de pendências no formato antigo"), ou os arquivos do plano para
    `<DOCS>plans/<PLAN>/` (com a nota no topo de cada um e os links atualizados, como manda o princípio 3). Mover é
    decisão do usuário: avise e espere o "ok".
 3. **Criar do zero:** um `<PLAN>-PENDING.md` novo. Só quando o plano não cita nenhum `Pnn`: com citações, os números

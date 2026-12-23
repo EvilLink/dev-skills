@@ -12,11 +12,11 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 
 1. **Leia o repositório:** README, `AGENTS.md`/`CLAUDE.md`, documentos de regras (arquitetura, convenções,
    contribuição), estrutura de pastas, `git status` e `git log` recentes.
-2. **Proponha os valores das [variáveis](#variáveis) do projeto e do primeiro plano, e os
-   [arquivos opcionais](#arquivos-opcionais-de-um-plano) do plano**, com a sua sugestão para cada um, pelo que viu no
-   repositório.
-3. **Monte com o usuário a primeira versão do plano:** as fases, os itens e a ordem. É uma proposta: revise com o usuário
-   até o "ok". A data do "ok" é a `<START_DATE>`.
+2. **Proponha os valores das [variáveis](#variáveis) do projeto e do primeiro plano**, com a sua sugestão para cada um,
+   pelo que viu no repositório.
+3. **Monte com o usuário a primeira versão do plano:** as fases, os itens e a ordem, como em "Novo plano", passo 2
+   ([plans.md](plans.md#novo-plano)). Numa migração ou refatoração, faça antes os passos 4 e 5: a lista de pendências, de
+   onde saem os itens, compara o código com o padrão definido neles.
 4. **Convenções da linguagem e da stack** (nomes, estilo, formatação, build, testes, lançamento) não vêm do padrão:
    pergunte ao usuário, proponha com base no ecossistema do projeto e registre no `<CONVENTIONS>`. As regras de código
    do padrão ficam em [code.md](code.md), e não são copiadas.
@@ -31,7 +31,8 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    sistema tem regra de negócio, `BUSINESS-RULES.md`, com os níveis de acesso e as permissões já conhecidos) em
    `<DOCS>` e os do plano na `<PLAN_DIR>` (`<DOCS>plans/<PLAN>/`), sempre em pasta, mesmo com um plano só. Nenhum
    arquivo do projeto recebe o texto das regras deste skill. O que você não sabe vira `<!-- TODO: ... -->`: não
-   invente funcionalidade, requisito nem status. Com pendências, crie também o `<PLAN>-PENDING.md`.
+   invente funcionalidade, requisito nem status. Com alguma pendência ou ponto em aberto, crie também o
+   `<PLAN>-PENDING.md`.
 8. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
    com `@AGENTS.md`; `.github/copilot-instructions.md` apontando para o `AGENTS.md` (modelos em
    [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os "Dados do projeto" (os valores das
@@ -90,17 +91,16 @@ ao segui-las, a IA lê o valor das do projeto nos "Dados do projeto" do `<DOCS>I
 ## Arquivos opcionais de um plano
 
 Todo plano tem os mesmos arquivos e o mesmo avanço. Só a lista de pendências (`<PLAN>-PENDING.md`) e a planilha
-(`<PLAN>-PROGRESS.xlsx`) são opcionais: quando usar cada uma, e o que ela acrescenta, está em "Novo plano", no
-[plans.md](plans.md#novo-plano), num lugar só. Proponha ao usuário quais usar, junto com as variáveis do plano.
+(`<PLAN>-PROGRESS.xlsx`) são opcionais: quando cada uma existe, e o que ela acrescenta, está em "Novo plano", no
+[plans.md](plans.md#novo-plano), num lugar só.
 
-Nas regras e nos modelos, o que só vale para o plano que tem a lista vem marcado com "(com pendências)":
+Nas regras e nos modelos, o que só vale para o plano que tem alguma pendência vem marcado com "(com pendências)":
 
-- **Nos arquivos do plano** (`<PLAN>.md` e `<PLAN>-PROGRESS.md`): sem a lista, tire o que tem a marcação (a coluna `P`, por
-  exemplo); com ela, apague só a marcação. A coluna "Pendências" do Avanço por dia fica nos dois casos, com `0/0` sem a
-  lista.
+- **No `<PLAN>.md`:** sem nenhuma, tire o que tem a marcação (a coluna `P` e o item delas no Fechamento); com alguma,
+  apague só a marcação. O `<PLAN>-PROGRESS.md` é igual nos dois casos, com zero no que não usa.
 - **No `INDEX.md`:** mantenha os arquivos opcionais citados na seção do plano (em crases, sem link, com "não usado"), e
   marque `Não` na coluna `Existe?` de "Onde está cada assunto" enquanto nenhum plano os tiver.
-- **Nas regras deste skill**, o texto fica **com a marcação**, para um plano novo poder ter a lista sem mexer nelas.
+- **Nas regras deste skill**, o texto fica **com a marcação**, para qualquer plano poder ter pendências sem mexer nelas.
 
 ## Atualizar um projeto já montado
 
@@ -127,7 +127,7 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    mexer no repositório. Como copiar e apagar a pasta temporária envolve comandos no terminal, proponha o comando para
    o usuário rodar ou aprovar ([item-flow.md](item-flow.md)).
 3. **Primeiro commit, só mover:** a pasta do plano (`git mv`, para o histórico do arquivo continuar), as pendências
-   na mesma ordem (a numeração `Pnn` é a posição delas) e os links. Nenhum texto de regra muda aqui. Sem
+   na mesma ordem (no formato antigo, o número `Pnn` é a posição delas) e os links. Nenhum texto de regra muda aqui. Sem
    nada a mover, este commit não existe.
 4. **Segundo commit, a estrutura nova:**
    - `WORKFLOW.md`: apagado, com o "ok" do usuário (as regras estão no skill).
@@ -163,8 +163,9 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
      cada plano **ativo**; os encerrados ficam como estão e continuam contando no `--all`
      ([counting.md](counting.md), "Planos no formato antigo"):
      1. **`<PLAN>-PROGRESS.md`:** troque o cabeçalho do Avanço total pelo do modelo ([../documents.md](../documents.md),
-        seção 8); os números das fases, o `--update` refaz. No Avanço por dia, troque o cabeçalho e converta cada linha
-        antiga pela tabela abaixo. Dos "Parâmetros do plano", saem o "Plano inicial" e a lista "Itens criados depois".
+        seção 8); os números das fases, o `--update` refaz. Se faltar a tabela "Outros indicadores", acrescente-a. No Avanço
+        por dia, troque o cabeçalho e converta cada linha antiga pela tabela abaixo. Dos "Parâmetros do plano", saem o
+        "Plano inicial" e a lista "Itens criados depois".
      2. **`<PLAN>.md`:** dos "Dados do plano", saem as linhas "Itens no início", "Módulos" e "Marca do adiado".
      3. **`<DOCS>progress_config.py`:** tire a entrada do plano convertido, que não precisa mais dela, e a dos encerrados,
         que o `--all` conta sem ela. Se o arquivo ficar sem nada, proponha apagá-lo.
@@ -184,6 +185,18 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
      | Fases prontas | O que o histórico do git mostrar, ou `—` |
      | Pendências | A mesma fração, sem o percentual; `0/0` sem a lista |
      | Revisões | As entradas "(revisão)" daquele dia no `<PLAN>-HISTORY.md` |
+
+   - **Lista de pendências no formato antigo** (a tabela do `<PLAN>-PENDING.md` sem a coluna `Nº`, até 23/12/2026). Converta-a
+     junto com o avanço de cada plano **ativo**, antes do `--update` da conferência:
+     1. **Abertas:** ponha as duas tabelas do modelo ([../documents.md](../documents.md), seção 4) no lugar da antiga. As
+        linhas que restam vão para "Abertas", com o mesmo texto e o número pelo qual os itens as citam: a posição que
+        tinham na tabela na `<START_DATE>` (o histórico do git a mostra) ou, nas acrescentadas depois, o que está em
+        "Pendências acrescentadas", no `<PLAN>.md`.
+     2. **Resolvidas:** as que já saíram da tabela voltam para cá, com o texto e a data da entrada "Pendência encerrada" do
+        `<PLAN>-HISTORY.md` ou, se faltar, do histórico do git. As entradas do histórico ficam como estão.
+     3. **O que sai:** a seção "Pendências acrescentadas" do `<PLAN>.md` e a linha "Pendências" dos "Parâmetros do plano".
+     4. **Conferência:** o `--update` preenche as colunas dos itens. As resolvidas e o total têm de ser os de antes. Se uma
+        linha mudar de tabela, a contagem à mão a tirou cedo ou tarde demais: mostre ao usuário.
 5. **Registre** no `<DOCS>HISTORY.md` a entrada `Atualização para o padrão de <versão> (dd/mm/aaaa)`: o que mudou em
    cada arquivo e, **por inteiro**, o texto das regras que saíram dos arquivos (o `WORKFLOW.md`, a seção 1 do
    `<CONVENTIONS>`, os modelos, as regras de contagem, o guia da planilha), citando o commit em que esse texto estava

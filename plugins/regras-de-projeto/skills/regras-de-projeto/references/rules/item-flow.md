@@ -63,9 +63,10 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
   e de criar arquivo), para que cada mudança apareça como diff na IDE, trecho a trecho, e o usuário a aceite ou recuse
   antes de valer. Nunca por script ou comando no terminal (`sed`, `echo >`, `cp`, um script que grava arquivo): a
   mudança escaparia da revisão dele.
-- **O que os scripts deste skill calculam:** eles mesmos gravam. O avanço, com o `count_progress.py --update`, faz parte
-  do registro do lote e não pede um "ok" à parte; a planilha, com o `progress_spreadsheet.py`, só quando o usuário
-  pedir. Vale só para esses dois: um script que a IA criar na hora segue a regra de cima.
+- **O que os scripts deste skill calculam:** eles mesmos gravam. O avanço e as colunas calculadas da lista de pendências,
+  com o `count_progress.py --update`, fazem parte do registro do lote e não pedem um "ok" à parte; a planilha, com o
+  `progress_spreadsheet.py`, só quando o usuário pedir. Vale só para esses dois: um script que a IA criar na hora segue a
+  regra de cima.
 - **No terminal, fora isso, só o que lê ou valida:** `git status`, build, testes, `count_progress.py --read`. Comando
   que gera ou altera arquivos (gerador de migration, formatador, instalador de pacote) e arquivo que a ferramenta de
   edição não produz entram na proposta com o comando escrito; o usuário roda ele mesmo ou dá o "ok" para a IA rodar.
