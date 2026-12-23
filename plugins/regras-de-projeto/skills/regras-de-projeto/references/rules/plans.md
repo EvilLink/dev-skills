@@ -41,7 +41,7 @@ Nestas regras e nos modelos, o que só vale para o plano que tem alguma pendênc
    primeiro plano do projeto, crie também o `<DOCS>PROGRESS.md` ([../documents.md](../documents.md), seção 13).
 5. Rode `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update`: eles gravam a primeira linha do dia
    no `<PLAN>-PROGRESS.md` e a de hoje no `<DOCS>PROGRESS.md`, e os dois têm de terminar com "Confere", sem avisos. O plano
-   não precisa ser configurado: o script o acha pela pasta ([counting.md](counting.md#configurar)).
+   não precisa ser configurado: o script o acha pela pasta ([counting.md](counting.md#ler-e-atualizar)).
    Se o usuário aceitou a planilha, crie-a agora ([spreadsheet.md](spreadsheet.md)).
 6. Informe os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
@@ -62,8 +62,7 @@ Também é um item: proponha e espere o "ok".
    cancelar os itens do passo 1, porque a pendência que fica sem item por fazer passa para "Resolvidas". O destino fica na
    observação do item cancelado ou, sem item, na última entrada do log (passo 6); no `<PLAN>-PENDING.md`, o texto fica
    como registro.
-3. Os arquivos do plano ficam na pasta dele, como registro: nada se apaga nem se move. Se ele tem uma entrada no
-   `<DOCS>progress_config.py`, ela também fica, para o avanço final continuar conferível.
+3. Os arquivos do plano ficam na pasta dele, como registro: nada se apaga nem se move.
 4. **Regras de negócio** (`R`) do plano que continuam valendo: proponha quais vão para o `<DOCS>BUSINESS-RULES.md`
    e, com o "ok", leve-as para a seção do assunto, com o mesmo número, e tire as linhas delas de "Regras ainda no
    plano". No plano, o texto fica como registro da decisão, com a nota "Levada para o BUSINESS-RULES.md em

@@ -44,8 +44,7 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 9. **Comece a contagem:** crie o `<DOCS>PROGRESS.md` do projeto inteiro ([../documents.md](../documents.md), seção 13) e
    rode `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update` (que lê o `INDEX.md` do passo 8):
    eles gravam a primeira linha do dia em cada PROGRESS.md, e os dois têm de terminar com "Confere", sem avisos. Os
-   scripts não são copiados para o projeto e, em geral, não precisam de configuração
-   ([counting.md](counting.md#configurar)).
+   scripts não são copiados para o projeto nem precisam de configuração ([counting.md](counting.md#ler-e-atualizar)).
 10. **Planilhas:** ofereça a do plano e a do projeto inteiro, dizendo em uma linha o que cada uma mostra, e crie só a que
     o usuário aceitar ([spreadsheet.md](spreadsheet.md)). Por padrão, nenhuma.
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
@@ -119,13 +118,14 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - **O que o projeto faz diferente de propósito** (decisão registrada): vai para o `<DOCS>CUSTOM-RULES.md` (listado
      no `INDEX.md`, apontando para a entrada do `HISTORY`/`LOG`), e ali vale o projeto.
    - **Dado do projeto ou do plano** (números, endereços, decisões com data): fica no arquivo de acompanhamento dele
-     (os "Parâmetros do plano", o "Mapa da planilha", os "Dados do projeto").
+     (os "Dados do projeto", os "Dados do plano", o histórico).
 
    Nenhum arquivo é apagado antes desta comparação.
-2. **Simule numa cópia fora do repositório:** aplique a nova estrutura numa cópia temporária fora do repositório e rode
-   o script do projeto e o do skill. Os dois têm de dar os mesmos números (Avanço total, linha do dia e pendências) antes de
-   mexer no repositório. Como copiar e apagar a pasta temporária envolve comandos no terminal, proponha o comando para
-   o usuário rodar ou aprovar ([item-flow.md](item-flow.md)).
+2. **Simule numa cópia fora do repositório:** anote os números de hoje (os itens, os resolvidos e as pendências de cada
+   plano e do projeto), pela última linha de cada Avanço por dia; aplique a nova estrutura numa cópia temporária e rode
+   nela o `count_progress.py` com `--update`. Os números têm de ser os mesmos antes de mexer no repositório. Os scripts só
+   leem o formato atual: antes da conversão, eles param. Como copiar e apagar a pasta temporária envolve comandos no
+   terminal, proponha o comando para o usuário rodar ou aprovar ([item-flow.md](item-flow.md)).
 3. **Primeiro commit, só mover:** a pasta do plano (`git mv`, para o histórico do arquivo continuar), as pendências
    na mesma ordem (no formato antigo, o número `Pnn` é a posição delas) e os links. Nenhum texto de regra muda aqui. Sem
    nada a mover, este commit não existe.
@@ -139,40 +139,25 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - `<CONVENTIONS>`: a seção 1 fica com o título e o ponteiro ("Movida para o skill, rules/code.md"), mais o que
      for só do projeto; a seção de lançamento aponta para o skill e para os "Dados do projeto".
    - `CHANGELOG.md`: sai o "Como lançar uma versão"; a fonte da versão e o workflow vão para os "Dados do projeto".
-   - Arquivos do plano: o HISTORY e o LOG perdem o bloco "Modelo" e ganham a linha de ponteiro; o PROGRESS troca as
-     "Regras de contagem" pelos "Parâmetros do plano" (só o que é do plano), o guia da planilha pelo "Mapa da
-     planilha" e perde o "Checklist rápido"; o "Para depois" do `<PLAN>.md` vai para o `<DOCS>ROADMAP.md`.
+   - Arquivos do plano: o HISTORY e o LOG perdem o bloco "Modelo" e ganham a linha de ponteiro; o PROGRESS perde as
+     "Regras de contagem", os "Parâmetros do plano", o "Mapa da planilha" ou o guia dela e o "Checklist rápido" (decisão
+     com data que só estava ali vai para o HISTORY); o "Para depois" do `<PLAN>.md` vai para o `<DOCS>ROADMAP.md`.
    - Arquivos que faltarem: `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`) e o
      `<DOCS>PROGRESS.md`, pelos modelos de [../documents.md](../documents.md). Os que já existirem perdem os modelos
      e as regras, como os do plano.
    - `<DOCS>PENDING.md`: sai a seção "Para o padrão" (projetos montados até 20/12/2026, revisão 7). As linhas que o skill
      ainda não tem vão para o `<DOCS>CUSTOM-RULES.md`; as que ele já tem só saem. O texto de todas fica na entrada do
      passo 5.
-   - `<DOCS>count_progress.py` (projetos montados antes de 23/12/2026):
-     1. **Configuração:** leve o `CONFIGS` e o `GENERAL_SHEET` dele para um `<DOCS>progress_config.py` novo
-        ([../documents.md](../documents.md), seção 15), com os mesmos valores. No `contar_avanco.py`, de antes de
-        15/12/2026, as chaves têm nomes em português: troque-os pelos atuais ([counting.md](counting.md), "Planos no
-        formato antigo"). Se o projeto alterou outra parte do script, pare e pergunte antes.
-     2. **Conferência:** rode o script do projeto (que não conhece o `--read`) e o do skill, com `--read`, para o mesmo
-        dia: os números têm de ser iguais.
-     3. **Textos que citam o script antigo ou a planilha "só do usuário":** troque pelos dos modelos atuais. Ficam no
-        `INDEX.md`; no "Avanço" do `<PLAN>.md`; na abertura, nos "Parâmetros do plano" e na "Planilha" do
-        `<PLAN>-PROGRESS.md`; e na abertura e na "Planilha" do `<DOCS>PROGRESS.md`. O histórico e o log não mudam.
-     4. **Só então**, com o "ok" do usuário, apague o script do projeto.
-   - **Avanço no formato antigo** (planos com `Plano inicial` e `Plano atual` no Avanço por dia, até 23/12/2026). Converta
-     cada plano **ativo**; os encerrados ficam como estão e continuam contando no `--all`
-     ([counting.md](counting.md), "Planos no formato antigo"):
+   - **Avanço de um plano no formato antigo** (`Plano inicial` e `Plano atual` no Avanço por dia, até 23/12/2026). Converta
+     cada plano **ativo**; os encerrados ficam como estão, porque o `--all` lê só os itens deles:
      1. **`<PLAN>-PROGRESS.md`:** troque o cabeçalho do Avanço total pelo do modelo ([../documents.md](../documents.md),
         seção 8); os números das fases, o `--update` refaz. Se faltar a tabela "Outros indicadores", acrescente-a. No Avanço
-        por dia, troque o cabeçalho e converta cada linha antiga pela tabela abaixo. Dos "Parâmetros do plano", saem o
-        "Plano inicial" e a lista "Itens criados depois".
+        por dia, troque o cabeçalho e converta cada linha antiga pela tabela abaixo.
      2. **`<PLAN>.md`:** dos "Dados do plano", saem as linhas "Itens no início", "Módulos" e "Marca do adiado".
-     3. **`<DOCS>progress_config.py`:** tire a entrada do plano convertido, que não precisa mais dela, e a dos encerrados,
-        que o `--all` conta sem ela. Se o arquivo ficar sem nada, proponha apagá-lo.
-     4. **Conferência:** `count_progress.py --plan <PLAN> --update` tem de terminar com "Confere", e o total e o % resolvido
+     3. **Conferência:** `count_progress.py --plan <PLAN> --update` tem de terminar com "Confere", e o total e o % resolvido
         do dia têm de ser os de antes.
-     5. **Planilha:** a do formato antigo não é mais atualizada. Diga ao usuário que ele pode renomeá-la e pedir outra
-        ([spreadsheet.md](spreadsheet.md), "Atualizar com o script").
+     4. **Planilha:** a do formato antigo não é mais atualizada. Diga ao usuário que ele pode renomeá-la e pedir outra
+        ([spreadsheet.md](spreadsheet.md#criar)).
 
      | Coluna nova | De onde vem, numa linha antiga |
      |---|---|
@@ -194,15 +179,24 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
         "Pendências acrescentadas", no `<PLAN>.md`.
      2. **Resolvidas:** as que já saíram da tabela voltam para cá, com o texto e a data da entrada "Pendência encerrada" do
         `<PLAN>-HISTORY.md` ou, se faltar, do histórico do git. As entradas do histórico ficam como estão.
-     3. **O que sai:** a seção "Pendências acrescentadas" do `<PLAN>.md` e a linha "Pendências" dos "Parâmetros do plano".
+     3. **O que sai:** a seção "Pendências acrescentadas" do `<PLAN>.md`.
      4. **Conferência:** o `--update` preenche as colunas dos itens. As resolvidas e o total têm de ser os de antes. Se uma
         linha mudar de tabela, a contagem à mão a tirou cedo ou tarde demais: mostre ao usuário.
+   - **`<DOCS>PROGRESS.md` no formato antigo** (`Projeto` e `Δ` no Avanço por dia, até 23/12/2026), depois dos planos:
+     1. Troque o cabeçalho das duas tabelas pelo do modelo ([../documents.md](../documents.md), seção 13); os números do
+        Avanço total, o `--update` refaz. Saem a frase "Registro geral: ..." e, se não há planilha, a seção "Planilha".
+     2. Converta cada linha do Avanço por dia: as situações, as fases prontas e as revisões são a soma dos planos naquele dia.
+        De um plano ativo, valem as da linha já convertida (a última até o dia); de um encerrado, os status dos itens dele
+        naquele dia, no histórico do git (depois do encerramento, são sempre os do fim). As pendências gerais e os pontos em
+        aberto não mudam. O total e os resolvidos têm de bater com a fração de `Projeto`.
+     3. **Conferência:** `count_progress.py --all --update` tem de terminar com "Confere".
+   - **Script ou configuração no projeto** (`<DOCS>count_progress.py`, `contar_avanco.py` ou `progress_config.py`): não
+     existem mais. Depois das conferências e com o "ok" do usuário, apague-os e troque pelos modelos atuais os textos que os
+     citam (no `INDEX.md`, no "Avanço" do `<PLAN>.md` e na abertura dos PROGRESS.md); o histórico e o log não mudam. Se o
+     projeto alterou o script, pare e pergunte antes.
 5. **Registre** no `<DOCS>HISTORY.md` a entrada `Atualização para o padrão de <versão> (dd/mm/aaaa)`: o que mudou em
    cada arquivo e, **por inteiro**, o texto das regras que saíram dos arquivos (o `WORKFLOW.md`, a seção 1 do
    `<CONVENTIONS>`, os modelos, as regras de contagem, o guia da planilha), citando o commit em que esse texto estava
    por último.
-6. **Confira:** a contagem igual à de antes, no `--plan` de cada plano e no `--all`; os links funcionando; nenhuma
+6. **Confira:** a contagem igual à de antes, no `--plan` de cada plano ativo e no `--all`; os links funcionando; nenhuma
    regra perdida entre o texto antigo e o skill (passo 1); a versão no pré-requisito do `AGENTS.md`.
-
-Quando o script não encontra um arquivo por causa de nomes ou lugares antigos, veja também "Arquivo não encontrado",
-em [counting.md](counting.md).

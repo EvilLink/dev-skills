@@ -13,7 +13,7 @@ Onde fica cada arquivo:
 
 ```
 <DOCS>
-├── INDEX.md, ROADMAP.md, <ARCHITECTURE>, <CONVENTIONS>, BUSINESS-RULES.md, CUSTOM-RULES.md e progress_config.py (opcionais)    comuns ao projeto
+├── INDEX.md, ROADMAP.md, <ARCHITECTURE>, <CONVENTIONS>, BUSINESS-RULES.md e CUSTOM-RULES.md (opcionais)    comuns ao projeto
 ├── HISTORY.md, LOG.md, PENDING.md                                                                 registro geral
 ├── PROGRESS.md, PROGRESS.xlsx (opcional, só a pedido do usuário)                                  avanço do projeto inteiro
 └── plans/
@@ -38,7 +38,6 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 12. [Registro geral: `HISTORY.md`, `LOG.md` e `PENDING.md`](#12-registro-geral-historymd-logmd-e-pendingmd)
 13. [`PROGRESS.md`: o avanço do projeto inteiro](#13-progressmd-o-avanço-do-projeto-inteiro)
 14. [`CUSTOM-RULES.md`: regras customizadas do projeto](#14-custom-rulesmd-regras-customizadas-do-projeto)
-15. [`progress_config.py`: a configuração da contagem (opcional)](#15-progress_configpy-a-configuração-da-contagem-opcional)
 
 ---
 
@@ -57,11 +56,9 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 | `<PLAN>.md` | Dados do plano e fases com o status dos itens | O agente: status **depois de cada implementação** | Durante a sessão |
 | `<PLAN>-HISTORY.md` | O que mudou em cada item concluído, as decisões e as alternativas descartadas | O agente, **depois de cada implementação** | Durante a sessão |
 | `<PLAN>-LOG.md` | Uma entrada por sessão: o que foi feito e o "Ao retomar" | O agente | No fim da sessão |
-| `<PLAN>-PROGRESS.md` | Avanço total, avanço por dia e, se houver, as decisões de contagem do plano | Os números, o `count_progress.py --update`; os parâmetros e os textos, o agente | Depois de cada implementação, logo após o plano e o histórico |
+| `<PLAN>-PROGRESS.md` | Avanço total e avanço por dia do plano | Os números, o `count_progress.py --update`; os textos, o agente | Depois de cada implementação, logo após o plano e o histórico |
 | `PROGRESS.md` | Avanço do projeto inteiro: todos os planos e o registro geral, com a linha do dia | Os números, o `count_progress.py --all --update`; os textos, o agente | No fim da sessão, em toda sessão que alterou arquivos |
-| `progress_config.py` (opcional) | O que os scripts do skill não conseguem ver nos arquivos (seção 15). Os scripts rodam direto do skill e não ficam no projeto | O agente | Só quando o projeto tem um desses casos |
-| `<PLAN>-PROGRESS.xlsx` (opcional) | Painel com gráficos | O usuário, ou o `progress_spreadsheet.py` | **Só quando o usuário pedir** (rules/spreadsheet.md) |
-| `PROGRESS.xlsx` (opcional) | Painel do projeto inteiro | O usuário | Quando ele quiser, copiando os números do `PROGRESS.md` geral |
+| `<PLAN>-PROGRESS.xlsx` e `PROGRESS.xlsx` (opcionais) | Os mesmos números, com gráficos: do plano e do projeto inteiro | O `progress_spreadsheet.py`, ou o usuário | **Só quando o usuário pedir** (rules/spreadsheet.md) |
 
 Como os arquivos são escritos (o "só acrescentado", a decisão com data e dono, os nomes da época ao renomear e o
 lugar de cada informação estão nos princípios 3, 4 e 6, em rules/principles.md, e não se repetem aqui):
@@ -410,26 +407,10 @@ linha anterior. Mede **itens**, não esforço.
 | Data | Feitos | Pendentes | Bloqueados | Adiados | Cancelados | Total | Em aberto | % resolvido | Fases prontas | Pendências | Revisões |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 
-## Parâmetros do plano (opcional)
-
-As decisões que mudam a contagem só deste plano, com a data.
-
-- <Decisão de contagem deste plano, com a data.>
-
 ## Planilha (se o plano tiver uma)
 
-A [`<PLAN>-PROGRESS.xlsx`](<PLAN>-PROGRESS.xlsx) só muda quando o usuário pede. Como atualizar ou preencher: skill
-`regras-de-projeto`, references/rules/spreadsheet.md.
-
-### Mapa da planilha
-
-| Parte | Onde |
-|---|---|
-| Aba "Avanço total": data do retrato | `C4` |
-| Aba "Avanço total": linhas das fases e do Total | <ex.: 7 a 15 e 16> |
-| Célula de conferência | <ex.: `C19`> |
-| Aba "Avanço por dia": tabela do Excel | <ex.: `tblAvancoDia`> |
-| Colunas próprias, além das do modelo | <ex.: `Z`, a meta do dia> |
+Os mesmos números, com gráficos: [`<PLAN>-PROGRESS.xlsx`](<PLAN>-PROGRESS.xlsx). Só muda quando o usuário pede (skill
+`regras-de-projeto`, references/rules/spreadsheet.md).
 ```
 
 - O Avanço total é reescrito depois de cada implementação; o Avanço por dia só ganha linhas (a do dia é atualizada). Quem
@@ -439,10 +420,8 @@ A [`<PLAN>-PROGRESS.xlsx`](<PLAN>-PROGRESS.xlsx) só muda quando o usuário pede
   ganhar uma pendência sem mudar este arquivo.
 - Em "Outros indicadores", `Pontos em aberto` mostra em `Total` os tópicos **restantes** (sem numeração fixa) e `—` em
   `Resolvidos` e `%`, mantendo todos os indicadores do `<PLAN>-PENDING.md` na mesma tabela.
-- Os "Parâmetros do plano" guardam só o que é **daquele plano**; sem nada assim, a seção sai. O que vale para todos (o que é
-  Em aberto, % resolvido...) fica em references/rules/counting.md, e não se repete aqui.
-- Sem planilha, a seção "Planilha" sai. O guia dela (cores, passo a passo, armadilhas) fica em
-  references/rules/spreadsheet.md; aqui fica só o "Mapa da planilha", com os endereços que são daquela planilha.
+- A contagem é igual em todo plano: o que cada número quer dizer fica em references/rules/counting.md, e não se repete aqui.
+- Sem planilha, a seção "Planilha" sai.
 
 ---
 
@@ -491,7 +470,6 @@ Os valores deste projeto para as variáveis das regras do skill.
 | Pendências gerais e pontos em aberto | [PENDING.md](PENDING.md) | Sim |
 | O que vem depois (versões futuras e ideias sem versão) | [ROADMAP.md](ROADMAP.md) | Sim |
 | Avanço do projeto inteiro (com plano) | [PROGRESS.md](PROGRESS.md) | Sim / Não |
-| Configuração da contagem (opcional) | [progress_config.py](progress_config.py) | Sim / Não |
 | Painel em planilha do projeto inteiro (opcional) | [PROGRESS.xlsx](PROGRESS.xlsx) | Sim / Não |
 | Painel em planilha de um plano (opcional) | `<PLAN>-PROGRESS.xlsx` de cada plano (veja [Planos](#planos)) | Sim / Não |
 
@@ -523,7 +501,6 @@ Os valores deste projeto para as variáveis das regras do skill.
 | [CUSTOM-RULES.md](CUSTOM-RULES.md) | Regras de trabalho próprias do projeto (prevalecem sobre o skill; opcional) | Antes de qualquer trabalho, no início de toda sessão |
 | [PROGRESS.md](PROGRESS.md) | Avanço do projeto inteiro: todos os planos e o registro geral, com a linha do dia (com plano) | No fim da sessão |
 | [PROGRESS.xlsx](PROGRESS.xlsx) | Painel com gráficos do projeto inteiro (opcional) | Só quando o usuário pedir |
-| [progress_config.py](progress_config.py) | O que os scripts do skill não conseguem ver nos arquivos: outra pasta, um plano no formato antigo... (opcional) | Quando o script pedir ou ao mudar um desses casos |
 
 ## Plano <PLAN>: <GOAL>
 
@@ -548,7 +525,7 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
   aqui. Ela aponta, não repete a regra. Seção nova, renumerada ou movida num documento: atualize a linha na mesma
   mudança.
 - **Todos os documentos citados desde a montagem (obrigatórios e opcionais):** `BUSINESS-RULES.md`, `CUSTOM-RULES.md`,
-  `PROGRESS.md`, `PROGRESS.xlsx`, `progress_config.py` e os arquivos opcionais dos planos (`<PLAN>-PENDING.md` e
+  `PROGRESS.md`, `PROGRESS.xlsx` e os arquivos opcionais dos planos (`<PLAN>-PENDING.md` e
   `<PLAN>-PROGRESS.xlsx`) **não são removidos** do `INDEX.md` quando ainda não existem ou quando o plano não os
   usa. Enquanto um arquivo não existir no projeto, marque `Não` na coluna `Existe?` de "Onde está cada assunto" e
   escreva o nome dele em crases, sem link quebrado (ex.: `` `CUSTOM-RULES.md` ``, `` `PROGRESS.xlsx` ``), em todas as
@@ -562,9 +539,9 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
   status de um plano é mantido: o `AGENTS.md` aponta para cá, e a coluna Status do `PROGRESS.md` geral é cópia.
 - Cada plano tem a sua seção "Plano <PLAN>: <GOAL>", com todos os arquivos do modelo (obrigatórios e
   opcionais), também depois de encerrado. Projeto ainda sem plano: a seção `## Planos` fica sem tabela (ex.: "Nenhum plano
-  aberto ainda."), sem seções `## Plano <PLAN>`, e as linhas de planos, `PROGRESS.md`, `PROGRESS.xlsx` e
-  `progress_config.py` continuam citadas em "Onde está cada assunto" (com `Não` em `Existe?`) e em "Comuns" (em crases,
-  sem link); "Validar um item" aponta para o `<CONVENTIONS>`, seção 5 (Build e testes).
+  aberto ainda."), sem seções `## Plano <PLAN>`, e as linhas de planos, `PROGRESS.md` e `PROGRESS.xlsx` continuam citadas
+  em "Onde está cada assunto" (com `Não` em `Existe?`) e em "Comuns" (em crases, sem link); "Validar um item" aponta para
+  o `<CONVENTIONS>`, seção 5 (Build e testes).
 - Arquivo novo (ou opcional criado depois), renomeado, dividido ou removido em `<DOCS>` ou na raiz, e plano que começa
   ou é encerrado: atualize o `INDEX.md` (incluindo `Existe?` e links) na mesma mudança.
 
@@ -735,9 +712,9 @@ tópicos de "Pontos em aberto". Regra ou preferência nova de trabalho não entr
 
 ## 13. `PROGRESS.md`: o avanço do projeto inteiro
 
-Todos os planos, os encerrados inclusive, e o registro geral. Fica na raiz de `<DOCS>` e nasce com o primeiro plano. O
-`count_progress.py --all --update` grava os números. Regras de contagem: rules/counting.md, "Projeto inteiro (`--all`)";
-quando atualizar: rules/record.md.
+Todos os planos, os encerrados inclusive, e o registro geral, com as mesmas colunas do avanço de um plano. Fica na raiz de
+`<DOCS>` e nasce com o primeiro plano. O `count_progress.py --all --update` grava os números. Regras de contagem:
+rules/counting.md; quando atualizar: rules/record.md.
 
 ```markdown
 # Avanço do projeto
@@ -745,38 +722,33 @@ quando atualizar: rules/record.md.
 O **avanço do projeto inteiro**: todos os planos, os encerrados inclusive, e o registro geral. O avanço de cada plano,
 fase a fase, fica no `<PLAN>-PROGRESS.md` dele. Os números saem do status dos itens de cada plano, da tabela "Planos"
 do [INDEX.md](INDEX.md) e do [PENDING.md](PENDING.md); o `count_progress.py`, do skill `regras-de-projeto`, conta e os
-grava aqui. Se divergirem, vale a contagem do script. Modelo e regras: skill `regras-de-projeto`,
-references/documents.md, seção 13, e references/rules/counting.md.
+grava aqui. Se divergirem, vale a contagem do script. O que cada coluna quer dizer: skill `regras-de-projeto`,
+references/rules/counting.md; o modelo deste arquivo: references/documents.md, seção 13.
 
 ## Avanço total
 
+Retrato do projeto inteiro **hoje**, por plano. Diferente do Avanço por dia, esta tabela é **reescrita** no fim de cada
+sessão.
+
 Atualizado em: **DD/MM/AAAA**.
 
-| Plano | Status | Itens | Resolvidos | Bloqueados | Resolvido |
-|---|---|---|---|---|---|
-| [<PLAN>](plans/<PLAN>/<PLAN>-PROGRESS.md) | Ativo desde dd/mm/aaaa | 0 | 0 | 0 | 0/0 (0%) |
-| **Total** | | **0** | **0** | **0** | **0/0 (0%)** |
-
-Registro geral: <n> pendências gerais e <n> pontos em aberto.
+| Plano | Status | Itens | Feitos | Pendentes | Bloqueados | Adiados | Cancelados | % resolvido |
+|---|---|---|---|---|---|---|---|---|
+| **Total** | | **0** | 0 | 0 | 0 | 0 | 0 | **0%** |
 
 ## Avanço por dia
 
-| Data | Projeto | Δ | Pendências gerais | Pontos em aberto |
-|---|---|---|---|---|
+Uma linha por dia de sessão. As linhas antigas não mudam. Entre parênteses, a variação em relação à linha anterior.
 
-## Planilha
-
-Sem planilha por enquanto. O modelo de criação da `PROGRESS.xlsx` está no skill `regras-de-projeto`,
-references/rules/spreadsheet.md; se ela for criada, quem a preenche é o usuário, e as células azuis vão para o
-`GENERAL_SHEET` do `progress_config.py`.
+| Data | Feitos | Pendentes | Bloqueados | Adiados | Cancelados | Total | Em aberto | % resolvido | Fases prontas | Pendências gerais | Pontos em aberto | Revisões |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 ```
 
-- O Avanço total é reescrito no fim da sessão; o Avanço por dia só ganha linhas (a do dia é atualizada).
-- **Δ** é a diferença, em pontos percentuais, para a linha anterior; na primeira linha, `—`.
-- Uma linha por plano, na ordem da tabela "Planos" do `INDEX.md`. Plano novo entra, e plano encerrado muda de status,
-  na mesma mudança que altera o `INDEX.md`.
-- **Planilha:** sem ela, a seção diz só isso, como no modelo. Com ela, a seção ganha o "Mapa da planilha", como na
-  seção 8 (abas, linhas, células de conferência, tabela do Excel), com o caminho da `PROGRESS.xlsx`.
+- As colunas são as do avanço de um plano (seção 8). As pendências de cada plano ficam no avanço dele; aqui entram, no
+  lugar delas, as pendências gerais e os pontos em aberto do `PENDING.md`.
+- O `count_progress.py --all --update` também cria a linha de um plano novo e copia o status de cada um da tabela "Planos"
+  do `INDEX.md`.
+- Com a `PROGRESS.xlsx`, o arquivo ganha a seção "Planilha", como na seção 8.
 
 ---
 
@@ -818,37 +790,3 @@ vale o projeto** (prevalece sobre o skill). As decisões completas e as alternat
 - **Exceção pontual** a uma regra do skill (que vale só para um item ou sessão e não vira regra do projeto) fica só na
   observação do item (`<PLAN>.md`) e no `HISTORY`/`LOG` ([rules/conduct.md](rules/conduct.md)). Se uma exceção
   pontual alterar uma regra já registrada aqui, acrescente nela o link do `HISTORY`/`LOG` dessa alteração.
-
----
-
-## 15. `progress_config.py`: a configuração da contagem (opcional)
-
-O que os scripts deste skill (`count_progress.py` e `progress_spreadsheet.py`) precisam saber e não dá para ver nos arquivos
-dos planos. **Um projeto novo não tem este arquivo:** os scripts acham os planos pelas pastas. Ele só nasce quando aparece
-um dos casos de rules/counting.md, "Configurar", com uma entrada só para os planos que precisam. Fica em `<DOCS>`, um por
-projeto. É dado, e não código: a IA o cria e o altera pela ferramenta de edição.
-
-```python
-"""Configuração da contagem do avanço, lida pelos scripts do skill regras-de-projeto. Só o que eles não conseguem ver nos
-arquivos. Chaves: references/rules/counting.md, no skill."""
-
-CONFIGS = {
-    "<PLAN>": {
-        "PHASE_NAMES": {"F3": "F3 — <nome curto>"},   # ex.: o título da fase no plano é comprido demais para a tabela
-    },
-}
-```
-
-- **Com a `PROGRESS.xlsx`** (a planilha do projeto inteiro, preenchida à mão), acrescente as células azuis dela, para o
-  `--all --read` dizer onde digitar cada valor:
-
-  ```python
-  GENERAL_SHEET = {
-      "DATE_CELL": "C4",
-      "TOTAL_COLUMNS": {"Plano": "B", "Status": "C", "Itens": "D", "Resolvidos": "E", "Bloqueados": "F",
-                        "Pendências gerais": "<célula>", "Pontos em aberto": "<célula>"},
-      "DAILY_COLUMNS": {"Data": "B", "Resolvidos": "D", "Itens": "E", "Pendências gerais": "H", "Pontos em aberto": "I"},
-  }
-  ```
-
-- A entrada de um plano encerrado continua no arquivo, para o avanço final seguir conferível e entrar no `--all`.

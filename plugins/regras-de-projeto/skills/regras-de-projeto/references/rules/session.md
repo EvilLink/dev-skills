@@ -14,9 +14,8 @@
    linhas o que muda para o projeto (as linhas do [rationale.md](rationale.md) com data posterior à versão dele) e
    ofereça a atualização ("Atualizar um projeto já montado", em [setup.md](setup.md)). Quem decide quando é ele: se
    deixar para depois, anote isso num ponto em aberto do `<DOCS>PENDING.md`, com a versão recusada, e não ofereça de
-   novo até o skill mudar de versão. Um projeto que ainda tem o `<DOCS>count_progress.py` (montado antes de 23/12/2026)
-   não roda os scripts do skill: até a atualização, conte com o dele, que só lê, e leve os números para os PROGRESS.md
-   pela ferramenta de edição.
+   novo até o skill mudar de versão. Se a forma do avanço mudou, diga também que os scripts só leem o formato atual: até a
+   atualização, o avanço do projeto não é contado.
 3. **Qual plano seguir:**
    - **Com mais de um plano ativo:** pergunte em qual plano a sessão vai trabalhar, sugerindo o da entrada mais recente.
    - **Com um só plano ativo:** siga nele.

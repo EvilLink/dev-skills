@@ -15,8 +15,10 @@ badges do `README.md`, e registre as decisões tomadas em [references/rules/rati
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
 atualizado. Como identificar um projeto de versão anterior:
 
+- **23/12/2026, até a revisão 2:** tem o `<DOCS>progress_config.py`, e o Avanço por dia dos planos tem as colunas "Plano
+  inicial" e "Plano atual".
 - **De 18/12 a 21/12/2026:** as regras já não estão no projeto, mas, se ele tem plano, o script está
-  (`<DOCS>count_progress.py`, com o `CONFIGS` dentro), e não há `<DOCS>progress_config.py`.
+  (`<DOCS>count_progress.py`, com o `CONFIGS` dentro).
 - **Antes de 18/12/2026:** as regras estão copiadas no projeto (tem `WORKFLOW.md`, a seção 1 do `CONVENTIONS.md` é
   "Regras de código", e a versão fica no fim do `AGENTS.md`, em "Montado com o padrão de projetos").
 - **15/12/2026 sem revisão:** pode ser de antes ou de depois da mudança de estrutura desse dia; se tem o
@@ -93,7 +95,6 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     ├── CONVENTIONS.md           convenções da stack: idioma, nomes, estilo, build, testes e lançamento
     ├── BUSINESS-RULES.md        regras de negócio que valem sempre, como quem pode fazer o quê (se houver)
     ├── CUSTOM-RULES.md          regras de trabalho próprias do projeto, acima do skill (opcional; só quando houver)
-    ├── progress_config.py       o que os scripts deste skill não conseguem ver nos arquivos (opcional)
     └── plans/                   uma pasta por plano, sempre, mesmo com um plano só
         └── <PLAN>/
             ├── <PLAN>.md                dados do plano, fases e status de cada item
@@ -144,15 +145,15 @@ de o skill carregar.
 | Vários planos: IDs com prefixo, novo plano, encerrar | [rules/plans.md](references/rules/plans.md) | Com mais de um plano, ao criar um plano novo ou ao encerrar um |
 | Roadmap: versões futuras e ideias sem versão | [rules/roadmap.md](references/rules/roadmap.md) | Antes de propor uma funcionalidade nova, ao abrir ou encerrar um plano e ao lançar uma versão |
 | Contagem do avanço (de cada plano e do projeto inteiro): o que cada número quer dizer e o script | [rules/counting.md](references/rules/counting.md) | Ao atualizar o avanço ou quando o script não rodar |
-| Planilhas: a do plano e a do projeto inteiro, como criar, atualizar e preencher, e modelos | [rules/spreadsheet.md](references/rules/spreadsheet.md) | Quando o usuário pedir algo de uma planilha |
+| Planilhas: a do plano e a do projeto inteiro, o que elas têm e como criar e atualizar | [rules/spreadsheet.md](references/rules/spreadsheet.md) | Quando o usuário pedir algo de uma planilha |
 | Memória da IA | [rules/memory.md](references/rules/memory.md) | Ao guardar algo na memória da ferramenta |
 | Código | [rules/code.md](references/rules/code.md) | Antes de escrever ou revisar código |
 | Versões, como lançar uma versão e o workflow de lançamento | [rules/versions-and-release.md](references/rules/versions-and-release.md) | Ao preparar ou lançar uma versão, ou ao montar o workflow |
 
 ## Scripts
 
-Os scripts rodam **direto da pasta deste skill**: não são copiados para o projeto, e acham os planos sozinhos, pelas
-pastas de `<DOCS>plans/`. Nas regras, `<script>.py <opções>` quer dizer este comando, na raiz do projeto:
+Os scripts rodam **direto da pasta deste skill**: não são copiados para o projeto nem configurados, e acham os planos
+sozinhos, pelas pastas de `<DOCS>plans/`. Nas regras, `<script>.py <opções>` quer dizer este comando, na raiz do projeto:
 
 ```
 <PY> "<pasta deste skill>/scripts/<script>.py" --docs <DOCS> <opções>
@@ -165,7 +166,7 @@ projeto.
 |---|---|---|
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--read` | Conta o avanço do plano ou do projeto inteiro e confere. Nunca grava | Para saber o avanço ou conferir |
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--update` | Conta, grava os números no `<PLAN>-PROGRESS.md` ou no `<DOCS>PROGRESS.md` e confere. No `--plan`, passa também as pendências resolvidas para a tabela delas | No registro de cada lote (`--plan`) e no fim da sessão (`--all`) |
-| `progress_spreadsheet.py --plan <PLAN>`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano | **Só quando o usuário pedir** |
+| `progress_spreadsheet.py --plan <PLAN>` ou `--all`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano ou a do projeto inteiro | **Só quando o usuário pedir** |
 
 Regras: [references/rules/counting.md](references/rules/counting.md) e
 [references/rules/spreadsheet.md](references/rules/spreadsheet.md).
@@ -177,5 +178,5 @@ Regras: [references/rules/counting.md](references/rules/counting.md) e
 | Regras de trabalho (princípios, motivos, montagem, sessão, fluxo, registro, conduta, status, commit, branches e PR, planos, roadmap, contagem, planilha, memória, código, versões) | `references/rules/`, pela tabela de "Regras de trabalho" |
 | Criar README, CHANGELOG, AGENTS.md, CLAUDE.md, .gitignore e o modelo de PR | [references/repository.md](references/repository.md) |
 | Criar ou manter INDEX.md, ROADMAP.md, o registro geral (HISTORY.md, LOG.md, PENDING.md), ARCHITECTURE.md, CONVENTIONS.md, BUSINESS-RULES.md, CUSTOM-RULES.md e os arquivos de cada plano (plano, pendências, histórico, log e avanço), com os modelos de entrada | [references/documents.md](references/documents.md) |
-| Contar e atualizar o avanço, e criar ou atualizar a planilha de um plano | [Scripts](#scripts), acima |
+| Contar e atualizar o avanço, e criar ou atualizar uma planilha | [Scripts](#scripts), acima |
 | Atualizar um projeto já montado para a versão atual do padrão | [references/rules/setup.md](references/rules/setup.md#atualizar-um-projeto-já-montado) |

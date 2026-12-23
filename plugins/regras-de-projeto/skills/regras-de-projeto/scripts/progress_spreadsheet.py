@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""Cria e atualiza a planilha <PLAN>-PROGRESS.xlsx de um plano (padrão de projetos), só a pedido do usuário.
+"""Cria e atualiza a planilha de avanço de um plano ou do projeto inteiro (padrão de projetos), só a pedido do usuário.
 
 Roda direto da pasta do skill, sem cópia no projeto, e usa a leitura e a contagem do count_progress.py, ao lado dele.
 
-  --create   monta a planilha na pasta do plano: abas "Avanço total" e "Avanço por dia", com fórmulas, a tabela do Excel
-             tblAvancoDia, a conferência entre as abas e seis gráficos. Os números entram pelo mesmo código do --update.
-             Se a planilha já existe, para.
-  --update   põe os números na planilha que existe: reescreve os valores azuis do "Avanço total" (pela contagem do
-             <PLAN>.md) e os do "Avanço por dia" (pela tabela do <PLAN>-PROGRESS.md), acrescenta os dias que faltam e
-             estende os gráficos. Altera só essas células: formatação, gráficos, colunas e abas do usuário ficam.
+Qual planilha:
+  --plan <PLAN>  a <PLAN>-PROGRESS.xlsx, na pasta do plano, com uma linha por fase.
+  --all          a docs/PROGRESS.xlsx, do projeto inteiro, com uma linha por plano.
+
+O que fazer:
+  --create   monta a planilha: abas "Avanço total" e "Avanço por dia", com fórmulas, a tabela do Excel tblAvancoDia, a
+             conferência entre as abas e seis gráficos. Os números entram pelo mesmo código do --update. Se a planilha já
+             existe, para.
+  --update   põe os números na planilha que existe: reescreve os valores azuis do "Avanço total" (pela contagem dos itens)
+             e os do "Avanço por dia" (pela tabela do PROGRESS.md dela), acrescenta os dias que faltam e estende os
+             gráficos. Altera só essas células: formatação, gráficos, colunas e abas do usuário ficam.
 
 Para, sem gravar nada, quando:
-- a contagem do plano não bate com a última linha do "Avanço por dia" do <PLAN>-PROGRESS.md;
-- a tabela "Avanço por dia" do <PLAN>-PROGRESS.md ainda é do formato antigo;
-- a planilha está aberta no Excel, ou não é a do modelo (falta uma aba, a tabela, uma coluna ou uma fase do plano).
+- a contagem não bate com a última linha do "Avanço por dia" do PROGRESS.md, ou ele não segue o modelo;
+- a planilha está aberta no Excel, ou não é a do modelo (falta uma aba, a tabela, uma coluna, uma fase ou um plano).
 
 Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
     python <pasta do skill>/scripts/progress_spreadsheet.py --create --plan REPORTS
     python <pasta do skill>/scripts/progress_spreadsheet.py --create --plan REPORTS --title "Relatórios v4.1.0"
-    python <pasta do skill>/scripts/progress_spreadsheet.py --update --plan REPORTS --docs outra/pasta
+    python <pasta do skill>/scripts/progress_spreadsheet.py --update --all --docs outra/pasta
 """
 import argparse
 import datetime
@@ -27,6 +31,7 @@ import posixpath
 import re
 import sys
 import zipfile
+from collections import namedtuple
 from pathlib import Path
 from xml.dom import minidom
 from xml.sax.saxutils import escape
@@ -318,7 +323,7 @@ CHECK_LABEL = "Total = linha do dia"
 
 
 def total_formulas(rows, total, cols, date_cell, check_cell):
-    """{célula: fórmula}: rows = linhas das fases, total = linha do Total, cols = {título: letra da coluna}."""
+    """{célula: fórmula}: rows = linhas das fases ou dos planos, total = linha do Total, cols = {título: letra da coluna}."""
     items, share, done, cancelled = (cols[n] for n in ("Itens", "% resolvido", "Feitos", "Cancelados"))
     counts = [cols[name] for name in SITUATIONS]
     found = {}
@@ -332,9 +337,9 @@ def total_formulas(rows, total, cols, date_cell, check_cell):
     return found
 
 
-def build_total(styles, title, plan, phases):
-    """Aba sem os números; phases = nomes das fases. Devolve (aba, gráficos, desenho)."""
-    s, last, total = Sheet(), FIRST + len(phases) - 1, FIRST + len(phases)
+def build_total(styles, kind, title, source, rows):
+    """Aba sem os números; source = de onde eles vêm, rows = nomes das fases ou dos planos. Devolve (aba, gráficos, desenho)."""
+    s, last, total = Sheet(), FIRST + len(rows) - 1, FIRST + len(rows)
     check, rules = total + 3, total + 5
     base, note = styles.xf(), styles.xf(color=NOTE, italic=True)
     heading = dict(color=WHITE, bold=True, fill=NAVY)
@@ -342,16 +347,16 @@ def build_total(styles, title, plan, phases):
     formulas = total_formulas(range(FIRST, total), total, cols, "$C$4", f"C{check}")
 
     s.put("B", 2, styles.xf(color=NAVY, bold=True, size=16), f"{title} — {TOTAL}")
-    s.put("B", 3, note, f"Retrato do plano por fase. Os valores em azul vêm do {plan}.md, pelo --update ou digitados; o resto é "
-                        "calculado.")
+    s.put("B", 3, note, f"Retrato do {kind.whole.lower()} por {kind.row.lower()}. Os valores em azul vêm {source}, pelo "
+                        "--update ou digitados; o resto é calculado.")
     s.put("B", 4, styles.xf(bold=True), "Atualizado em")
     s.put("C", 4, styles.xf(F_DATE, INPUT, align=CENTER))
-    s.put("B", 6, styles.xf(align=HEADER.replace("center", "left", 1), **heading), "Fase")
+    s.put("B", 6, styles.xf(align=HEADER.replace("center", "left", 1), **heading), kind.row)
     for name, col in cols.items():
         s.put(col, 6, styles.xf(align=HEADER, **heading), name)
 
     line = ("thin", "D9D9D9")
-    for i, name in enumerate(phases):
+    for i, name in enumerate(rows):
         r = FIRST + i
         border = {} if i == 0 else {"top": line}
         if r == last:
@@ -383,19 +388,20 @@ def build_total(styles, title, plan, phases):
                    f'operator="notContains" text="OK"><formula>ISERROR(SEARCH("OK",C{check}))</formula></cfRule>'
                    f'<cfRule type="containsText" dxfId="{green}" priority="2" operator="containsText" text="OK">'
                    f'<formula>NOT(ISERROR(SEARCH("OK",C{check})))</formula></cfRule></conditionalFormatting>')
-    longest = min(50, max(32, *(len(name) + 1 for name in phases)))  # a coluna B se ajusta ao nome das fases
+    longest = min(50, max(32, *(len(name) + 1 for name in rows)))  # a coluna B se ajusta aos nomes
     xml = s.xml([2.21875, longest] + [14.44140625] * 8, base, [f"B{rules}:I{rules}"], conditional, selected=True)
 
-    names, count = reference(TOTAL, "B", len(phases)), len(phases)
+    names, count = reference(TOTAL, "B", len(rows)), len(rows)
     status = "".join(series(k, name, color, names, reference(TOTAL, cols[name], count, F_INT), stacked=True)
                      for k, (name, color) in enumerate(SITUATIONS.items()))
     resolved = series(0, "% resolvido", NAVY, names, reference(TOTAL, "I", count, F_PCT),
                       labels=data_labels(NAVY, "0%", bold=False))
-    charts = [chart("Status dos itens por fase", bars(status, "bar", "stacked", 150, 100), horizontal=True, minimum=None),
-              chart("% resolvido por fase", bars(resolved, "bar", "clustered", 60), horizontal=True, value_fmt="0%",
+    by = kind.row.lower()
+    charts = [chart(f"Status dos itens por {by}", bars(status, "bar", "stacked", 150, 100), horizontal=True, minimum=None),
+              chart(f"% resolvido por {by}", bars(resolved, "bar", "clustered", 60), horizontal=True, value_fmt="0%",
                     maximum=1.1, unit=0.2, legend=False)]
-    return xml, charts, drawing(rules + 1, 19, [("chtStatusFase", (1, 0), (5, 100000)),
-                                                ("chtPctFase", (5, 300000), (9, 400000))])
+    return xml, charts, drawing(rules + 1, 19, [(f"chtStatus{kind.row}", (1, 0), (5, 100000)),
+                                                (f"chtPct{kind.row}", (5, 300000), (9, 400000))])
 
 
 # ----------------------------------------------------------------------- aba "Avanço por dia"
@@ -404,44 +410,65 @@ def change(column, times=""):
     return f'IF(ROW()=ROW({TABLE}[#Headers])+1,"—",(@[{column}]-N(^[{column}])){times})'
 
 
-# (coluna, largura, título, formato, negrito, fórmula). Sem fórmula, é valor digitado (azul). Nas fórmulas, @[Coluna] é
-# a coluna na mesma linha da tabela, e ^[Coluna], a célula dela na linha de cima.
-DAILY_TABLE = [
-    ("B", 12.5546875, "Data", F_DATE, False, None),
-    ("C", 10.5, "Feitos", F_INT, False, None),
-    ("D", 11, "Δ feitos", F_DIFF, False, "@[Feitos]-N(^[Feitos])"),  # no primeiro dia, todos: foram feitos nele
-    ("E", 10.5, "Pendentes", F_INT, False, None),
-    ("F", 11.5, "Δ pendentes", F_DIFF, False, change("Pendentes")),
-    ("G", 10.5, "Bloqueados", F_INT, False, None),
-    ("H", 12.5, "Δ bloqueados", F_DIFF, False, change("Bloqueados")),
-    ("I", 10.5, "Adiados", F_INT, False, None),
-    ("J", 11, "Δ adiados", F_DIFF, False, change("Adiados")),
-    ("K", 10.5, "Cancelados", F_INT, False, None),
-    ("L", 12.5, "Δ cancelados", F_DIFF, False, change("Cancelados")),
-    ("M", 9, "Total", F_INT, True, "+".join(f"@[{name}]" for name in SITUATIONS)),
-    ("N", 9.5, "Δ total", F_DIFF, False, change("Total")),
-    ("O", 10.5, "Em aberto", F_INT, True, "@[Pendentes]+@[Bloqueados]"),
-    ("P", 11.5, "Δ em aberto", F_DIFF, False, change("Em aberto")),
-    ("Q", 12, "% resolvido", F_PCT, True, "(@[Feitos]+@[Cancelados])/@[Total]"),
-    ("R", 11, "Δ %", F_PP, False, change("% resolvido", "*100")),
-    ("S", 9, "Fases prontas", F_INT, False, None),
-    ("T", 7, "Fases", F_INT, False, None),
-    ("U", 8.5, "% fases", F_PCT, False, "IF(@[Fases]>0,@[Fases prontas]/@[Fases],NA())"),  # sem o dado, fora do gráfico
+def daily_columns(done, own):
+    """As colunas da tabela: (coluna, largura, título, formato, negrito, fórmula); done = a fórmula do "Δ feitos", own = as
+    colunas próprias da planilha. Sem fórmula, é valor digitado (azul). Nas fórmulas, @[Coluna] é a coluna na mesma linha da
+    tabela, e ^[Coluna], a célula dela na linha de cima."""
+    return [
+        ("B", 12.5546875, "Data", F_DATE, False, None),
+        ("C", 10.5, "Feitos", F_INT, False, None),
+        ("D", 11, "Δ feitos", F_DIFF, False, done),
+        ("E", 10.5, "Pendentes", F_INT, False, None),
+        ("F", 11.5, "Δ pendentes", F_DIFF, False, change("Pendentes")),
+        ("G", 10.5, "Bloqueados", F_INT, False, None),
+        ("H", 12.5, "Δ bloqueados", F_DIFF, False, change("Bloqueados")),
+        ("I", 10.5, "Adiados", F_INT, False, None),
+        ("J", 11, "Δ adiados", F_DIFF, False, change("Adiados")),
+        ("K", 10.5, "Cancelados", F_INT, False, None),
+        ("L", 12.5, "Δ cancelados", F_DIFF, False, change("Cancelados")),
+        ("M", 9, "Total", F_INT, True, "+".join(f"@[{name}]" for name in SITUATIONS)),
+        ("N", 9.5, "Δ total", F_DIFF, False, change("Total")),
+        ("O", 10.5, "Em aberto", F_INT, True, "@[Pendentes]+@[Bloqueados]"),
+        ("P", 11.5, "Δ em aberto", F_DIFF, False, change("Em aberto")),
+        ("Q", 12, "% resolvido", F_PCT, True, "(@[Feitos]+@[Cancelados])/@[Total]"),
+        ("R", 11, "Δ %", F_PP, False, change("% resolvido", "*100")),
+        ("S", 9, "Fases prontas", F_INT, False, None),
+        ("T", 7, "Fases", F_INT, False, None),
+        ("U", 8.5, "% fases", F_PCT, False, "IF(@[Fases]>0,@[Fases prontas]/@[Fases],NA())"),  # sem o dado, fora do gráfico
+    ] + own
+
+
+# O que muda entre a planilha de um plano e a do projeto: row = o que é cada linha do "Avanço total"; key = como achar essa
+# linha pelo nome; whole = o conjunto delas; daily = as colunas do "Avanço por dia"; note = o que são as colunas próprias.
+# No primeiro dia de um plano, os feitos são todos daquele dia; os do projeto podem ser de antes.
+Kind = namedtuple("Kind", "row key whole daily note")
+PLAN = Kind("Fase", r"F\d+\b", "Plano", daily_columns("@[Feitos]-N(^[Feitos])", [
     ("V", 11, "Pendências resolvidas", F_INT, False, None),
     ("W", 11, "Pendências", F_INT, False, None),
     ("X", 11.5, "% pendências", F_PCT, False, "IFERROR(@[Pendências resolvidas]/@[Pendências],0)"),
     ("Y", 9.5, "Revisões", F_INT, False, None),
-]
+]), "as pendências são as do plano, se ele tiver a lista")
+PROJECT = Kind("Plano", r"[A-Z][A-Z0-9_-]*$", "Projeto", daily_columns(change("Feitos"), [
+    ("V", 12.5, "Pendências gerais", F_INT, False, None),
+    ("W", 12.5, "Pontos em aberto", F_INT, False, None),
+    ("X", 12, "Revisões", F_INT, False, None),
+]), "as pendências gerais e os pontos em aberto são os que restam no PENDING.md")
+# No PROGRESS.md, "5/9" é uma coluna; na planilha, são duas.
+PAIRS = {"Fases prontas": ("Fases prontas", "Fases"), "Pendências": ("Pendências resolvidas", "Pendências")}
 
 
-def daily_formula(formula, row, cols=None):
-    """Fórmula da linha `row`; cols = {título: letra da coluna}, se não forem as do modelo."""
-    cols = cols or {name: col for col, _width, name, *_ in DAILY_TABLE}
+def typed_columns(kind):
+    """Os títulos das colunas digitadas do "Avanço por dia"."""
+    return [name for _col, _width, name, _fmt, _bold, formula in kind.daily if not formula]
+
+
+def daily_formula(formula, row, cols):
+    """Fórmula da linha `row`; cols = {título: letra da coluna}."""
     formula = re.sub(r"\^\[([^\]]+)\]", lambda m: f"{cols[m.group(1)]}{row - 1}", formula)
     return re.sub(r"@\[([^\]]+)\]", lambda m: f"{TABLE}[[#This Row],[{m.group(1)}]]", formula)
 
 
-def daily_values(day, before):
+def daily_values(kind, day, before):
     """{título: valor} de uma linha da tabela; day = item do read_days, before = o do dia anterior (ou None)."""
     now, old = ({**d, "Total": sum(d[name] for name in SITUATIONS), "Em aberto": d["Pendentes"] + d["Bloqueados"]}
                 if d else None for d in (day, before))
@@ -451,21 +478,24 @@ def daily_values(day, before):
     values = {**now, "Data": serial(day["Data"]), "% resolvido": share(now),
               "Δ %": (share(now) - share(old)) * 100 if old else "—",
               "% fases": ratio(day["Fases prontas"], day["Fases"]) if day["Fases"] else "#N/A",
-              "% pendências": ratio(day["Pendências resolvidas"], day["Pendências"])}
+              "% pendências": ratio(day.get("Pendências resolvidas"), day.get("Pendências"))}
     for name in (*SITUATIONS, "Total", "Em aberto"):
-        values[f"Δ {name.lower()}"] = now[name] - old[name] if old else now[name] if name == "Feitos" else "—"
+        first = now[name] if name == "Feitos" and kind is PLAN else "—"
+        values[f"Δ {name.lower()}"] = now[name] - old[name] if old else first
     return values
 
 
-def build_daily(styles, title, plan):
-    """Aba sem os números, com uma linha em branco na tabela. Devolve (aba, tabela, gráficos, desenho)."""
-    s = Sheet()
-    base, note = styles.xf(), styles.xf(color=NOTE, italic=True)
+def build_daily(styles, kind, title, progress):
+    """Aba sem os números, com uma linha em branco na tabela; progress = nome do PROGRESS.md. Devolve (aba, tabela, gráficos,
+    desenho)."""
+    s, letters = Sheet(), {name: col for col, _width, name, *_ in kind.daily}
+    base, note, last = styles.xf(), styles.xf(color=NOTE, italic=True), kind.daily[-1][0]
 
     s.put("B", 2, styles.xf(color=NAVY, bold=True, size=16), f"{title} — {DAILY}")
-    s.put("B", 3, note, f"Uma linha por dia de trabalho. Os valores em azul vêm do {plan}-PROGRESS.md, pelo --update ou "
+    s.put("B", 3, note, f"Uma linha por dia de trabalho. Os valores em azul vêm do {progress}, pelo --update ou "
                         "digitados; o resto é calculado.")
-    for cols, text in (("CDEFGHIJKL", "Situação dos itens"), ("MNOPQR", "Plano todo"), ("STUVWXY", "Outros dados")):
+    others = "".join(col for col in letters.values() if col >= "S")
+    for cols, text in (("CDEFGHIJKL", "Situação dos itens"), ("MNOPQR", f"{kind.whole} todo"), (others, "Outros dados")):
         for col in cols:
             border = {side: ("thick", WHITE) for side, edge in (("left", cols[0]), ("right", cols[-1])) if col == edge}
             s.put(col, 5, styles.xf(color=NAVY, bold=True, fill="D9E1F2", border=border, align=CENTER),
@@ -477,8 +507,8 @@ def build_daily(styles, title, plan):
                             f'</font><fill><patternFill patternType="solid"><bgColor rgb="FF{NAVY}"/></patternFill></fill>'
                             f"<alignment {HEADER}/>")
     columns = ""
-    for i, (col, _width, name, fmt, bold, formula) in enumerate(DAILY_TABLE, 1):
-        color, filled = (NOTE if name[0] == "Δ" else BLACK, daily_formula(formula, FIRST)) if formula else (INPUT, None)
+    for i, (col, _width, name, fmt, bold, formula) in enumerate(kind.daily, 1):
+        color, filled = (NOTE if name[0] == "Δ" else BLACK, daily_formula(formula, FIRST, letters)) if formula else (INPUT, None)
         s.put(col, 6, header_style, name)
         s.put(col, FIRST, styles.xf(fmt, color, bold, align=CENTER), formula=filled)
         columns += f'<tableColumn id="{i}" name="{attr(name)}" dataDxfId="{styles.column_dxf(fmt, color, bold)}"'
@@ -488,21 +518,22 @@ def build_daily(styles, title, plan):
                                 "colunas em azul; as demais se calculam sozinhas.")
     s.put("B", FIRST + 2, note, "Δ = variação em relação à linha de cima, vazia quando nada mudou. Total = soma das cinco situações. "
                                 "Em aberto = Pendentes + Bloqueados. % resolvido = (Feitos + Cancelados) ÷ Total.")
-    s.put("B", FIRST + 3, note, "Outros dados: fase pronta tem todos os itens resolvidos; as pendências são as do plano, se ele "
-                                "tiver a lista; revisões são as entradas do dia no HISTORY marcadas com (revisão).")
+    s.put("B", FIRST + 3, note, f"Outros dados: fase pronta tem todos os itens resolvidos; {kind.note}; revisões são as entradas do "
+                                "dia no HISTORY marcadas com (revisão).")
     hidden_error = styles.dxf(f'<font><color rgb="FF{WHITE}"/></font>')
     conditional = (f'<conditionalFormatting sqref="U{FIRST}:U{FIRST}"><cfRule type="containsErrors" dxfId="{hidden_error}" '
                    f'priority="1"><formula>ISERROR(U{FIRST})</formula></cfRule></conditionalFormatting>')
-    xml = s.xml([2.21875] + [width for _col, width, *_ in DAILY_TABLE], base, ["C5:L5", "M5:R5", "S5:Y5"], conditional, table=True)
+    xml = s.xml([2.21875] + [width for _col, width, *_ in kind.daily], base, ["C5:L5", "M5:R5", f"S5:{last}5"], conditional,
+                table=True)
 
-    area = f"B6:Y{FIRST}"
-    hidden = "".join(f'<filterColumn colId="{i}" hiddenButton="1"/>' for i in range(len(DAILY_TABLE)))
+    area = f"B6:{last}{FIRST}"
+    hidden = "".join(f'<filterColumn colId="{i}" hiddenButton="1"/>' for i in range(len(kind.daily)))
     table = (f'{HEAD}<table xmlns="{MAIN_NS}" id="1" name="{TABLE}" displayName="{TABLE}" ref="{area}" totalsRowShown="0" '
              f'headerRowDxfId="{header_dxf}"><autoFilter ref="{area}">{hidden}</autoFilter>'
-             f'<tableColumns count="{len(DAILY_TABLE)}">{columns}</tableColumns><tableStyleInfo name="TableStyleLight9" '
+             f'<tableColumns count="{len(kind.daily)}">{columns}</tableColumns><tableStyleInfo name="TableStyleLight9" '
              'showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>')
 
-    letters, dates = {name: col for col, _width, name, *_ in DAILY_TABLE}, reference(DAILY, "B", 1, "m/d/yyyy")
+    dates = reference(DAILY, "B", 1, "m/d/yyyy")
 
     def column(name, fmt=F_INT):
         return reference(DAILY, letters[name], 1, fmt)
@@ -524,7 +555,7 @@ def build_daily(styles, title, plan):
               chart("Feitos, novos e revisões por dia", bars(pace, "col", "clustered", 60, 0), category_fmt="dd/mm")]
     return xml, table, charts, drawing(FIRST + 4, 20, [
         ("chtEvolucaoPct", (1, 0), (6, 400000)), ("chtEmAberto", (6, 550000), (12, 200000)),
-        ("chtStatusDia", (12, 350000), (18, 300000)), ("chtRitmoDiario", (18, 450000), (25, 0))])
+        ("chtStatusDia", (12, 350000), (18, 300000)), ("chtRitmoDiario", (18, 450000), (len(kind.daily) + 1, 0))])
 
 
 # ------------------------------------------------------------------------------------- arquivo
@@ -534,11 +565,11 @@ def relationships(*targets):
     return f'{HEAD}<Relationships xmlns="{PACKAGE_NS}/relationships">{links}</Relationships>'
 
 
-def skeleton(title, plan, phases):
+def skeleton(kind, title, source, progress, rows):
     """{caminho dentro do .xlsx: conteúdo} de uma planilha nova, com as fórmulas e os gráficos, sem os números."""
     styles = Styles()
-    total_xml, total_charts, total_drawing = build_total(styles, title, plan, phases)
-    daily_xml, table, daily_charts, daily_drawing = build_daily(styles, title, plan)
+    total_xml, total_charts, total_drawing = build_total(styles, kind, title, source, rows)
+    daily_xml, table, daily_charts, daily_drawing = build_daily(styles, kind, title, progress)
     numbers = range(1, len(total_charts + daily_charts) + 1)  # os gráficos da primeira aba vêm primeiro
     typed = {  # caminho: (tipo de conteúdo, conteúdo)
         "xl/workbook.xml": ("spreadsheetml.sheet.main", (
@@ -964,17 +995,17 @@ def refresh_charts(package, grids):
                         set_text(add(point, "v"), str(value))
 
 
-def update_daily(package, name, path, table_path, days):
+def update_daily(package, kind, name, path, table_path, days):
     """Aba "Avanço por dia". Devolve (Grid, {célula: (fórmula, valor)}, dias acrescentados, dias corrigidos)."""
     table, grid = package.dom(table_path).documentElement, Grid(package, path)
     start, end = (split(ref) for ref in table.getAttribute("ref").split(":"))
     first, last = start[3] + 1, end[3] - int(table.getAttribute("totalsRowCount") or 0)
     cols = {c.getAttribute("name"): letters_of(start[1] + i) for i, c in enumerate(nodes(table, "tableColumn"))}
-    typed = [column for _col, _width, column, _fmt, _bold, formula in DAILY_TABLE if not formula and column in cols]
+    typed = [column for column in typed_columns(kind) if column in cols]
     missing = [c for c in ("Data", *SITUATIONS) if c not in cols]  # as de "Outros dados", o usuário pode apagar
     if missing:
-        stop(f"a tabela {TABLE} não tem a coluna '{', '.join(missing)}'. Se a planilha é do formato antigo, renomeie-a e crie "
-             "outra com o --create: os dias voltam todos, do PROGRESS.md.")
+        stop(f"a tabela {TABLE} não tem a coluna '{', '.join(missing)}'. Ponha-a de volta ou, se a planilha não é a deste "
+             "modelo, renomeie-a e crie outra com o --create: os dias voltam todos, do PROGRESS.md.")
 
     rows, blank = {}, []  # {data: linha}; linhas em branco no fim da tabela
     for r in range(first, last + 1):
@@ -1007,9 +1038,9 @@ def update_daily(package, name, path, table_path, days):
     known, fixed = {}, 0
     for i, day in enumerate(days):
         date = serial(day["Data"])
-        values = daily_values(day, days[i - 1] if i else None)
+        values = daily_values(kind, day, days[i - 1] if i else None)
         changed = [grid.put(f"{cols[c]}{rows[date]}", values[c]) for c in typed]
-        for _col, _width, column, _fmt, _bold, formula in DAILY_TABLE:
+        for _col, _width, column, _fmt, _bold, formula in kind.daily:
             if formula and column in cols:
                 ref, formula = f"{cols[column]}{rows[date]}", daily_formula(formula, rows[date], cols)
                 changed.append(grid.repair(ref, formula))
@@ -1018,12 +1049,12 @@ def update_daily(package, name, path, table_path, days):
     return grid, known, len(new), fixed
 
 
-def update_total(package, path, phases, date):
-    """Aba "Avanço total"; phases = [(nome, {situação: quantidade})]. Devolve (Grid, fórmulas, se mudou)."""
+def update_total(package, kind, path, lines, date):
+    """Aba "Avanço total"; lines = [(nome da fase ou do plano, {situação: quantidade})]. Devolve (Grid, fórmulas, se mudou)."""
     grid = Grid(package, path)
-    header, label, check = grid.find("Fase"), grid.find("Atualizado em"), grid.find(CHECK_LABEL)
+    header, label, check = grid.find(kind.row), grid.find("Atualizado em"), grid.find(CHECK_LABEL)
     if not header or not label:
-        stop(f"a aba '{TOTAL}' não tem a célula '{'Atualizado em' if header else 'Fase'}' do modelo.")
+        stop(f"a aba '{TOTAL}' não tem a célula '{'Atualizado em' if header else kind.row}' do modelo.")
     cols = {}
     for ref in grid.cells:
         if split(ref)[3] == header[1] and isinstance(grid.value(ref), str):
@@ -1033,29 +1064,29 @@ def update_total(package, path, phases, date):
     if missing:
         stop(f"a aba '{TOTAL}' não tem a coluna '{', '.join(missing)}'.")
 
-    rows, total = {}, header[1] + 1  # {fase: linha}
+    rows, total = {}, header[1] + 1  # {ID da fase ou nome do plano: linha}
     while grid.value(f"{header[0]}{total}") != "Total":
-        m = re.match(r"F\d+\b", str(grid.value(f"{header[0]}{total}") or ""))
+        m = re.match(kind.key, str(grid.value(f"{header[0]}{total}") or "").strip())
         if m:
             rows[m.group(0)] = total
         total += 1
         if total > max(grid.rows):
-            stop(f"a aba '{TOTAL}' não tem a linha 'Total' depois das fases.")
-    wanted = {name.split(" ")[0]: [amounts[c] for c in typed] for name, amounts in phases}
+            stop(f"a aba '{TOTAL}' não tem a linha 'Total' embaixo das outras.")
+    wanted = {name.split(" ")[0]: [amounts[c] for c in typed] for name, amounts in lines}
     if set(rows) != set(wanted):
         added, removed = sorted(set(wanted) - set(rows)), sorted(set(rows) - set(wanted))
-        stop(f"as fases da aba '{TOTAL}' não são as do plano (" + "; ".join(
+        stop(f"as linhas da aba '{TOTAL}' não são as do {kind.whole.lower()} (" + "; ".join(
             f"{what}: {', '.join(ids)}" for what, ids in (("falta", added), ("sobra", removed)) if ids)
-            + "). Ajuste as linhas pelo Excel, como diz references/rules/spreadsheet.md ('Fase nova'), e rode de novo.")
+            + "). Ajuste-as pelo Excel, como diz references/rules/spreadsheet.md ('Fase ou plano novo'), e rode de novo.")
 
     def right_of(place):
         return letters_of(split(f"{place[0]}1")[1] + 1)
     date_cell = f"{right_of(label)}{label[1]}"
     changed = [grid.put(date_cell, serial(date))]
     values = {}
-    for phase, counts in wanted.items():
-        changed += [grid.put(f"{cols[c]}{rows[phase]}", v) for c, v in zip(typed, counts)]
-        values[rows[phase]] = counts
+    for line, counts in wanted.items():
+        changed += [grid.put(f"{cols[c]}{rows[line]}", v) for c, v in zip(typed, counts)]
+        values[rows[line]] = counts
     values[total] = [sum(counts) for counts in zip(*wanted.values())]
 
     known = {}
@@ -1071,15 +1102,15 @@ def update_total(package, path, phases, date):
     return grid, known, any(changed)
 
 
-def update(package, phases, days):
+def update(package, kind, lines, days):
     """Põe os números na planilha. Devolve (dias acrescentados, dias corrigidos, se o "Avanço total" mudou)."""
     sheets = package.sheets()
-    daily = next(((name, path, target) for name, path in sheets.items() for kind, target in package.rels(path).values()
-                  if kind == "table" and package.dom(target).documentElement.getAttribute("displayName") == TABLE), None)
+    daily = next(((name, path, target) for name, path in sheets.items() for link, target in package.rels(path).values()
+                  if link == "table" and package.dom(target).documentElement.getAttribute("displayName") == TABLE), None)
     if TOTAL not in sheets or not daily:
         stop(f"a planilha não tem {f'a tabela {TABLE}' if TOTAL in sheets else f'a aba {TOTAL!r}'} do modelo.")
-    grid, known, added, fixed = update_daily(package, *daily, days)
-    total_grid, total_known, changed = update_total(package, sheets[TOTAL], phases, days[-1]["Data"])
+    grid, known, added, fixed = update_daily(package, kind, *daily, days)
+    total_grid, total_known, changed = update_total(package, kind, sheets[TOTAL], lines, days[-1]["Data"])
     grid.refresh(known)
     total_grid.refresh(total_known)
     refresh_charts(package, {daily[0]: grid, TOTAL: total_grid})
@@ -1088,24 +1119,22 @@ def update(package, phases, days):
 
 
 # ------------------------------------------------------------------------------------- leitura
-def read_days(progress, name):
-    """[{título: valor}] do "Avanço por dia", por data, com as colunas digitadas da aba. O dado que falta ("—") vira None."""
-    header, table = cp.daily_table(progress)
+def read_days(path, kind):
+    """[{título: valor}] do "Avanço por dia" de um PROGRESS.md, por data, com as colunas digitadas da aba. O dado que falta
+    ("—") vira None."""
+    header, table = cp.read_daily(path)
     if not table:
-        stop(f"a tabela 'Avanço por dia' do {name} não existe ou não tem linhas. Rode antes o count_progress.py --update.")
-    missing = [c for c in SITUATIONS if c not in header]
-    if missing:
-        stop(f"a tabela 'Avanço por dia' do {name} não tem a coluna {', '.join(missing)}. Se ela é do formato antigo, converta-a "
-             "antes, como diz references/rules/setup.md ('Atualizar um projeto já montado').")
-    days = []
+        stop(f"a tabela 'Avanço por dia' do {path.name} não tem linhas. Rode antes o count_progress.py com --update.")
+    days, typed = [], typed_columns(kind)
     for date in sorted(table):
         row = dict(zip(header, table[date]))
-        day = {"Data": date, **{c: cp.number(row.get(c)) for c in (*SITUATIONS, "Revisões")}}
-        day["Fases prontas"], day["Fases"] = cp.pair(row.get("Fases prontas")) or (None, None)
-        day["Pendências resolvidas"], day["Pendências"] = cp.pair(row.get("Pendências")) or (None, None)
+        day = {**{c: cp.number(row.get(c)) for c in typed}, "Data": date}
+        for column, both in PAIRS.items():
+            if both[0] in typed:
+                day.update(zip(both, cp.pair(row.get(column)) or (None, None)))
         if None in [day[c] for c in SITUATIONS]:
-            stop(f"não consegui ler a linha de {shown(date)} da tabela 'Avanço por dia' do {name} (esperado um número em cada "
-                 "situação, como '95 (+2)').")
+            stop(f"não consegui ler a linha de {shown(date)} da tabela 'Avanço por dia' do {path.name} (esperado um número em "
+                 "cada situação, como '95 (+2)').")
         days.append(day)
     return days
 
@@ -1117,21 +1146,27 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = ap.add_mutually_exclusive_group(required=True)
     action.add_argument("--create", action="store_true", help="cria a planilha, já com os números")
-    action.add_argument("--update", action="store_true", help="põe os números do plano na planilha que já existe")
-    ap.add_argument("--plan", help="prefixo do plano (dispensável com um plano só)")
-    ap.add_argument("--title", help="com --create: título das abas (padrão: o do <PLAN>-PROGRESS.md, sem o ': avanço')")
+    action.add_argument("--update", action="store_true", help="põe os números de hoje na planilha que já existe")
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--plan", help="prefixo do plano (dispensável com um plano só)")
+    which.add_argument("--all", action="store_true", help="a planilha do projeto inteiro, com uma linha por plano")
+    ap.add_argument("--title", help="com --create: título das abas (padrão: o do <PLAN>-PROGRESS.md, sem o ': avanço', ou, "
+                                    "com --all, o nome da pasta do projeto)")
     ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
     a = ap.parse_args()
     if a.title and a.update:
         ap.error("o --title só vale com o --create")
     docs = Path(a.docs).resolve()
-    cp.load_config(docs)
-    if a.plan is None and len(cp.CONFIGS) != 1:
-        sys.exit(f"O projeto tem {len(cp.CONFIGS)} planos: diga o da planilha com --plan ({', '.join(cp.CONFIGS)}).")
-    plan = a.plan or next(iter(cp.CONFIGS))
-    cp.use_plan(plan)
+    if a.all:
+        kind, progress, source = PROJECT, docs / "PROGRESS.md", "da contagem de cada plano"
+        lines = [(plan, cp.add_up(table.values())) for plan, table in cp.project_plans(docs)[0].items()]
+    else:
+        plan = cp.choose_plan(docs, a.plan)
+        kind, progress, source = PLAN, cp.plan_path(docs, plan, "-PROGRESS.md"), f"do {plan}.md"
+        phases, items = cp.read_plan(cp.plan_path(docs, plan, ".md"))
+        lines = [(phases[f].replace("`", ""), amounts) for f, amounts in cp.situations(phases, items).items()]
 
-    target = cp.plan_dir(docs) / f"{plan}-PROGRESS.xlsx"
+    target = progress.with_suffix(".xlsx")
     if a.create and target.exists():
         stop(f"{target} já existe. Para pôr nela os números de hoje, use o --update.")
     if a.update and not target.exists():
@@ -1140,23 +1175,17 @@ def main():
         stop(f"{target.name} parece estar aberta no Excel. Feche-a e rode de novo (se já está fechada, apague o arquivo "
              f"'~${target.name}', que o Excel deixou para trás).")
 
-    phases, items = cp.read_plan(cp.plan_file(docs, f"{plan}.md"))
-    progress = cp.plan_file(docs, f"{plan}-PROGRESS.md")
-    days, table = read_days(progress, f"{plan}-PROGRESS.md"), cp.situations(phases, items)
-    date, counted = days[-1]["Data"], cp.whole_plan(table)
+    days, counted = read_days(progress, kind), cp.add_up(amounts for _name, amounts in lines)
+    date = days[-1]["Data"]
     differs = [f"{s} {days[-1][s]} × {counted[s]}" for s in SITUATIONS if days[-1][s] != counted[s]]
     if differs:
-        stop(f"a linha de {shown(date)} do {plan}-PROGRESS.md não bate com a contagem ({', '.join(differs)}). Rode antes o "
-             "count_progress.py --update.")
-    by_phase = []
-    for f, amounts in table.items():
-        name = cp.PHASE_NAMES.get(f, phases[f]).replace("`", "")  # a linha da fase é achada pelo ID, no começo do nome
-        by_phase.append((name if re.match(rf"{f}\b", name) else f"{f} — {name}", amounts))
+        stop(f"a linha de {shown(date)} do {progress.name} não bate com a contagem ({', '.join(differs)}). Rode antes o "
+             "count_progress.py com --update.")
 
     if a.create:
-        heading = re.search(r"^# (.+?)(?:: avanço)?\s*$", progress, re.M)
-        title = a.title or (heading.group(1) if heading else plan)
-        parts = skeleton(title, plan, [name for name, _amounts in by_phase])
+        heading = re.search(r"^# (.+?)(?:: avanço)?\s*$", progress.read_text(encoding="utf-8"), re.M)
+        title = a.title or (docs.parent.name if a.all else heading.group(1) if heading else plan)
+        parts = skeleton(kind, title, source, progress.name, [name for name, _amounts in lines])
         package = Package({path: xml.encode("utf-8") for path, xml in parts.items()})
     else:
         try:
@@ -1164,13 +1193,14 @@ def main():
                 package = Package({name: z.read(name) for name in z.namelist()})
         except (zipfile.BadZipFile, PermissionError) as error:
             stop(f"não consegui abrir {target} ({error}).")
-    added, fixed, changed = update(package, by_phase, days)
+    added, fixed, changed = update(package, kind, lines, days)
     if a.update and not (added or fixed or changed):
         print(f"JÁ ESTAVA ATUALIZADA: {target}")
         return 0
     package.write(target)
     print(f"{'CRIADA' if a.create else 'ATUALIZADA'}: {target}")
-    print(f"  {len(by_phase)} fases, {len(days)} dias, {cp.resolved(counted)}/{len(items)} resolvidos em {shown(date)}"
+    print(f"  {len(lines)} {kind.row.lower()}s, {len(days)} dias, {cp.resolved(counted)}/{sum(counted.values())} resolvidos em "
+          f"{shown(date)}"
           + (f"; {added} dia(s) acrescentado(s) e {fixed} corrigido(s)." if a.update else "."))
     return 0
 
