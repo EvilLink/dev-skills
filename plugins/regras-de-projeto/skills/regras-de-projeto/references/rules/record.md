@@ -38,29 +38,28 @@ quando nenhum item foi resolvido (parte de um item, revisão), para conferir.
 - [ ] Módulo A: quando **todos** os itens que citam uma pendência `Pxx` estiverem `Feito` ou `Cancelado`,
       copie o texto da linha para a entrada do histórico e só então remova a linha da tabela de Pendências do
       `<PLAN>-PENDING.md`.
-- [ ] `<PLAN>-PROGRESS.md`: reescreva o Avanço total e acrescente ou atualize a linha do dia (o script sugere a
-      linha pronta).
 - [ ] Item criado nesta implementação: o ID na lista "Itens criados depois" dos "Parâmetros do plano" do
-      `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]` no script.
-- [ ] `<PY> <DOCS>count_progress.py --plan <PLAN>`: "Confere", sem avisos.
-- [ ] Módulo C: a planilha **não** foi alterada, porque é do usuário.
+      `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]`, no `<DOCS>progress_config.py`. Antes do passo
+      seguinte: com item novo não anotado, o script para sem gravar.
+- [ ] Avanço: `count_progress.py --plan <PLAN> --update`. Ele grava o Avanço total e a linha do dia no
+      `<PLAN>-PROGRESS.md` e tem de terminar com "Confere", sem avisos.
+- [ ] Módulo C: a planilha só muda se o usuário pedir ([spreadsheet.md](spreadsheet.md)).
 
 **Mudança de status sem conclusão (`Cancelado`, `Bloqueado`, `Adiado`):**
 
-- **`Cancelado`:** registre o motivo na observação do `<PLAN>.md`, atualize o `<PLAN>-PROGRESS.md` e rode `--plan`
+- **`Cancelado`:** registre o motivo na observação do `<PLAN>.md` e atualize o avanço com o `--update`
   (`Cancelado` conta em `Resolvidos`). No módulo A, se esse for o último item aberto que cita uma pendência `Pxx`,
   registre uma entrada curta no `<PLAN>-HISTORY.md` com o texto da pendência ("Pendência encerrada") antes de remover
   a linha do `<PLAN>-PENDING.md`.
-- **`Bloqueado`:** registre o motivo na observação do `<PLAN>.md`, atualize o `<PLAN>-PROGRESS.md` e rode `--plan`.
+- **`Bloqueado`:** registre o motivo na observação do `<PLAN>.md` e atualize o avanço com o `--update`.
   Se o bloqueio for uma decisão em aberto, anote o tópico em "Pontos em aberto" do `<PLAN>-PENDING.md` (módulo A) ou
   do `<DOCS>PENDING.md`.
-- **`Adiado` (módulo B):** coloque a `<MARK>` na observação do `<PLAN>.md`, atualize o `<PLAN>-PROGRESS.md` e rode
-  `--plan`.
+- **`Adiado` (módulo B):** coloque a `<MARK>` na observação do `<PLAN>.md` e atualize o avanço com o `--update`.
 
 **Trabalho fora dos planos:** segue [item-flow.md](item-flow.md), sem status (proposta e "ok" — ou, em correção pequena
 e reversível, direto no diff da IDE para o usuário decidir), entrada no `<DOCS>HISTORY.md` e menção no `<DOCS>LOG.md`
 no fim da sessão. Se ele resolveu uma linha do `<DOCS>PENDING.md`, copie o texto dela para a entrada antes de a linha
-sair. Os arquivos do plano e o script não mudam.
+sair. Os arquivos do plano não mudam.
 
 ### Decisão sem implementação
 
@@ -79,9 +78,8 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
 - **No `<DOCS>LOG.md`**, uma entrada só quando a sessão teve trabalho fora dos planos, só com esse trabalho. Sem ele,
   o `<DOCS>LOG.md` não recebe entrada.
 - **No `<DOCS>PROGRESS.md`**, em toda sessão que alterou algum arquivo (e também na mesma mudança em que um plano é
-  criado ou encerrado, [plans.md](plans.md)): reescreva o Avanço total e acrescente ou atualize a linha do dia
-  ([counting.md](counting.md), "Projeto inteiro"). Rode `<PY> <DOCS>count_progress.py --all`: tem de dar "Confere",
-  sem avisos. Projeto ainda sem plano não tem esse arquivo.
+  criado ou encerrado, [plans.md](plans.md)): rode o `count_progress.py --all --update`, que grava o Avanço total e
+  a linha do dia ([counting.md](counting.md), "Projeto inteiro") e tem de terminar com "Confere", sem avisos. Projeto ainda sem plano não tem esse arquivo.
 - Sugira o commit do que ficou pendente, inclusive destes registros, e pergunte quem faz ([commits.md](commits.md); a
   branch deles está em "Branches").
 

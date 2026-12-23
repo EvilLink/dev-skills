@@ -1,91 +1,42 @@
 #!/usr/bin/env python3
-"""Conta o avanço do plano e confere com o <PLAN>-PROGRESS.md (padrão de projetos).
+"""Conta o avanço de um plano ou do projeto inteiro e atualiza o arquivo de avanço (padrão de projetos).
 
-Lê as tabelas de fase do <PLAN>.md, a tabela de Pendências e os Pontos em aberto do <PLAN>-PENDING.md
-(módulo A, se configurado) e a tabela "Avanço por dia" do <PLAN>-PROGRESS.md. Imprime os valores a digitar na
-planilha <PLAN>-PROGRESS.xlsx, sugere a linha do dia e confere a linha que já estiver lá.
-Só lê os arquivos; não altera nada.
+Roda direto da pasta do skill, sem cópia no projeto. O que é do projeto vem de docs/progress_config.py, com uma entrada
+por plano em CONFIGS; os arquivos de cada plano ficam em docs/plans/<PLAN>/ (ou na pasta indicada em "DIR").
 
-Um script por projeto, em docs/, para todos os planos: cada plano tem a sua configuração em CONFIGS, e os
-arquivos dele ficam em docs/plans/<PLAN>/ (ou na pasta indicada em "DIR").
+O que contar:
+  --plan <PLAN>  um plano: as tabelas de fase do <PLAN>.md e, no módulo A, a tabela de Pendências e os Pontos em aberto do
+                 <PLAN>-PENDING.md. O avanço dele fica no <PLAN>-PROGRESS.md.
+  --all          o projeto: os itens de todos os planos de CONFIGS (encerrados inclusive), o status de cada um na tabela
+                 "Planos" do INDEX.md e o registro geral do PENDING.md. O avanço fica no docs/PROGRESS.md.
 
-Com --all, conta o projeto inteiro: soma os itens de todos os planos de CONFIGS (encerrados inclusive), lê o status
-de cada um na tabela "Planos" do INDEX.md, conta as pendências e os pontos em aberto do docs/PENDING.md e confere a
-tabela "Avanço por dia" do docs/PROGRESS.md.
+O que fazer:
+  --read         (padrão) conta, mostra, sugere a linha do dia e confere a que já estiver lá. Nunca grava.
+  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha do dia, e confere.
+                 Não toca em mais nada: textos, parâmetros, linhas dos outros dias, linhas e colunas que não conhece.
+                 Para, sem gravar nada, se houver algum aviso.
 
-Uso (Python 3.8+, sem pacotes extras; no Windows, se `python` não estiver no PATH, use `py`):
-    python docs/count_progress.py                          # projeto com um plano só; data de hoje
-    python docs/count_progress.py --plan MIGRATION         # com mais de um plano, diga qual
-    python docs/count_progress.py --plan MIGRATION --date 2026-12-10
-    python docs/count_progress.py --all                    # o projeto inteiro
-    python docs/count_progress.py --docs outra/pasta
+Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
+    python <pasta do skill>/scripts/count_progress.py --plan MIGRATION
+    python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --update
+    python <pasta do skill>/scripts/count_progress.py --all --update --docs outra/pasta
+    python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --date 2026-12-10
 
 Termina com código 1 quando há avisos (item novo fora de CREATED_LATER, adiado sem a marca...) ou divergência na
-conferência com o PROGRESS.md. Para, sem contar, quando não encontra um arquivo de que precisa.
+conferência com o arquivo de avanço. Para, sem contar, quando não encontra um arquivo de que precisa.
 """
 import argparse
 import datetime
 import re
+import runpy
 import sys
 from pathlib import Path
 
-# ======================================================================== CONFIGURAÇÃO DO PROJETO
-# Preencha ao instalar o script no projeto: uma entrada por plano, com o prefixo do plano como chave
-# (MIGRATION → MIGRATION.md, MIGRATION-PROGRESS.md). Plano novo: copie uma entrada e ajuste. Chave que
-# não aparece numa entrada fica com o valor de DEFAULTS, abaixo.
-# A configuração de cada plano anda junto com os "Parâmetros do plano" do <PLAN>-PROGRESS.md dele: quando um
-# mudar, mude o outro. As regras de contagem estão no skill regras-de-projeto (rules/counting.md).
-
-CONFIGS = {
-    "PLAN": {
-        # Pasta dos arquivos do plano, relativa à pasta do script. None = "plans/<PLAN>" (o padrão). "." = ao lado
-        # do script, para projetos montados antes das pastas por plano.
-        "DIR": None,
-
-        # Plano inicial: quantos itens o plano tinha no primeiro dia. O denominador fica fixo, e isso torna
-        # os dias comparáveis. None desliga a métrica. Todo item criado depois do primeiro dia entra em
-        # CREATED_LATER (e na lista "Itens criados depois" do PROGRESS.md).
-        "INITIAL_ITEMS": None,
-        "CREATED_LATER": set(),
-
-        # Nome de cada fase na saída (opcional). Sem ele, vale o título "## F1 — ..." do plano.
-        "PHASE_NAMES": {},
-
-        # Módulo A (pendências), opcional. None desliga: sem os indicadores de pendências e de pontos em aberto.
-        "PENDING_FILE": None,                        # na pasta do plano, ex.: "PLAN-PENDING.md"
-        "PENDING_SECTION": "## Pendências",          # começo do título da seção, ex.: "## Pendências de migração"
-        "OPEN_POINTS_SECTION": "## Pontos em aberto",  # começo do título da seção dos pontos em aberto
-
-        # Blocos (opcional). Sem MAIN_BLOCK, o avanço é um bloco só, com todas as fases. O módulo B (adiados) é o
-        # bloco com DEFERRED_PHASE; sem ele, o status "Adiado" não existe e, se aparecer, conta como pendente,
-        # com aviso. No Sistema Exemplo, a "Lógica" são as fases F1–F7 sem os itens de tela; os itens de tela
-        # ficam adiados para a F8 (bloco "GUI"), e a F9 é o "Fechamento".
-        "MAIN_BLOCK": None,            # ex.: "Lógica"
-        "MAIN_PHASES": [],             # ex.: ["F1", "F2", "F3", "F4", "F5", "F6", "F7"]
-        "DEFERRED_PHASE": None,        # fase que recebe os itens adiados das fases principais, ex.: "F8"
-        "DEFERRED_NAME": "Adiados",    # nome do bloco dessa fase, ex.: "GUI"
-        "DEFERRED_MARK": None,         # texto da observação que marca o item adiado, ex.: "depois de toda a lógica (F8)"
-        "OTHERS_NAME": "Demais",       # bloco das fases que sobram, ex.: "Fechamento"
-
-        # Células azuis da planilha (opcional), para a saída dizer onde digitar cada valor.
-        "DATE_CELL": None,             # célula da data na aba "Avanço total", ex.: "C4"
-        "TOTAL_COLUMNS": {},           # ex.: {"Resolvidos": "D", "Pendentes": "E", "Bloqueados": "F", "Adiados": "G"}
-        "DAILY_COLUMNS": {},           # ex.: {"Data": "B", "Resolvidos (inicial)": "D", "Itens (inicial)": "E", ...}
-    },
-}
-
-# Planilha do projeto inteiro (docs/PROGRESS.xlsx, usada pelo --all), se existir: as células azuis, para a saída dizer
-# onde digitar cada valor. Vazio, a saída não cita células. Exemplo, pelo modelo do padrão de projetos:
-#   "DATE_CELL": "C4",
-#   "TOTAL_COLUMNS": {"Plano": "B", "Status": "C", "Itens": "D", "Resolvidos": "E", "Bloqueados": "F",
-#                     "Pendências gerais": "<célula>", "Pontos em aberto": "<célula>"},
-#   "DAILY_COLUMNS": {"Data": "B", "Resolvidos": "D", "Itens": "E", "Pendências gerais": "H", "Pontos em aberto": "I"},
-GENERAL_SHEET = {
-    "DATE_CELL": None,
-    "TOTAL_COLUMNS": {},
-    "DAILY_COLUMNS": {},
-}
-# ================================================================================================
+# A configuração do projeto. O que cada chave quer dizer está em references/rules/counting.md, e o modelo do arquivo, em
+# references/documents.md, seção 15. Chave que não aparece na entrada de um plano fica com o valor de DEFAULTS.
+CONFIG_FILE = "progress_config.py"
+CONFIGS = {}        # {plano: configuração}, lido do CONFIG_FILE
+GENERAL_SHEET = {}  # células azuis da docs/PROGRESS.xlsx, também do CONFIG_FILE
 
 DEFAULTS = {
     "DIR": None, "INITIAL_ITEMS": None, "CREATED_LATER": set(), "PHASE_NAMES": {},
@@ -94,16 +45,39 @@ DEFAULTS = {
     "DEFERRED_MARK": None, "OTHERS_NAME": "Demais",
     "DATE_CELL": None, "TOTAL_COLUMNS": {}, "DAILY_COLUMNS": {},
 }
+SHEET_DEFAULTS = {"DATE_CELL": None, "TOTAL_COLUMNS": {}, "DAILY_COLUMNS": {}}
+
+
+def load_config(docs):
+    """Lê o CONFIGS e o GENERAL_SHEET do progress_config.py do projeto."""
+    path = docs / CONFIG_FILE
+    if not path.is_file():
+        if (docs / "count_progress.py").is_file():
+            sys.exit(f"{CONFIG_FILE} não encontrado em {docs}, mas há um count_progress.py lá: o projeto foi montado antes "
+                     "da versão 3.0.0 do skill, e a configuração ainda está nesse script. Siga 'Atualizar um projeto já "
+                     "montado', em references/rules/setup.md.")
+        sys.exit(f"{CONFIG_FILE} não encontrado em {docs}: confira o --docs ou crie o arquivo pelo modelo do skill "
+                 "(references/documents.md, seção 15).")
+    try:
+        config = runpy.run_path(str(path))
+    except Exception as error:
+        sys.exit(f"Não consegui ler {path}: {type(error).__name__}: {error}")
+    CONFIGS.clear()
+    CONFIGS.update(config.get("CONFIGS") or {})
+    GENERAL_SHEET.update(SHEET_DEFAULTS, **(config.get("GENERAL_SHEET") or {}))
+    if not CONFIGS:
+        sys.exit(f"CONFIGS está vazio em {path}: acrescente ao menos um plano.")
 
 
 def use_plan(plan):
     """Carrega a configuração do plano nas constantes globais (PLAN, INITIAL_ITEMS...) usadas pela contagem."""
     if plan not in CONFIGS:
-        sys.exit(f"Plano '{plan}' não está em CONFIGS no topo do script (planos configurados: {', '.join(CONFIGS)})")
+        sys.exit(f"Plano '{plan}' não está em CONFIGS, no {CONFIG_FILE} (planos configurados: {', '.join(CONFIGS)})")
     unknown = sorted(set(CONFIGS[plan]) - set(DEFAULTS))
     if unknown:
-        sys.exit(f"CONFIGS['{plan}'] tem chaves desconhecidas: {', '.join(unknown)} (confira a grafia)")
+        sys.exit(f"CONFIGS['{plan}'] tem chaves desconhecidas: {', '.join(unknown)} (confira a grafia no {CONFIG_FILE})")
     globals().update(DEFAULTS, **CONFIGS[plan], PLAN=plan)
+    globals()["CREATED_LATER"] = set(CREATED_LATER)  # aceita também uma lista
 
 
 def plan_dir(docs):
@@ -342,6 +316,114 @@ def count(phases, items):
     return rows, blocks, total
 
 
+# ----------------------------------------------------------------------------------- gravação
+def plain(cell):
+    """Texto da célula sem o negrito, as crases e o começo de link."""
+    return re.sub(r"[*`\[]", "", cell)
+
+
+class ProgressFile:
+    """Um PROGRESS.md em edição (--update): troca só as linhas calculadas; o resto do arquivo fica byte a byte igual."""
+
+    def __init__(self, path):
+        self.path, self.problems = path, []
+        self.original = path.read_bytes().decode("utf-8")
+        self.lines = self.original.split("\n")  # com CRLF, cada linha guarda o seu "\r"
+
+    def _table(self, first):
+        """(cabeçalho, fim) da tabela cuja primeira coluna se chama `first`; o fim é a linha depois da última."""
+        for head, line in enumerate(self.lines):
+            if line.startswith("|") and cells(line)[0].split(" (")[0] == first:
+                end = head + 1
+                while end < len(self.lines) and self.lines[end].startswith("|"):
+                    end += 1
+                return head, end
+        self.problems.append(f"não encontrei a tabela '| {first} | ... |'")
+        return None, None
+
+    def _put(self, index, values, insert=False):
+        line = "|" + "|".join(f" {v} " if v else " " for v in values) + "|"
+        if insert:
+            self.lines.insert(index, line + ("\r" if "\r\n" in self.original else ""))
+        elif cells(self.lines[index]) != values:
+            self.lines[index] = line + ("\r" if self.lines[index].endswith("\r") else "")
+
+    def replace(self, pattern, text, what):
+        """Troca, na primeira linha em que aparece, o trecho que casa com `pattern`."""
+        for i, line in enumerate(self.lines):
+            m = re.search(pattern, line)
+            if m:
+                self.lines[i] = line[:m.start()] + text + line[m.end():]
+                return
+        self.problems.append(f"não encontrei a linha '{what}'")
+
+    def date(self, date):
+        self.replace(r"(?<=^Atualizado em: \*\*)(\d\d/\d\d/\d{4}|DD/MM/AAAA)(?=\*\*)", f"{date:%d/%m/%Y}",
+                     "Atualizado em: **DD/MM/AAAA**")
+
+    def fill(self, first, rows):
+        """Preenche uma tabela. rows = [(padrão da primeira célula, primeira célula de uma linha nova, {coluna: valor})].
+
+        A linha que falta entra antes do Total. As linhas e as colunas que o script não conhece ficam como estão."""
+        head, end = self._table(first)
+        if head is None:
+            return
+        names = [name.split(" (")[0] for name in cells(self.lines[head])]
+
+        def find(pattern):
+            return next((i for i in range(head + 2, end)
+                         if re.match(pattern, plain(cells(self.lines[i])[0]))), None)
+        for pattern, new_name, values in rows:
+            index = find(pattern)
+            if index is None:
+                unknown = [name for name in names[1:] if name not in values]
+                if unknown:
+                    self.problems.append(f"falta a linha '{new_name}' na tabela '{first}', e não sei preencher a coluna "
+                                         f"'{', '.join(unknown)}': acrescente a linha")
+                    continue
+                total = find(r"Total\b")
+                self._put(total if total is not None else end, [new_name] + [values[n] for n in names[1:]], insert=True)
+                end += 1
+            else:
+                old = cells(self.lines[index])
+                old += [""] * (len(names) - len(old))
+                self._put(index, old[:1] + [values.get(n, v) for n, v in zip(names[1:], old[1:])])
+
+    def day(self, date, row):
+        """Corrige a linha do dia ou a acrescenta no fim da tabela "Avanço por dia"."""
+        head, end = self._table("Data")
+        if head is None:
+            return
+        if "?" in row:
+            unknown = [name for name, value in zip(cells(self.lines[head]), row) if value == "?"]
+            self.problems.append(f"não sei preencher a coluna '{', '.join(unknown)}' da tabela 'Avanço por dia'")
+            return
+        index = next((i for i in range(head + 2, end) if cells(self.lines[i])[0] == f"{date:%d/%m/%Y}"), None)
+        self._put(end if index is None else index, row, insert=index is None)
+
+    def save(self):
+        """Grava, se algo mudou, e devolve o texto. Com algum problema, para sem gravar."""
+        if self.problems:
+            sys.exit(f"Nada foi gravado no {self.path.name}:\n" + "\n".join(f"  - {p}" for p in self.problems))
+        text = "\n".join(self.lines)
+        if text != self.original:
+            self.path.write_bytes(text.encode("utf-8"))
+        print(f"{'GRAVADO' if text != self.original else 'JÁ ESTAVA ATUALIZADO'}: {self.path}")
+        return text
+
+
+def check_update(date, days, warnings, name):
+    """Para o --update, sem gravar, quando há avisos ou quando a data não é a do estado atual do plano."""
+    newest = max(days, default=date)
+    if newest > date:
+        warnings = warnings + [f"O {name} já tem a linha de {newest:%d/%m/%Y}, mais nova que {date:%d/%m/%Y}: a contagem é "
+                               "do estado atual, e as linhas antigas não mudam."]
+    if date > datetime.date.today():
+        warnings = warnings + [f"{date:%d/%m/%Y} ainda não chegou: confira o --date."]
+    if warnings:
+        sys.exit(f"Nada foi gravado no {name}. Resolva antes:\n" + "\n".join(f"  - {w}" for w in warnings))
+
+
 # ------------------------------------------------------------------------------------- saída
 def label(name, columns):
     return f"{columns[name]}  {name}" if name in columns else name
@@ -352,7 +434,7 @@ def number(cell):
     return int(m.group(1)) if m else None
 
 
-def main_all(docs, date):
+def main_all(docs, date, update):
     """Avanço do projeto inteiro: soma os itens de todos os planos e conta o registro geral (--all)."""
     for name in (INDEX_FILE, GENERAL_PENDING_FILE):
         if not (docs / name).is_file():
@@ -365,11 +447,12 @@ def main_all(docs, date):
                             "na contagem.")
 
     # ---- cada plano, pela mesma contagem do --plan (com os adiados e blocos somados como itens comuns)
-    plans = []  # (plano, status, itens, resolvidos, bloqueados)
+    plans, links = [], {}  # (plano, status, itens, resolvidos, bloqueados); {plano: link para o avanço dele}
     for p in CONFIGS:
         if p not in statuses:
             warnings.append(f"O plano {p} está em CONFIGS, mas não na tabela 'Planos' do {INDEX_FILE}.")
         use_plan(p)
+        links[p] = f"[{p}]({(plan_dir(Path()) / f'{p}-PROGRESS.md').as_posix()})"
         phases, items = read_plan(plan_file(docs, f"{PLAN}.md"))
         warnings.extend(config_warnings(phases, label_plan=True))
         _rows, _blocks, (n, res, blo) = count(phases, items)
@@ -399,7 +482,7 @@ def main_all(docs, date):
     for name, v in general:
         print(f"  {name:<{width}}{v}")
 
-    if daily_cols:
+    if daily_cols and not update:
         print()
         print(f"PLANILHA, ABA 'AVANÇO POR DIA'   (linha de {date:%d/%m/%Y})")
         for name, v in (("Data", f"{date:%d/%m/%Y}"), ("Resolvidos", tot_res), ("Itens", tot_items),
@@ -410,6 +493,9 @@ def main_all(docs, date):
     diverged = False
     progress_path = docs / GENERAL_PROGRESS_FILE
     header, days = daily_table(progress_path.read_text(encoding="utf-8")) if progress_path.is_file() else (None, {})
+    if update and header is None:
+        sys.exit(f"Nada foi gravado: {progress_path} não existe ou não tem a tabela 'Avanço por dia' (cabeçalho '| Data |'). "
+                 "O modelo está em references/documents.md, seção 13.")
     if not progress_path.is_file():
         warnings.append(f"{GENERAL_PROGRESS_FILE} não encontrado em {docs}: crie-o pelo modelo do padrão de projetos "
                         "(references/documents.md, seção 13).")
@@ -438,14 +524,32 @@ def main_all(docs, date):
                 suggestion.append(str(open_points))
             else:
                 suggestion.append("?")
-        print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {GENERAL_PROGRESS_FILE})")
+        if update:
+            check_update(date, days, warnings, GENERAL_PROGRESS_FILE)
+            progress = ProgressFile(progress_path)
+            progress.date(date)
+            progress.fill("Plano", [
+                (rf"{re.escape(p)}(?![\w-])", links[p], {"Status": st, "Itens": str(n), "Resolvidos": str(r),
+                                                         "Bloqueados": str(b), "Resolvido": f"{r}/{n} ({pct(r, n)})"})
+                for p, st, n, r, b in plans] + [
+                (r"Total\b", "**Total**", {"Status": "", "Itens": f"**{tot_items}**", "Resolvidos": f"**{tot_res}**",
+                                           "Bloqueados": f"**{tot_blo}**",
+                                           "Resolvido": f"**{tot_res}/{tot_items} ({pct(tot_res, tot_items)})**"})])
+            progress.replace(r"(?<=^Registro geral: )(\d+|<n>) pend\w+ gera\w+ e (\d+|<n>) pontos? em aberto",
+                             f"{pending} {'pendência geral' if pending == 1 else 'pendências gerais'} e "
+                             f"{open_points} {'ponto' if open_points == 1 else 'pontos'} em aberto",
+                             "Registro geral: <n> pendências gerais e <n> pontos em aberto")
+            progress.day(date, suggestion)
+            header, days = daily_table(progress.save())
+        else:
+            print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {GENERAL_PROGRESS_FILE})")
         print("  | " + " | ".join(suggestion) + " |")
 
         print()
         print(f"CONFERÊNCIA COM O {GENERAL_PROGRESS_FILE}")
         cel = days.get(date)
         if cel is None:
-            print(f"  Sem linha de {date:%d/%m/%Y}: atualize o Avanço total e acrescente a linha do dia.")
+            print(f"  Sem linha de {date:%d/%m/%Y}. Para gravar os números, rode com --update.")
         else:
             expected = [("projeto", "Projeto", pair, (tot_res, tot_items)),
                         ("pendências gerais", "Pendências gerais", number, pending),
@@ -478,29 +582,32 @@ def main_all(docs, date):
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     which = ap.add_mutually_exclusive_group()
-    which.add_argument("--plan", help=f"prefixo do plano a contar: {', '.join(CONFIGS)} (dispensável com um plano só)")
+    which.add_argument("--plan", help="prefixo do plano a contar (dispensável com um plano só)")
     which.add_argument("--all", action="store_true", help="conta o projeto inteiro: todos os planos e o registro geral")
+    action = ap.add_mutually_exclusive_group()
+    action.add_argument("--read", action="store_true", help="só conta e confere, sem gravar nada (padrão)")
+    action.add_argument("--update", action="store_true", help="conta, grava os números no arquivo de avanço e confere")
     ap.add_argument("--date", help="AAAA-MM-DD (padrão: hoje)")
-    ap.add_argument("--docs", default=str(Path(__file__).resolve().parent),
-                    help="pasta dos documentos, a que tem plans/ (padrão: a pasta do script)")
+    ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
     a = ap.parse_args()
-    if not CONFIGS:
-        sys.exit("CONFIGS está vazio no topo do script: acrescente ao menos um plano.")
+    docs = Path(a.docs).resolve()
+    load_config(docs)
     date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
     if a.all:
-        return main_all(Path(a.docs), date)
+        return main_all(docs, date, a.update)
     if a.plan is None and len(CONFIGS) != 1:
         sys.exit(f"O projeto tem {len(CONFIGS)} planos em CONFIGS: diga qual contar com --plan "
                  f"({', '.join(CONFIGS)}), ou conte o projeto inteiro com --all.")
     use_plan(a.plan or next(iter(CONFIGS)))
-    folder = plan_dir(Path(a.docs))
+    folder = plan_dir(docs)
 
-    plan = plan_file(Path(a.docs), f"{PLAN}.md")
-    progress = plan_file(Path(a.docs), f"{PLAN}-PROGRESS.md")
+    plan = plan_file(docs, f"{PLAN}.md")
+    progress = plan_file(docs, f"{PLAN}-PROGRESS.md")
     pending_text = None
     if PENDING_FILE:
         if not (folder / PENDING_FILE).is_file():
@@ -583,14 +690,18 @@ def main():
     values += [("Bloqueados", main_block[3])]
     if removed is not None:
         values += [("Removidas", removed), ("Total de pendências", total_pend)]
-    print()
-    print(f"AVANÇO POR DIA   (linha de {date:%d/%m/%Y})")
-    for name, v in values:
-        print(f"  {label(name, DAILY_COLUMNS):<28}{v}")
+    if not a.update:
+        print()
+        print(f"AVANÇO POR DIA   (linha de {date:%d/%m/%Y})")
+        for name, v in values:
+            print(f"  {label(name, DAILY_COLUMNS):<28}{v}")
 
     # ---- linha do dia sugerida e conferência com o PROGRESS.md
     diverged = False
     header, days = daily_table(progress)
+    if a.update and header is None:
+        sys.exit(f"Nada foi gravado: o {PLAN}-PROGRESS.md não tem a tabela 'Avanço por dia' (cabeçalho '| Data |'). O modelo "
+                 "está em references/documents.md, seção 8.")
     print()
     if header is None:
         print(f"Sem a tabela 'Avanço por dia' (cabeçalho '| Data |') no {PLAN}-PROGRESS.md.")
@@ -631,14 +742,43 @@ def main():
                 suggestion.append(f"{removed}/{total_pend} ({pct(removed, total_pend)})")
             else:
                 suggestion.append("?")
-        print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {PLAN}-PROGRESS.md)")
+        if a.update:
+            check_update(date, days, warnings, f"{PLAN}-PROGRESS.md")
+            total_line = f"{tot_res} ({pct(tot_res, tot_items)})"
+            table = []
+            for f, t in phases.items():
+                n, res, pen, blo, dfr, share = rows[f]
+                name = PHASE_NAMES.get(f, t)
+                table.append((rf"{f}\b|{re.escape(plain(name))}$", name, {
+                    "Itens": str(n), "Resolvidos": str(res) if blocks else f"{res} ({pct(res, n)})", "Pendentes": str(pen),
+                    "Bloqueados": str(blo), "Adiados": str(dfr), "Resolvido": share}))
+            table.append((r"Total\b", "**Total**", {
+                "Itens": f"**{tot_items}**", "Resolvidos": f"**{total_line}**",
+                "Pendentes": str(sum(r[2] for r in rows.values())), "Bloqueados": str(tot_blo),
+                "Adiados": str(sum(r[4] for r in rows.values() if r[4] != "—")), "Resolvido": ""}))
+            file = ProgressFile(folder / f"{PLAN}-PROGRESS.md")
+            file.date(date)
+            file.fill("Fase", table)
+            if blocks:
+                file.fill("Bloco", [(rf"{re.escape(name)}(?!\w)", name, {"Itens": str(n), "Resolvidos": str(r), "%": pct(r, n)})
+                                    for name, n, r, _b in blocks])
+            if removed is not None:
+                file.fill("Outros indicadores", [
+                    (r"Pendências\b", f"Pendências do {PENDING_FILE} (linhas removidas)",
+                     {"Total": str(total_pend), "Resolvidos": str(removed), "%": pct(removed, total_pend)}),
+                    (r"Pontos em aberto\b", f"Pontos em aberto do {PENDING_FILE} (restantes)",
+                     {"Total": str(open_points), "Resolvidos": "—", "%": "—"})])
+            file.day(date, suggestion)
+            header, days = daily_table(file.save())
+        else:
+            print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {PLAN}-PROGRESS.md)")
         print("  | " + " | ".join(suggestion) + " |")
 
         print()
         print(f"CONFERÊNCIA COM O {PLAN}-PROGRESS.md")
         cel = days.get(date)
         if cel is None:
-            print(f"  Sem linha de {date:%d/%m/%Y}: atualize o Avanço total e acrescente a linha do dia.")
+            print(f"  Sem linha de {date:%d/%m/%Y}. Para gravar os números, rode com --update.")
         else:
             expected = {}
             if INITIAL_ITEMS is not None and "Plano inicial" in header:

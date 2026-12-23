@@ -41,20 +41,20 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    não criados citados em crases e marcados como `Não` em `Existe?` ([../documents.md](../documents.md), seção 9). O
    `<DOCS>CUSTOM-RULES.md` só é criado se o projeto já tiver alguma regra de trabalho própria
    ([../documents.md](../documents.md), seção 14).
-9. **Instale o script** `count_progress.py` em `<DOCS>`, com a entrada do plano em `CONFIGS`, e crie o
-   `<DOCS>PROGRESS.md` do projeto inteiro ([../documents.md](../documents.md), seção 13). Rode o script com
-   `--plan <PLAN>` e com `--all` (que lê o `INDEX.md` do passo 8), ponha a linha do dia sugerida em cada PROGRESS.md e
-   rode de novo: os dois têm de dar "Confere", sem avisos (veja [counting.md](counting.md), "Montagem"). O script é um
-   por projeto: se ele já existir, só acrescente a entrada do plano.
+9. **Configure a contagem:** crie o `<DOCS>progress_config.py`, com a entrada do plano em `CONFIGS`
+   ([../documents.md](../documents.md), seção 15), e o `<DOCS>PROGRESS.md` do projeto inteiro (seção 13). Rode
+   `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update` (que lê o `INDEX.md` do passo 8): eles
+   gravam a primeira linha do dia em cada PROGRESS.md, e os dois têm de terminar com "Confere", sem avisos (veja
+   [counting.md](counting.md), "Montagem"). Os scripts não são copiados para o projeto.
 10. **Planilhas:** a do plano (módulo C), só se o usuário pedir ([spreadsheet.md](spreadsheet.md), "Criar a
-    planilha"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
+    planilha de um plano"). A do projeto inteiro: pergunte se ele a quer; por padrão, não ("Criar a planilha geral").
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
     pré-requisito do `AGENTS.md`, como no modelo: é a versão mínima do skill que o projeto exige.
 12. **Informe** os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Projeto ainda sem plano de itens (pequeno ou começando): `AGENTS.md`, `README.md`, `CHANGELOG.md`, o
 `<DOCS>INDEX.md`, o `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`), o `<ARCHITECTURE>`,
-o `<CONVENTIONS>` e, se o sistema tem regra de negócio, o `BUSINESS-RULES.md` bastam. O script, o `PROGRESS.md` e a
+o `<CONVENTIONS>` e, se o sistema tem regra de negócio, o `BUSINESS-RULES.md` bastam. O `progress_config.py`, o `PROGRESS.md` e a
 pasta `plans/` entram com o primeiro plano. Pergunte.
 
 ## Variáveis
@@ -103,8 +103,8 @@ Nas regras e nos modelos, o que pertence a um módulo vem marcado com "(módulo 
   apague a marcação do que fica. Na seção do plano no `INDEX.md`, mantenha os arquivos opcionais dos módulos citados
   (em crases, sem link, indicando módulo não usado), e marque `Não` na coluna `Existe?` de "Onde está cada assunto"
   enquanto nenhum plano usar o módulo. Sem o módulo A, a coluna `P` sai da tabela de fase, não há `<PLAN>-PENDING.md`,
-  e a entrada do plano no script usa `"PENDING_FILE": None`. Sem o módulo B, não há status `Adiado` nem fase dos
-  adiados, e a entrada usa `"DEFERRED_PHASE": None`.
+  e a entrada do plano no `progress_config.py` fica sem `PENDING_FILE`. Sem o módulo B, não há status `Adiado` nem fase dos
+  adiados, e a entrada fica sem `DEFERRED_PHASE`.
 - **Nas regras deste skill**, o texto dos módulos fica **com a marcação**. Ele vale só para os planos que usam o
   módulo, como dizem os "Dados do plano"; assim, um plano novo pode usar um módulo sem mexer nas regras.
 
@@ -129,11 +129,11 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
 
    Nenhum arquivo é apagado antes desta comparação.
 2. **Simule numa cópia fora do repositório:** aplique a nova estrutura numa cópia temporária fora do repositório e rode
-   o script antigo e o novo. Os dois têm de dar os mesmos números (Avanço total, linha do dia e pendências) antes de
+   o script do projeto e o do skill. Os dois têm de dar os mesmos números (Avanço total, linha do dia e pendências) antes de
    mexer no repositório. Como copiar e apagar a pasta temporária envolve comandos no terminal, proponha o comando para
    o usuário rodar ou aprovar ([item-flow.md](item-flow.md)).
 3. **Primeiro commit, só mover:** a pasta do plano (`git mv`, para o histórico do arquivo continuar), as pendências
-   na mesma ordem (a numeração `Pnn` é a posição delas), o script e os links. Nenhum texto de regra muda aqui. Sem
+   na mesma ordem (a numeração `Pnn` é a posição delas) e os links. Nenhum texto de regra muda aqui. Sem
    nada a mover, este commit não existe.
 4. **Segundo commit, a estrutura nova:**
    - `WORKFLOW.md`: apagado, com o "ok" do usuário (as regras estão no skill).
@@ -154,7 +154,11 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - `<DOCS>PENDING.md`: sai a seção "Para o padrão" (projetos montados até 20/12/2026, revisão 7). As linhas que o skill
      ainda não tem vão para o `<DOCS>CUSTOM-RULES.md`; as que ele já tem só saem. O texto de todas fica na entrada do
      passo 5.
-   - `count_progress.py`: trocado pelo do skill, com o `CONFIGS` do projeto.
+   - `<DOCS>count_progress.py` (projetos montados antes de 23/12/2026): o `CONFIGS` e o `GENERAL_SHEET` dele vão, sem
+     mudar nada, para um `<DOCS>progress_config.py` novo ([../documents.md](../documents.md), seção 15). Se o projeto
+     alterou outra parte do script, pare e pergunte antes. Rode o script do projeto e o do skill (`--read`), com o mesmo
+     `--date`: os números têm de ser iguais. Só então, com o "ok" do usuário, apague o do projeto, e troque a linha
+     dele no `INDEX.md` pela do `progress_config.py`.
 5. **Registre** no `<DOCS>HISTORY.md` a entrada `Atualização para o padrão de <versão> (dd/mm/aaaa)`: o que mudou em
    cada arquivo e, **por inteiro**, o texto das regras que saíram dos arquivos (o `WORKFLOW.md`, a seção 1 do
    `<CONVENTIONS>`, os modelos, as regras de contagem, o guia da planilha), citando o commit em que esse texto estava

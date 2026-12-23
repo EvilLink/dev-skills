@@ -59,14 +59,16 @@ Se o debate mudar a proposta, vale a regra "Proposta que mudou no debate", de [c
 
 ### Como alterar arquivos
 
-- **Só pelas ferramentas de edição da IA** (as de editar e de criar arquivo), para que cada mudança apareça como
-  diff na IDE, trecho a trecho, e o usuário a aceite ou recuse antes de valer. Nunca por script ou comando no terminal (`sed`, `echo >`, `cp`, um script que grava
-  arquivo): a mudança escaparia da revisão dele. Copiar um arquivo, como o `count_progress.py` na montagem, é criar o
-  arquivo novo pela ferramenta, com o conteúdo inteiro.
-- **No terminal, só o que lê ou valida:** `git status`, build, testes, `<PY> <DOCS>count_progress.py --plan <PLAN>`
-  e `--all`. Comando que
+- **O que a IA escreve** (código, textos, status, decisões, configuração): só pelas ferramentas de edição (as de editar
+  e de criar arquivo), para que cada mudança apareça como diff na IDE, trecho a trecho, e o usuário a aceite ou recuse
+  antes de valer. Nunca por script ou comando no terminal (`sed`, `echo >`, `cp`, um script que grava arquivo): a
+  mudança escaparia da revisão dele.
+- **O que os scripts deste skill calculam:** eles mesmos gravam. O avanço, com o `count_progress.py --update`, faz parte
+  do registro do lote e não pede um "ok" à parte; a planilha, com o `progress_spreadsheet.py`, só quando o usuário
+  pedir. Vale só para esses dois: um script que a IA criar na hora segue a regra de cima.
+- **No terminal, fora isso, só o que lê ou valida:** `git status`, build, testes, `count_progress.py --read`. Comando que
   gera ou altera arquivos (gerador de migration, formatador, instalador de pacote) e arquivo que a ferramenta de
-  edição não produz (a planilha `.xlsx`, por exemplo) entram na proposta com o comando escrito; o usuário roda ele
+  edição não produz entram na proposta com o comando escrito; o usuário roda ele
   mesmo ou dá o "ok" para a IA rodar. Branch, commit, push, PR, merge, tag e Release seguem
   [commits.md](commits.md): a IA só os faz quando o usuário responde que é ela quem faz.
 - **Apagar ou mover arquivo** (renomear também é mover): avise qual arquivo e por quê, e espere o "ok" antes, mesmo

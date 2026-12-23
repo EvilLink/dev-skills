@@ -1,0 +1,1139 @@
+#!/usr/bin/env python3
+"""Cria e atualiza a planilha <PLAN>-PROGRESS.xlsx de um plano (padrão de projetos, módulo C), só a pedido do usuário.
+
+Roda direto da pasta do skill, sem cópia no projeto, e usa a leitura e a contagem do count_progress.py, ao lado dele.
+
+  --create   monta a planilha na pasta do plano: abas "Avanço total" e "Avanço por dia", com fórmulas, a tabela do Excel
+             tblAvancoDia, a conferência entre as abas e quatro gráficos. Os números entram pelo mesmo código do --update.
+             Se a planilha já existe, para.
+  --update   põe os números na planilha que existe: reescreve os valores azuis do "Avanço total" (pela contagem do
+             <PLAN>.md) e os do "Avanço por dia" (pela tabela do <PLAN>-PROGRESS.md), acrescenta os dias que faltam e
+             estende os gráficos. Altera só essas células: formatação, gráficos, colunas e abas do usuário ficam.
+
+Para, sem gravar nada, quando:
+- a contagem do plano não bate com a última linha do "Avanço por dia" do <PLAN>-PROGRESS.md;
+- o plano usa blocos, adiados ou pendências, ou não tem INITIAL_ITEMS: o modelo daqui não tem essas colunas;
+- a planilha está aberta no Excel, ou não é a do modelo (falta uma aba, a tabela, uma coluna ou uma fase do plano).
+
+Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
+    python <pasta do skill>/scripts/progress_spreadsheet.py --create --plan REPORTS
+    python <pasta do skill>/scripts/progress_spreadsheet.py --create --plan REPORTS --title "Relatórios v4.1.0"
+    python <pasta do skill>/scripts/progress_spreadsheet.py --update --plan REPORTS --docs outra/pasta
+"""
+import argparse
+import datetime
+import os
+import posixpath
+import re
+import sys
+import zipfile
+from pathlib import Path
+from xml.dom import minidom
+from xml.sax.saxutils import escape
+
+sys.dont_write_bytecode = True  # importar o count_progress.py não deve deixar um __pycache__ na pasta do skill
+import count_progress as cp
+
+MAIN_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+PACKAGE_NS = "http://schemas.openxmlformats.org/package/2006"
+DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+CHART_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+SHEET_DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+
+TOTAL, DAILY, TABLE = "Avanço total", "Avanço por dia", "tblAvancoDia"
+FIRST = 7  # primeira linha de dados, nas duas abas
+
+NAVY, GREEN, GREY, RED, BLUE = "1F3864", "548235", "A6A6A6", "C00000", "4472C4"
+INPUT, BLACK, NOTE, WHITE = "0000FF", "000000", "595959", "FFFFFF"  # fontes: azul digita, preto calcula
+F_INT, F_PCT = '#,##0;\\(#,##0\\);"-"', '0.0%;\\(0.0%\\);"-"'
+F_PP = '\\+0.0" p.p.";\\-0.0" p.p.";"0,0 p.p."'
+F_DATE = "date"
+NUMBER_FORMATS = {None: 0, F_DATE: 14, F_INT: 164, F_PCT: 165, F_PP: 166}  # de 164 em diante, formatos próprios
+
+CENTER = 'horizontal="center"'
+HEADER = 'horizontal="center" vertical="center" wrapText="1"'
+
+
+def attr(text):
+    """Texto escapado para um atributo entre aspas duplas."""
+    return escape(text, {'"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;"})
+
+
+def ratio(a, b):
+    return a / b if b else 0
+
+
+def stop(message):
+    sys.exit(f"Nada foi gravado: {message}")
+
+
+# ------------------------------------------------------------------------------------- estilos
+class Styles:
+    """Registra os estilos à medida que as abas os usam e devolve o índice de cada um."""
+
+    def __init__(self):
+        self.fonts, self.fills, self.borders, self.xfs, self.dxfs = [], [], [], [], []
+        self.xf()  # o índice 0 é o estilo padrão
+        self.fills.append('<fill><patternFill patternType="gray125"/></fill>')  # o Excel reserva o preenchimento 1
+
+    @staticmethod
+    def _index(items, xml):
+        if xml not in items:
+            items.append(xml)
+        return items.index(xml)
+
+    def _font(self, color, bold, italic, size):
+        fill = f'<color rgb="FF{color}"/>' if color else '<color theme="1"/>'
+        return self._index(self.fonts, f'<font>{"<b/>" * bold}{"<i/>" * italic}<sz val="{size}"/>{fill}'
+                                       '<name val="Calibri"/><family val="2"/><scheme val="minor"/></font>')
+
+    def _fill(self, color):
+        if color is None:
+            return self._index(self.fills, '<fill><patternFill patternType="none"/></fill>')
+        return self._index(self.fills, f'<fill><patternFill patternType="solid"><fgColor rgb="FF{color}"/>'
+                                       '<bgColor indexed="64"/></patternFill></fill>')
+
+    def _border(self, border):
+        body = ""
+        for side in ("left", "right", "top", "bottom"):
+            if side in border:
+                style, color = border[side]
+                body += f'<{side} style="{style}"><color rgb="FF{color}"/></{side}>'
+            else:
+                body += f"<{side}/>"
+        return self._index(self.borders, f"<border>{body}<diagonal/></border>")
+
+    def xf(self, fmt=None, color=None, bold=False, italic=False, size=11, fill=None, border=None, align=""):
+        """Estilo de célula; border = {lado: (estilo, cor)}, align = atributos de <alignment>."""
+        font, fill, border = self._font(color, bold, italic, size), self._fill(fill), self._border(border or {})
+        return self._index(self.xfs, f'<xf numFmtId="{NUMBER_FORMATS[fmt]}" fontId="{font}" fillId="{fill}" '
+                                     f'borderId="{border}" xfId="0" applyNumberFormat="1" applyFont="1" '
+                                     'applyFill="1" applyBorder="1"'
+                                     + (f' applyAlignment="1"><alignment {align}/></xf>' if align else "/>"))
+
+    def dxf(self, xml):
+        """Estilo diferencial (formatação condicional e tabela)."""
+        self.dxfs.append(f"<dxf>{xml}</dxf>")
+        return len(self.dxfs) - 1
+
+    def column_dxf(self, fmt, color, bold):
+        """Formato de uma coluna da tabela, que a linha inserida herda."""
+        number, code = (19, "dd/mm/yyyy") if fmt == F_DATE else (NUMBER_FORMATS[fmt], fmt)
+        return self.dxf(f'<font><b val="{int(bold)}"/><sz val="11"/><color rgb="FF{color}"/><name val="Calibri"/>'
+                        f'<scheme val="minor"/></font><numFmt numFmtId="{number}" formatCode="{attr(code)}"/>'
+                        f"<alignment {CENTER}/>")
+
+    def xml(self):
+        def group(tag, items):
+            return f'<{tag} count="{len(items)}">{"".join(items)}</{tag}>'
+        own = [f'<numFmt numFmtId="{n}" formatCode="{attr(code)}"/>' for code, n in NUMBER_FORMATS.items() if n >= 164]
+        return (f'{HEAD}<styleSheet xmlns="{MAIN_NS}">' + group("numFmts", own) + group("fonts", self.fonts)
+                + group("fills", self.fills) + group("borders", self.borders)
+                + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+                + group("cellXfs", self.xfs)
+                + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+                + group("dxfs", self.dxfs) + '<tableStyles count="0"/></styleSheet>')
+
+
+def theme():
+    """Tema mínimo: sem ele, o Excel troca a Calibri pela fonte padrão da versão instalada."""
+    palette = {"dk1": "000000", "lt1": "FFFFFF", "dk2": "44546A", "lt2": "E7E6E6", "accent1": "5B9BD5",
+               "accent2": "ED7D31", "accent3": "A5A5A5", "accent4": "FFC000", "accent5": "4472C4", "accent6": "70AD47",
+               "hlink": "0563C1", "folHlink": "954F72"}
+    colors = "".join(f'<a:{name}><a:srgbClr val="{color}"/></a:{name}>' for name, color in palette.items())
+    fonts = "".join(f'<a:{kind}Font><a:latin typeface="{face}"/><a:ea typeface=""/><a:cs typeface=""/></a:{kind}Font>'
+                    for kind, face in (("major", "Calibri Light"), ("minor", "Calibri")))
+    fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'
+    borders = "".join(f'<a:ln w="{width}">{fill}</a:ln>' for width in (6350, 12700, 19050))
+    effects = "<a:effectStyle><a:effectLst/></a:effectStyle>" * 3
+    return (f'{HEAD}<a:theme xmlns:a="{DRAWING_NS}" name="Office"><a:themeElements><a:clrScheme name="Office">{colors}'
+            f'</a:clrScheme><a:fontScheme name="Office">{fonts}</a:fontScheme><a:fmtScheme name="Office">'
+            f"<a:fillStyleLst>{fill * 3}</a:fillStyleLst><a:lnStyleLst>{borders}</a:lnStyleLst>"
+            f"<a:effectStyleLst>{effects}</a:effectStyleLst><a:bgFillStyleLst>{fill * 3}</a:bgFillStyleLst>"
+            "</a:fmtScheme></a:themeElements></a:theme>")
+
+
+# ------------------------------------------------------------------------------------- células
+def serial(date):
+    """Data no número de série do Excel."""
+    return (date - datetime.date(1899, 12, 30)).days
+
+
+class Sheet:
+    def __init__(self):
+        self.rows, self.heights = {}, {}
+
+    def put(self, col, row, style, value=None, formula=None):
+        """Texto, fórmula ou célula vazia: os números entram depois, pelo mesmo caminho do --update."""
+        if formula is not None:
+            kind, body = "", f"<f>{escape(formula)}</f>"
+        elif value is not None:
+            kind, body = ' t="inlineStr"', f'<is><t xml:space="preserve">{escape(value)}</t></is>'
+        else:
+            kind, body = "", ""
+        self.rows.setdefault(row, {})[col] = f'<c r="{col}{row}" s="{style}"{kind}>{body}</c>'
+
+    def xml(self, widths, base, merges, conditional="", table=False, selected=False):
+        """widths = larguras a partir da coluna A; as colunas até a Z ficam com o estilo `base`."""
+        cols = "".join(f'<col min="{i}" max="{i}" width="{w}" style="{base}" customWidth="1"/>'
+                       for i, w in enumerate(widths, 1))
+        cols += f'<col min="{len(widths) + 1}" max="26" width="8.88671875" style="{base}"/>'
+        rows = ""
+        for r in sorted(self.rows):
+            height = f' ht="{self.heights[r]}" customHeight="1"' if r in self.heights else ""
+            rows += f'<row r="{r}"{height}>' + "".join(self.rows[r][c] for c in sorted(self.rows[r])) + "</row>"
+        return (f'{HEAD}<worksheet xmlns="{MAIN_NS}" xmlns:r="{REL_NS}"><sheetViews><sheetView showGridLines="0"'
+                + (' tabSelected="1"' if selected else "")
+                + f' workbookViewId="0"><pane ySplit="{FIRST - 1}" topLeftCell="A{FIRST}" activePane="bottomLeft" '
+                  f'state="frozen"/><selection pane="bottomLeft" activeCell="B{FIRST}" sqref="B{FIRST}"/></sheetView>'
+                  f'</sheetViews><sheetFormatPr defaultRowHeight="14.4"/><cols>{cols}</cols><sheetData>{rows}</sheetData>'
+                  f'<mergeCells count="{len(merges)}">' + "".join(f'<mergeCell ref="{m}"/>' for m in merges)
+                + f'</mergeCells>{conditional}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" '
+                  'footer="0.3"/><drawing r:id="rId1"/>'
+                + ('<tableParts count="1"><tablePart r:id="rId2"/></tableParts>' if table else "") + "</worksheet>")
+
+
+# ------------------------------------------------------------------------------------ gráficos
+AXIS_IDS = '<c:axId val="1421796143"/><c:axId val="1342086927"/>'  # categorias e valores
+NO_FILL = "<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>"
+
+
+def solid(color):
+    return f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
+
+
+def tinted(mod):
+    """Cor do texto do tema clareada: mod = 65 nos textos, 15 nas linhas."""
+    return (f'<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="{mod}000"/><a:lumOff val="{100 - mod}000"/>'
+            "</a:schemeClr></a:solidFill>")
+
+
+FRAME = f'<a:ln w="9525">{tinted(15)}<a:round/></a:ln>'
+
+
+def text_format(size, fill, bold=False, rotation=0):
+    """Começo de um corpo de texto, com o parágrafo aberto: quem chama põe o texto e fecha o </a:p>."""
+    return (f'<a:bodyPr rot="{rotation}" vert="horz"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="{size}" b="{int(bold)}">'
+            f'{fill}<a:latin typeface="+mn-lt"/></a:defRPr></a:pPr>')
+
+
+def text_properties(size, fill, bold=False, rotation=0):
+    return f'<c:txPr>{text_format(size, fill, bold, rotation)}<a:endParaRPr lang="pt-BR"/></a:p></c:txPr>'
+
+
+def data_labels(color, fmt="", position="", bold=True):
+    return ("<c:dLbls>" + (f'<c:numFmt formatCode="{fmt}" sourceLinked="0"/>' if fmt else "") + NO_FILL
+            + text_properties(900, solid(color), bold) + (f'<c:dLblPos val="{position}"/>' if position else "")
+            + '<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/>'
+              '<c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>')
+
+
+def reference(sheet, col, count, fmt=None):
+    """Intervalo de uma coluna, com `count` linhas a partir da FIRST; sem `fmt`, é de textos."""
+    kind = "num" if fmt else "str"
+    return (f"<c:{kind}Ref><c:f>'{sheet}'!${col}${FIRST}:${col}${FIRST + count - 1}</c:f><c:{kind}Cache>"
+            + (f"<c:formatCode>{escape(fmt)}</c:formatCode>" if fmt else "")
+            + f'<c:ptCount val="{count}"/></c:{kind}Cache></c:{kind}Ref>')
+
+
+def series(i, name, color, categories, values, width=0, labels=""):
+    """Uma série: linha com marcadores, com `width` (em EMU), ou barra, sem ele."""
+    if width:
+        shape = (f'<c:spPr><a:ln w="{width}" cap="rnd">{solid(color)}<a:round/></a:ln></c:spPr><c:marker><c:symbol '
+                 f'val="circle"/><c:size val="6"/><c:spPr>{solid(color)}<a:ln w="9525">{solid(color)}</a:ln></c:spPr>'
+                 "</c:marker>")
+    else:
+        shape = f'<c:spPr>{solid(color)}<a:ln><a:noFill/></a:ln></c:spPr><c:invertIfNegative val="0"/>'
+    return (f'<c:ser><c:idx val="{i}"/><c:order val="{i}"/><c:tx><c:v>{escape(name)}</c:v></c:tx>{shape}{labels}'
+            f"<c:cat>{categories}</c:cat><c:val>{values}</c:val>" + ('<c:smooth val="0"/>' if width else "")
+            + "</c:ser>")
+
+
+def bars(all_series, direction, grouping, gap, overlap=None):
+    return (f'<c:barChart><c:barDir val="{direction}"/><c:grouping val="{grouping}"/><c:varyColors val="0"/>{all_series}'
+            f'<c:gapWidth val="{gap}"/>' + (f'<c:overlap val="{overlap}"/>' if overlap is not None else "")
+            + f"{AXIS_IDS}</c:barChart>")
+
+
+def lines(all_series):
+    return (f'<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>{all_series}<c:marker val="1"/>{AXIS_IDS}'
+            "</c:lineChart>")
+
+
+def chart(title, plots, horizontal=False, category_fmt="General", value_fmt="0", minimum=0, maximum=None, unit=None,
+          legend=True):
+    category_id, value_id = re.findall(r"<[^>]+>", AXIS_IDS)
+    category_cross, value_cross = (value_id.replace("axId", "crossAx"), category_id.replace("axId", "crossAx"))
+    category_side, value_side, order = ("l", "t", "maxMin") if horizontal else ("b", "l", "minMax")
+    limits = "".join(f'<c:{tag} val="{v}"/>' for tag, v in (("max", maximum), ("min", minimum)) if v is not None)
+    major = f'<c:majorUnit val="{unit}"/>' if unit is not None else ""
+    linked = int(category_fmt == "General")
+    ticks = '<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>'
+    axis_text = text_properties(900, tinted(65), rotation=-60000000)
+    legend_xml = (f'<c:legend><c:legendPos val="b"/><c:overlay val="0"/>{NO_FILL}{text_properties(900, tinted(65))}'
+                  "</c:legend>") if legend else ""
+    return (f'{HEAD}<c:chartSpace xmlns:a="{DRAWING_NS}" xmlns:c="{CHART_NS}" xmlns:r="{REL_NS}"><c:date1904 val="0"/>'
+            '<c:lang val="pt-BR"/><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich>'
+            f'{text_format(1300, solid(NAVY))}<a:r><a:rPr lang="pt-BR"/><a:t>{escape(title)}</a:t></a:r></a:p></c:rich>'
+            f'</c:tx><c:overlay val="0"/>{NO_FILL}</c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>{plots}'
+            f'<c:catAx>{category_id}<c:scaling><c:orientation val="{order}"/></c:scaling><c:delete val="0"/>'
+            f'<c:axPos val="{category_side}"/><c:numFmt formatCode="{category_fmt}" sourceLinked="{linked}"/>{ticks}'
+            f'<c:spPr><a:noFill/>{FRAME}</c:spPr>{axis_text}{category_cross}<c:crosses val="autoZero"/><c:auto val="0"/>'
+            '<c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'
+            f'<c:valAx>{value_id}<c:scaling><c:orientation val="minMax"/>{limits}</c:scaling><c:delete val="0"/>'
+            f'<c:axPos val="{value_side}"/><c:majorGridlines><c:spPr><a:ln w="9525">{solid("E7E6E6")}<a:round/></a:ln>'
+            f'</c:spPr></c:majorGridlines><c:numFmt formatCode="{value_fmt}" sourceLinked="0"/>{ticks}{NO_FILL}{axis_text}'
+            f'{value_cross}<c:crosses val="autoZero"/><c:crossBetween val="between"/>{major}</c:valAx>{NO_FILL}'
+            f'</c:plotArea>{legend_xml}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr>'
+            f'<a:solidFill><a:schemeClr val="bg1"/></a:solidFill>{FRAME}</c:spPr></c:chartSpace>')
+
+
+def drawing(row, height, frames):
+    """Gráficos lado a lado a partir da linha `row` (de 0); frames = [(nome, (coluna, recuo) inicial, final)]."""
+    anchors = ""
+    for i, (name, start, end) in enumerate(frames, 1):
+        corners = "".join(f"<xdr:{tag}><xdr:col>{col}</xdr:col><xdr:colOff>{offset}</xdr:colOff><xdr:row>{r}</xdr:row>"
+                          f"<xdr:rowOff>{row_offset}</xdr:rowOff></xdr:{tag}>"
+                          for tag, (col, offset), r, row_offset in (("from", start, row, 0),
+                                                                    ("to", end, row + height, 152400)))
+        anchors += (f'<xdr:twoCellAnchor>{corners}<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr>'
+                    f'<xdr:cNvPr id="{i + 1}" name="{name}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm>'
+                    '<a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic>'
+                    f'<a:graphicData uri="{CHART_NS}"><c:chart xmlns:c="{CHART_NS}" xmlns:r="{REL_NS}" r:id="rId{i}"/>'
+                    "</a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>")
+    return f'{HEAD}<xdr:wsDr xmlns:xdr="{SHEET_DRAWING_NS}" xmlns:a="{DRAWING_NS}">{anchors}</xdr:wsDr>'
+
+
+# ------------------------------------------------------------------------- aba "Avanço total"
+CHECK_LABEL = "Total = plano atual do dia"
+
+
+def total_formulas(rows, total, cols, date_cell, check_cell):
+    """{célula: fórmula}: rows = linhas das fases, total = linha do Total, cols = {título: letra da coluna}."""
+    items, resolved, pending, blocked, share = (cols[n] for n in ("Itens", "Resolvidos", "Pendentes", "Bloqueados",
+                                                                  "% resolvido"))
+    found = {}
+    for r in list(rows) + [total]:
+        found[f"{items}{r}"] = f"SUM({resolved}{r}:{blocked}{r})"
+        found[f"{share}{r}"] = f"IFERROR({resolved}{r}/{items}{r},0)"
+    for col in (items, resolved, pending, blocked):
+        found[f"{col}{total}"] = f"SUM({col}{min(rows)}:{col}{max(rows)})"
+
+    def of_day(column):
+        return f"_xlfn.XLOOKUP({date_cell},{TABLE}[Data],{TABLE}[{column}])"
+    found[check_cell] = (f'IFERROR(IF(AND({items}{total}={of_day("Itens (atual)")},{resolved}{total}='
+                         f'{of_day("Resolvidos (atual)")},{blocked}{total}={of_day("Bloqueados")}),"OK","Divergente"),'
+                         '"Sem linha do dia")')
+    return found
+
+
+def build_total(styles, title, plan, phases):
+    """Aba sem os números; phases = nomes das fases. Devolve (aba, gráficos, desenho)."""
+    s, last, total = Sheet(), FIRST + len(phases) - 1, FIRST + len(phases)
+    check, rules = total + 3, total + 5
+    base, note = styles.xf(), styles.xf(color=NOTE, italic=True)
+    heading = dict(color=WHITE, bold=True, fill=NAVY)
+    cols = dict(zip(("Itens", "Resolvidos", "Pendentes", "Bloqueados", "% resolvido"), "CDEFG"))
+    formulas = total_formulas(range(FIRST, total), total, cols, "$C$4", f"C{check}")
+
+    s.put("B", 2, styles.xf(color=NAVY, bold=True, size=16), f"{title} — {TOTAL}")
+    s.put("B", 3, note, f"Retrato do plano por fase. Os valores em azul vêm do {plan}.md, pelo --update ou digitados; o resto é "
+                        "calculado.")
+    s.put("B", 4, styles.xf(bold=True), "Atualizado em")
+    s.put("C", 4, styles.xf(F_DATE, INPUT, align=CENTER))
+    s.put("B", 6, styles.xf(align=HEADER.replace("center", "left", 1), **heading), "Fase")
+    for name, col in cols.items():
+        s.put(col, 6, styles.xf(align=HEADER, **heading), name)
+
+    line = ("thin", "D9D9D9")
+    for i, name in enumerate(phases):
+        r = FIRST + i
+        border = {} if i == 0 else {"top": line}
+        if r == last:
+            border["bottom"] = line
+        look = dict(fill="F2F2F2" if i % 2 else WHITE, border=border)
+        s.put("B", r, styles.xf(color=BLACK, **look), name)
+        s.put("C", r, styles.xf(F_INT, BLACK, align=CENTER, **look), formula=formulas[f"C{r}"])
+        for col in "DEF":
+            s.put(col, r, styles.xf(F_INT, INPUT, align=CENTER, **look))
+        s.put("G", r, styles.xf(F_PCT, BLACK, bold=True, align=CENTER, **look), formula=formulas[f"G{r}"])
+
+    look = dict(color=BLACK, bold=True, border={"top": ("medium", NAVY), "bottom": ("double", NAVY)})
+    s.put("B", total, styles.xf(**look), "Total")
+    for col in "CDEFG":
+        s.put(col, total, styles.xf(F_PCT if col == "G" else F_INT, align=CENTER, **look), formula=formulas[f"{col}{total}"])
+
+    s.put("B", total + 1, styles.xf(color=BLACK))
+    s.put("B", total + 2, styles.xf(color=NAVY, bold=True), "Conferência com o Avanço por dia (mesma data)")
+    s.put("B", check, styles.xf(color=NOTE), CHECK_LABEL)
+    s.put("C", check, styles.xf(color=BLACK, align=CENTER), formula=formulas[f"C{check}"])
+    for col in "BCDEFG":
+        s.put(col, rules, styles.xf(color=NOTE, italic=True, align='vertical="top" wrapText="1"'),
+              "Regras: Resolvidos = Feito + Cancelado; Pendentes inclui Em análise e Aprovado. Itens = soma das três colunas."
+              if col == "B" else None)
+    s.heights = {6: 31.95, total: 15, total + 1: 15, rules: 28}
+
+    green, red = (styles.dxf(f'<font><b/><i val="0"/><color rgb="FF{color}"/></font>') for color in ("008000", RED))
+    conditional = (f'<conditionalFormatting sqref="C{check}"><cfRule type="notContainsText" dxfId="{red}" priority="1" '
+                   f'operator="notContains" text="OK"><formula>ISERROR(SEARCH("OK",C{check}))</formula></cfRule>'
+                   f'<cfRule type="containsText" dxfId="{green}" priority="2" operator="containsText" text="OK">'
+                   f'<formula>NOT(ISERROR(SEARCH("OK",C{check})))</formula></cfRule></conditionalFormatting>')
+    xml = s.xml([2.21875, 32] + [14.44140625] * 8, base, [f"B{rules}:G{rules}"], conditional, selected=True)
+
+    names, count = reference(TOTAL, "B", len(phases)), len(phases)
+    status = "".join(series(k, name, color, names, reference(TOTAL, cols[name], count, F_INT))
+                     for k, (name, color) in enumerate((("Resolvidos", GREEN), ("Pendentes", GREY), ("Bloqueados", RED))))
+    resolved = series(0, "% resolvido", NAVY, names, reference(TOTAL, "G", count, F_PCT),
+                      labels=data_labels(NAVY, "0%", bold=False))
+    charts = [chart("Status dos itens por fase", bars(status, "bar", "stacked", 150, 100), horizontal=True, minimum=None),
+              chart("% resolvido por fase", bars(resolved, "bar", "clustered", 60), horizontal=True, value_fmt="0%",
+                    maximum=1.1, unit=0.2, legend=False)]
+    return xml, charts, drawing(rules + 1, 19, [("chtStatusFase", (1, 0), (5, 100000)),
+                                                ("chtPctFase", (5, 300000), (9, 400000))])
+
+
+# ----------------------------------------------------------------------- aba "Avanço por dia"
+# (coluna, largura, título, formato, negrito, fórmula). Sem fórmula, é valor digitado (azul). Nas fórmulas, @[Coluna] é
+# a coluna na mesma linha da tabela, e ^[Coluna], a célula dela na linha de cima.
+DAILY_TABLE = [
+    ("B", 12.5546875, "Data", F_DATE, False, None),
+    ("C", 8.5, "No dia", F_INT, False, "@[Resolvidos (atual)]-N(^[Resolvidos (atual)])"),
+    ("D", 12, "Resolvidos (inicial)", F_INT, False, None),
+    ("E", 12, "Itens (inicial)", F_INT, False, None),
+    ("F", 10.5, "% (inicial)", F_PCT, False, "@[Resolvidos (inicial)]/@[Itens (inicial)]"),
+    ("G", 12, "Resolvidos (atual)", F_INT, False, None),
+    ("H", 12, "Itens (atual)", F_INT, False, None),
+    ("I", 10.5, "% (atual)", F_PCT, True, "@[Resolvidos (atual)]/@[Itens (atual)]"),
+    ("J", 12, "Δ (p.p.)", F_PP, False,
+     'IF(ROW()=ROW(' + TABLE + '[#Headers])+1,"—",(@[% (atual)]-N(^[% (atual)]))*100)'),
+    ("K", 11.5, "Em aberto", F_INT, False, "@[Itens (atual)]-@[Resolvidos (atual)]"),
+    ("L", 11.5, "Pendentes", F_INT, False, "@[Em aberto]-@[Bloqueados]"),
+    ("M", 12, "Bloqueados", F_INT, False, None),
+]
+
+
+def daily_formula(formula, row, cols=None):
+    """Fórmula da linha `row`; cols = {título: letra da coluna}, se não forem as do modelo."""
+    cols = cols or {name: col for col, _width, name, *_ in DAILY_TABLE}
+    formula = re.sub(r"\^\[([^\]]+)\]", lambda m: f"{cols[m.group(1)]}{row - 1}", formula)
+    return re.sub(r"@\[([^\]]+)\]", lambda m: f"{TABLE}[[#This Row],[{m.group(1)}]]", formula)
+
+
+def daily_values(day, before):
+    """{título: valor} de uma linha da tabela; day = item do read_days, before = o do dia anterior (ou None)."""
+    date, resolved_initial, initial, resolved, items, blocked = day
+    share = ratio(resolved, items)
+    return {"Data": serial(date), "Resolvidos (inicial)": resolved_initial, "Itens (inicial)": initial,
+            "Resolvidos (atual)": resolved, "Itens (atual)": items, "Bloqueados": blocked,
+            "No dia": resolved - (before[3] if before else 0), "% (inicial)": ratio(resolved_initial, initial),
+            "% (atual)": share, "Δ (p.p.)": (share - ratio(before[3], before[4])) * 100 if before else "—",
+            "Em aberto": items - resolved, "Pendentes": items - resolved - blocked}
+
+
+def build_daily(styles, title, plan, initial):
+    """Aba sem os números, com uma linha em branco na tabela. Devolve (aba, tabela, gráficos, desenho)."""
+    s = Sheet()
+    base, note = styles.xf(), styles.xf(color=NOTE, italic=True)
+
+    s.put("B", 2, styles.xf(color=NAVY, bold=True, size=16), f"{title} — {DAILY}")
+    s.put("B", 3, note, f"Uma linha por dia de trabalho. Os valores em azul vêm do {plan}-PROGRESS.md, pelo --update ou "
+                        "digitados; o resto é calculado.")
+    for cols, text in (("DEF", f"Plano inicial (fixo: {initial} itens)"), ("GHIJ", "Plano atual"), ("KLM", "Em aberto")):
+        for col in cols:
+            border = {side: ("thick", WHITE) for side, edge in (("left", cols[0]), ("right", cols[-1])) if col == edge}
+            s.put(col, 5, styles.xf(color=NAVY, bold=True, fill="D9E1F2", border=border, align=CENTER),
+                  text if col == cols[0] else None)
+    s.heights = {6: 31.95}
+
+    header_style = styles.xf(color=WHITE, bold=True, fill=NAVY, align=HEADER)
+    header_dxf = styles.dxf(f'<font><b/><sz val="11"/><color rgb="FF{WHITE}"/><name val="Calibri"/><scheme val="minor"/>'
+                            f'</font><fill><patternFill patternType="solid"><bgColor rgb="FF{NAVY}"/></patternFill></fill>'
+                            f"<alignment {HEADER}/>")
+    columns = ""
+    for i, (col, _width, name, fmt, bold, formula) in enumerate(DAILY_TABLE, 1):
+        color, filled = (BLACK, daily_formula(formula, FIRST)) if formula else (INPUT, None)
+        s.put(col, 6, header_style, name)
+        s.put(col, FIRST, styles.xf(fmt, color, bold, align=CENTER), formula=filled)
+        columns += f'<tableColumn id="{i}" name="{attr(name)}" dataDxfId="{styles.column_dxf(fmt, color, bold)}"'
+        columns += (f"><calculatedColumnFormula>{escape(filled)}</calculatedColumnFormula></tableColumn>"
+                    if formula else "/>")
+    s.put("B", FIRST + 1, note, "Para preencher à mão: insira uma linha no fim da tabela (clique direito → Inserir) e digite só as "
+                                "colunas em azul; as demais se calculam sozinhas.")
+    s.put("B", FIRST + 2, note, '"No dia" = resolvidos do plano atual menos os do dia anterior. "Δ" = diferença do % atual para '
+                                "o dia anterior. Resolvidos = Feito + Cancelado.")
+    xml = s.xml([2.21875] + [width for _col, width, *_ in DAILY_TABLE], base, ["D5:F5", "G5:J5", "K5:M5"], table=True)
+
+    area = f"B6:M{FIRST}"
+    hidden = "".join(f'<filterColumn colId="{i}" hiddenButton="1"/>' for i in range(len(DAILY_TABLE)))
+    table = (f'{HEAD}<table xmlns="{MAIN_NS}" id="1" name="{TABLE}" displayName="{TABLE}" ref="{area}" totalsRowShown="0" '
+             f'headerRowDxfId="{header_dxf}"><autoFilter ref="{area}">{hidden}</autoFilter>'
+             f'<tableColumns count="{len(DAILY_TABLE)}">{columns}</tableColumns><tableStyleInfo name="TableStyleLight9" '
+             'showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>')
+
+    dates = reference(DAILY, "B", 1, "m/d/yyyy")
+    evolution = lines(series(0, "Plano atual", NAVY, dates, reference(DAILY, "I", 1, F_PCT), 38100,
+                             data_labels(NAVY, "0%", "t"))
+                      + series(1, f"Plano inicial ({initial} itens)", BLUE, dates, reference(DAILY, "F", 1, F_PCT), 25400))
+    pace = (bars(series(0, "Itens resolvidos no dia", GREEN, dates, reference(DAILY, "C", 1, F_INT),
+                        labels=data_labels(WHITE, position="inBase")), "col", "clustered", 80, -27)
+            + lines(series(1, "Em aberto", RED, dates, reference(DAILY, "K", 1, F_INT), 31750, data_labels(RED))))
+    charts = [chart("Evolução do % resolvido", evolution, category_fmt="dd/mm", value_fmt="0%", maximum=1),
+              chart("Ritmo diário: resolvidos no dia × em aberto", pace, category_fmt="dd/mm")]
+    return xml, table, charts, drawing(FIRST + 3, 20, [("chtEvolucaoPct", (1, 0), (6, 750000)),
+                                                       ("chtRitmoDiario", (7, 150000), (13, 0))])
+
+
+# ------------------------------------------------------------------------------------- arquivo
+def relationships(*targets):
+    links = "".join(f'<Relationship Id="rId{i}" Type="{REL_NS}/{kind}" Target="{path}"/>'
+                    for i, (kind, path) in enumerate(targets, 1))
+    return f'{HEAD}<Relationships xmlns="{PACKAGE_NS}/relationships">{links}</Relationships>'
+
+
+def skeleton(title, plan, initial, phases):
+    """{caminho dentro do .xlsx: conteúdo} de uma planilha nova, com as fórmulas e os gráficos, sem os números."""
+    styles = Styles()
+    total_xml, total_charts, total_drawing = build_total(styles, title, plan, phases)
+    daily_xml, table, daily_charts, daily_drawing = build_daily(styles, title, plan, initial)
+    typed = {  # caminho: (tipo de conteúdo, conteúdo)
+        "xl/workbook.xml": ("spreadsheetml.sheet.main", (
+            f'{HEAD}<workbook xmlns="{MAIN_NS}" xmlns:r="{REL_NS}"><bookViews><workbookView/></bookViews><sheets>'
+            f'<sheet name="{TOTAL}" sheetId="1" r:id="rId1"/><sheet name="{DAILY}" sheetId="2" r:id="rId2"/></sheets>'
+            '<calcPr calcId="191029"/></workbook>')),  # sem bookViews, o Excel não deixa acrescentar uma aba
+        "xl/styles.xml": ("spreadsheetml.styles", styles.xml()),
+        "xl/theme/theme1.xml": ("theme", theme()),
+        "xl/worksheets/sheet1.xml": ("spreadsheetml.worksheet", total_xml),
+        "xl/worksheets/sheet2.xml": ("spreadsheetml.worksheet", daily_xml),
+        "xl/tables/table1.xml": ("spreadsheetml.table", table),
+        "xl/drawings/drawing1.xml": ("drawing", total_drawing),
+        "xl/drawings/drawing2.xml": ("drawing", daily_drawing),
+    }
+    for i, xml in enumerate(total_charts + daily_charts, 1):
+        typed[f"xl/charts/chart{i}.xml"] = ("drawingml.chart", xml)
+    overrides = "".join(f'<Override PartName="/{path}" ContentType="application/vnd.openxmlformats-officedocument.{kind}+xml"/>'
+                        for path, (kind, _xml) in typed.items())
+    return {
+        "[Content_Types].xml": f'{HEAD}<Types xmlns="{PACKAGE_NS}/content-types"><Default Extension="rels" ContentType='
+                               '"application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" '
+                               f'ContentType="application/xml"/>{overrides}</Types>',
+        "_rels/.rels": relationships(("officeDocument", "xl/workbook.xml")),
+        "xl/_rels/workbook.xml.rels": relationships(
+            ("worksheet", "worksheets/sheet1.xml"), ("worksheet", "worksheets/sheet2.xml"), ("styles", "styles.xml"),
+            ("theme", "theme/theme1.xml")),
+        "xl/worksheets/_rels/sheet1.xml.rels": relationships(("drawing", "../drawings/drawing1.xml")),
+        "xl/worksheets/_rels/sheet2.xml.rels": relationships(("drawing", "../drawings/drawing2.xml"),
+                                                             ("table", "../tables/table1.xml")),
+        "xl/drawings/_rels/drawing1.xml.rels": relationships(("chart", "../charts/chart1.xml"),
+                                                             ("chart", "../charts/chart2.xml")),
+        "xl/drawings/_rels/drawing2.xml.rels": relationships(("chart", "../charts/chart3.xml"),
+                                                             ("chart", "../charts/chart4.xml")),
+        **{path: xml for path, (_kind, xml) in typed.items()},
+    }
+
+
+# ----------------------------------------------------------------- referências das fórmulas
+REF = r"\$?[A-Z]{1,3}\$?\d{1,7}"
+TOKEN = re.compile(r'"(?:[^"]|"")*"|\[(?:[^\[\]]|\[[^\[\]]*\])*\]'  # textos e colunas de tabela: ficam como estão
+                   r"|(?P<sheet>(?:'(?:[^']|'')+'|[^\W\d][\w.]*)!)?(?<![\w.$])"
+                   rf"(?P<a>{REF})(?::(?P<b>{REF}))?(?![\w(.!])")
+
+
+def split(ref):
+    """'$B$7' → ('$', número da coluna, '$', 7)."""
+    fixed_col, letters, fixed_row, row = re.match(r"(\$?)([A-Z]+)(\$?)(\d+)$", ref).groups()
+    number = 0
+    for letter in letters:
+        number = number * 26 + ord(letter) - 64
+    return fixed_col, number, fixed_row, int(row)
+
+
+def letters_of(number):
+    text = ""
+    while number:
+        number, rest = divmod(number - 1, 26)
+        text = chr(65 + rest) + text
+    return text
+
+
+def rewrite(formula, change):
+    """Troca cada referência da fórmula por change(aba ou None, início, fim ou None) → (início, fim)."""
+    def one(m):
+        if not m.group("a"):
+            return m.group(0)
+        sheet = m.group("sheet") or ""
+        a, b = change(sheet[:-1].strip("'").replace("''", "'") or None, m.group("a"), m.group("b"))
+        return sheet + a + (f":{b}" if b else "")
+    return TOKEN.sub(one, formula)
+
+
+def copied(formula, rows, cols=0):
+    """A fórmula como fica ao ser copiada para `rows` linhas abaixo e `cols` colunas à direita."""
+    def move(ref):
+        fixed_col, col, fixed_row, row = split(ref)
+        return f"{fixed_col}{letters_of(col if fixed_col else col + cols)}{fixed_row}{row if fixed_row else row + rows}"
+    return rewrite(formula, lambda _sheet, a, b: (move(a), b and move(b)))
+
+
+class Growth:
+    """`count` linhas novas depois da `last`, a última da tabela, na aba `sheet`. Como o Excel faz: o que está abaixo desce,
+    e o intervalo que vai até o último dia, desde o primeiro, cresce."""
+
+    def __init__(self, sheet, first, last, count):
+        self.sheet, self.first, self.last, self.count = sheet, first, last, count
+
+    def fix(self, formula, own=True, stretch=True):
+        """own: referência sem nome de aba é desta aba. stretch=False: só desce, não cresce."""
+        def down(ref, always=False):
+            fixed_col, col, fixed_row, row = split(ref)
+            return f"{fixed_col}{letters_of(col)}{fixed_row}{row + self.count}" if always or row > self.last else ref
+
+        def change(sheet, a, b):
+            if sheet != self.sheet and not (sheet is None and own):
+                return a, b
+            if b and stretch and split(a)[3] <= self.first and split(b)[3] == self.last:
+                return a, down(b, always=True)
+            return down(a), b and down(b)
+        return rewrite(formula, change)
+
+
+# --------------------------------------------------------------------- planilha que já existe
+WORKBOOK, CONTENT_TYPES = "xl/workbook.xml", "[Content_Types].xml"
+
+
+def nodes(parent, name):
+    return parent.getElementsByTagNameNS("*", name)
+
+
+def children(parent, name):
+    return [n for n in parent.childNodes if n.nodeType == n.ELEMENT_NODE and n.localName == name]
+
+
+def child(parent, name):
+    return next(iter(children(parent, name)), None)
+
+
+def text_of(node):
+    return "".join(n.data for n in node.childNodes if n.nodeType in (n.TEXT_NODE, n.CDATA_SECTION_NODE))
+
+
+def set_text(node, text):
+    for n in list(node.childNodes):
+        node.removeChild(n)
+    node.appendChild(node.ownerDocument.createTextNode(text))
+
+
+def add(parent, name, before=None):
+    """Elemento novo, com o mesmo prefixo de namespace do pai."""
+    node = parent.ownerDocument.createElementNS(parent.namespaceURI, f"{parent.prefix}:{name}" if parent.prefix else name)
+    return parent.insertBefore(node, before)
+
+
+def drop_attributes(node, *names):
+    for name in names:
+        if node.hasAttribute(name):
+            node.removeAttribute(name)
+
+
+def serialize(node):
+    """XML do nó. O toxml() do minidom perderia as quebras de linha dentro dos atributos."""
+    if node.nodeType == node.ELEMENT_NODE:
+        start = node.tagName + "".join(f' {name}="{attr(value)}"' for name, value in node.attributes.items())
+        body = "".join(serialize(n) for n in node.childNodes)
+        return f"<{start}>{body}</{node.tagName}>" if body else f"<{start}/>"
+    if node.nodeType in (node.TEXT_NODE, node.CDATA_SECTION_NODE):
+        return escape(node.data, {"\r": "&#13;"})
+    return node.toxml()
+
+
+class Package:
+    """As partes de um .xlsx. Só as que o script abre são regravadas; as outras passam como estão."""
+
+    def __init__(self, parts):
+        self.parts, self._doms = parts, {}
+
+    def dom(self, path):
+        if path not in self._doms:
+            self._doms[path] = minidom.parseString(self.parts[path])
+        return self._doms[path]
+
+    def rels(self, path):
+        """{id: (tipo, caminho)} das ligações internas de uma parte."""
+        folder, name = posixpath.split(path)
+        file = f"{folder}/_rels/{name}.rels"
+        if file not in self.parts:
+            return {}
+        return {r.getAttribute("Id"): (r.getAttribute("Type").rsplit("/", 1)[-1],
+                                       posixpath.normpath(posixpath.join("/", folder, r.getAttribute("Target")))[1:])
+                for r in nodes(self.dom(file), "Relationship") if r.getAttribute("TargetMode") != "External"}
+
+    def sheets(self):
+        """{nome da aba: caminho}, só das planilhas de células."""
+        rels = self.rels(WORKBOOK)
+        found = {s.getAttribute("name"): rels.get(s.getAttributeNS(REL_NS, "id"))
+                 for s in children(child(self.dom(WORKBOOK).documentElement, "sheets"), "sheet")}
+        return {name: rel[1] for name, rel in found.items() if rel and rel[0] == "worksheet"}
+
+    def strings(self):
+        path = "xl/sharedStrings.xml"
+        if path not in self.parts:
+            return []
+        return ["".join(text_of(t) for t in nodes(item, "t") if t.parentNode.localName != "rPh")
+                for item in nodes(self.dom(path), "si")]
+
+    def recalculate_on_open(self):
+        """O Excel recalcula tudo ao abrir; a ordem de cálculo guardada cita as células antigas, e ele a refaz."""
+        root = self.dom(WORKBOOK).documentElement
+        calc = child(root, "calcPr")
+        if calc is None:
+            after = [n for name in ("sheets", "functionGroups", "externalReferences", "definedNames")
+                     for n in children(root, name)][-1]
+            calc = add(root, "calcPr", after.nextSibling)
+        calc.setAttribute("fullCalcOnLoad", "1")
+        for rel in list(nodes(self.dom("xl/_rels/workbook.xml.rels"), "Relationship")):
+            if rel.getAttribute("Type").endswith("/calcChain"):
+                rel.parentNode.removeChild(rel)
+        for part in list(nodes(self.dom(CONTENT_TYPES), "Override")):
+            if part.getAttribute("PartName") == "/xl/calcChain.xml":
+                part.parentNode.removeChild(part)
+        self.parts.pop("xl/calcChain.xml", None)
+
+    def write(self, target):
+        """Grava num arquivo temporário e só então troca: uma falha no meio não estraga a planilha."""
+        for path, dom in self._doms.items():
+            if path in self.parts:
+                self.parts[path] = (HEAD + serialize(dom.documentElement)).encode("utf-8")
+        temporary = target.with_name(f"{target.name}.tmp")
+        try:
+            with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as z:
+                for path, content in self.parts.items():
+                    z.writestr(path, content)
+            os.replace(temporary, target)
+        except PermissionError:
+            stop(f"não consegui gravar {target}. Se a planilha está aberta no Excel, feche-a e rode de novo.")
+        finally:
+            if temporary.exists():
+                temporary.unlink()
+
+
+class Grid:
+    """As células de uma aba, lidas e alteradas no próprio XML."""
+
+    def __init__(self, package, path):
+        self.dom, self.strings = package.dom(path), package.strings()
+        self.data = nodes(self.dom, "sheetData")[0]
+        self.index()
+        self._unshare()
+
+    def index(self):
+        self.rows = {int(r.getAttribute("r")): r for r in children(self.data, "row")}
+        self.cells = {c.getAttribute("r"): c for row in self.rows.values() for c in children(row, "c")}
+
+    def value(self, ref):
+        """Texto, número (float) ou None, se a célula está vazia."""
+        cell = self.cells.get(ref)
+        if cell is None:
+            return None
+        kind = cell.getAttribute("t")
+        if kind == "inlineStr":
+            return "".join(text_of(t) for t in nodes(cell, "t"))
+        raw = text_of(child(cell, "v")) if child(cell, "v") else ""
+        if not raw:
+            return None
+        return self.strings[int(raw)] if kind == "s" else float(raw) if kind in ("", "n") else raw
+
+    def formula(self, ref):
+        f = child(self.cells[ref], "f") if ref in self.cells else None
+        return None if f is None else text_of(f)
+
+    def repair(self, ref, formula):
+        """Conserta a referência à linha de cima, que o Excel deixa errada quando se insere ou apaga uma linha no meio da
+        tabela. Só mexe na fórmula do modelo, e não na que o usuário trocou. Devolve se consertou."""
+        def shape(text):
+            return re.sub(r"\bN\((?:#REF!|[A-Z]+\d+)\)", "N()", text or "")
+        old = self.formula(ref)
+        if old == formula or shape(old) != shape(formula):
+            return False
+        set_text(child(self.cells[ref], "f"), formula)
+        return True
+
+    def find(self, text):
+        """(coluna, linha) da primeira célula com o texto, ou None."""
+        for ref in self.cells:
+            value = self.value(ref)
+            if isinstance(value, str) and value.strip() == text:
+                return letters_of(split(ref)[1]), split(ref)[3]
+        return None
+
+    def _store(self, cell, value):
+        for v in children(cell, "v") + children(cell, "is"):
+            cell.removeChild(v)
+        drop_attributes(cell, "t")
+        if value is not None:
+            if isinstance(value, str):
+                cell.setAttribute("t", "str")
+            set_text(add(cell, "v"), str(value))
+
+    def put(self, ref, value):
+        """Escreve um valor azul e devolve se ele mudou. Célula em que o usuário pôs uma fórmula fica como está."""
+        if self.formula(ref) is not None or self.value(ref) == value:
+            return False
+        if ref not in self.cells:
+            _fixed, col, _fixed, number = split(ref)
+            if number not in self.rows:
+                after = next((self.rows[r] for r in sorted(self.rows) if r > number), None)
+                self.rows[number] = add(self.data, "row", after)
+                self.rows[number].setAttribute("r", str(number))
+            row = self.rows[number]
+            after = next((c for c in children(row, "c") if split(c.getAttribute("r"))[1] > col), None)
+            self.cells[ref] = add(row, "c", after)
+            self.cells[ref].setAttribute("r", ref)
+        self._store(self.cells[ref], value)
+        return True
+
+    def refresh(self, known):
+        """Resultados guardados das fórmulas: known = {célula: (fórmula do modelo, valor)}. As outras ficam sem, para nenhum
+        programa mostrar um número velho; o Excel calcula todas ao abrir."""
+        for ref, cell in self.cells.items():
+            formula = self.formula(ref)
+            if formula is not None:
+                self._store(cell, known[ref][1] if ref in known and known[ref][0] == formula else None)
+
+    def _unshare(self):
+        """Dá a cada célula a sua fórmula: o Excel pode guardar uma só para várias células."""
+        shared = {ref: child(cell, "f") for ref, cell in self.cells.items() if self.formula(ref) is not None
+                  and child(cell, "f").getAttribute("t") == "shared"}
+        masters = {f.getAttribute("si"): (split(ref), text_of(f)) for ref, f in shared.items() if text_of(f)}
+        for ref, f in shared.items():
+            if f.getAttribute("si") not in masters:
+                continue
+            (_c, col, _r, row), formula = masters[f.getAttribute("si")]
+            if not text_of(f):
+                set_text(f, copied(formula, split(ref)[3] - row, split(ref)[1] - col))
+            drop_attributes(f, "t", "ref", "si")
+
+
+# ------------------------------------------------------------------------------- atualização
+RANGES = {"mergeCell": "ref", "conditionalFormatting": "sqref", "dataValidation": "sqref", "hyperlink": "ref",
+          "ignoredError": "sqref", "protectedRange": "sqref", "dimension": "ref"}
+
+
+def shown(date):
+    return f"{date:%d/%m/%Y}"
+
+
+def insert_rows(package, path, table_path, grid, growth):
+    """Insere na tabela as linhas de `growth`, com o formato e as fórmulas da última, e ajusta o que depende delas."""
+    last, count = growth.last, growth.count
+    table = package.dom(table_path).documentElement
+    left, right = (split(ref)[1] for ref in table.getAttribute("ref").split(":"))
+    for _kind, target in package.rels(path).values():
+        rows = re.findall(rb'\bref="\$?[A-Z]+\$?(\d+)', package.parts.get(target, b""))
+        if target != table_path and any(int(r) > last for r in rows):
+            stop(f"há outra tabela ou comentários abaixo da tabela {TABLE}, e o script não sabe movê-los. Insira {count} "
+                 "linha(s) no fim da tabela pelo Excel, deixe-as em branco, salve e rode de novo.")
+
+    for ref, cell in grid.cells.items():
+        f = child(cell, "f")
+        if f is not None:
+            _c, col, _r, row = split(ref)
+            inside = left <= col <= right and row <= last
+            set_text(f, growth.fix(text_of(f), stretch=not inside))
+            if f.hasAttribute("ref"):
+                f.setAttribute("ref", growth.fix(f.getAttribute("ref"), stretch=False))
+    model, below = grid.rows[last], [r for r in sorted(grid.rows) if r > last]
+    for r in below:
+        grid.rows[r].setAttribute("r", str(r + count))
+        for cell in children(grid.rows[r], "c"):
+            cell.setAttribute("r", f"{letters_of(split(cell.getAttribute('r'))[1])}{r + count}")
+    before = grid.rows[below[0]] if below else None
+    for k in range(1, count + 1):
+        row = model.cloneNode(False)
+        row.setAttribute("r", str(last + k))
+        drop_attributes(row, "hidden")
+        for cell in children(model, "c"):
+            col = split(cell.getAttribute("r"))[1]
+            if left <= col <= right:
+                new = row.appendChild(cell.cloneNode(True))
+                new.setAttribute("r", f"{letters_of(col)}{last + k}")
+                grid._store(new, None)
+                if child(new, "f"):
+                    set_text(child(new, "f"), copied(text_of(child(new, "f")), k))
+        grid.data.insertBefore(row, before)
+    grid.index()
+
+    for node in nodes(grid.dom, "*"):  # o resto da aba: mesclas, formatação condicional, validações, quebras de página
+        name = node.localName
+        if name in RANGES:
+            node.setAttribute(RANGES[name], growth.fix(node.getAttribute(RANGES[name])))
+        elif name in ("formula", "formula1", "formula2", "sqref") or (name == "f" and node.parentNode.localName != "c"):
+            if text_of(node).strip():
+                set_text(node, growth.fix(text_of(node)))
+        elif name == "brk" and node.parentNode.localName == "rowBreaks" and int(node.getAttribute("id")) > last:
+            node.setAttribute("id", str(int(node.getAttribute("id")) + count))
+    for node in [table] + list(nodes(table, "*")):
+        if node.hasAttribute("ref"):
+            node.setAttribute("ref", growth.fix(node.getAttribute("ref")))
+    for kind, target in package.rels(path).values():
+        if kind == "drawing":
+            for corner in list(nodes(package.dom(target), "from")) + list(nodes(package.dom(target), "to")):
+                row = child(corner, "row")
+                if int(text_of(row)) >= last:  # conta de 0
+                    set_text(row, str(int(text_of(row)) + count))
+
+    for name in nodes(package.dom(WORKBOOK), "definedName"):  # e o que fica fora dela: nomes, outras abas e gráficos
+        set_text(name, growth.fix(text_of(name), own=False))
+    for other in package.sheets().values():
+        if other != path:
+            for f in nodes(package.dom(other), "f"):
+                if text_of(f):
+                    set_text(f, growth.fix(text_of(f), own=False))
+    for part in chart_parts(package):
+        for node in list(nodes(package.dom(part), "f")) + list(nodes(package.dom(part), "sqref")):
+            set_text(node, growth.fix(text_of(node), own=False))
+
+
+def chart_parts(package):
+    return [p for p in package.parts if re.match(r"xl/charts/chart[^/]*\.xml$", p)]
+
+
+def refresh_charts(package, grids):
+    """Valores guardados nos gráficos, para quem os mostra sem recalcular; grids = {nome da aba: Grid}."""
+    for part in chart_parts(package):
+        for kind in ("num", "str"):
+            for reference_node in nodes(package.dom(part), f"{kind}Ref"):
+                m = TOKEN.fullmatch(text_of(child(reference_node, "f")))
+                cache = child(reference_node, f"{kind}Cache")
+                sheet = (m and m.group("sheet") or "")[:-1].strip("'")
+                if cache is None or sheet not in grids or not m.group("b"):
+                    continue
+                (_c, col, _r, top), (_c, right, _r, bottom) = split(m.group("a")), split(m.group("b"))
+                if col != right:
+                    continue
+                for old in children(cache, "pt") + children(cache, "ptCount"):
+                    cache.removeChild(old)
+                after = child(cache, "extLst")
+                add(cache, "ptCount", after).setAttribute("val", str(bottom - top + 1))
+                for i in range(bottom - top + 1):
+                    value = grids[sheet].value(f"{letters_of(col)}{top + i}")
+                    if value is not None and isinstance(value, str) == (kind == "str"):
+                        point = add(cache, "pt", after)
+                        point.setAttribute("idx", str(i))
+                        set_text(add(point, "v"), str(value))
+
+
+def update_daily(package, name, path, table_path, days):
+    """Aba "Avanço por dia". Devolve (Grid, {célula: (fórmula, valor)}, dias acrescentados, dias corrigidos)."""
+    table, grid = package.dom(table_path).documentElement, Grid(package, path)
+    start, end = (split(ref) for ref in table.getAttribute("ref").split(":"))
+    first, last = start[3] + 1, end[3] - int(table.getAttribute("totalsRowCount") or 0)
+    cols = {c.getAttribute("name"): letters_of(start[1] + i) for i, c in enumerate(nodes(table, "tableColumn"))}
+    typed = [column for _col, _width, column, _fmt, _bold, formula in DAILY_TABLE if not formula]
+    missing = [c for c in typed if c not in cols]
+    if missing:
+        stop(f"a tabela {TABLE} não tem a coluna '{', '.join(missing)}'.")
+
+    rows, blank = {}, []  # {data: linha}; linhas em branco no fim da tabela
+    for r in range(first, last + 1):
+        date = grid.value(f"{cols['Data']}{r}")
+        if date is None:
+            blank.append(r)
+        elif not isinstance(date, float):
+            stop(f"na aba '{name}', a data da linha {r} ('{date}') é um texto, e não uma data. Digite-a de novo, como data.")
+        elif blank:
+            stop(f"na aba '{name}', a linha {blank[-1]} da tabela não tem data.")
+        elif rows and date <= max(rows):
+            stop(f"na aba '{name}', a data da linha {r} está repetida ou fora de ordem.")
+        else:
+            rows[date] = r
+    wanted = {serial(day[0]): day for day in days}
+    extra = [r for date, r in rows.items() if date not in wanted]
+    if extra:
+        stop(f"na aba '{name}', o dia da linha {extra[0]} não está no 'Avanço por dia' do PROGRESS.md.")
+    new = [date for date in wanted if date not in rows]
+    if new and rows and min(new) < max(rows):
+        stop(f"falta na planilha o dia {shown(wanted[min(new)][0])}, anterior ao último dela. Insira a linha no lugar certo pelo "
+             "Excel, digite só a data, salve e rode de novo.")
+
+    if len(new) > len(blank):
+        growth = Growth(name, first, last, len(new) - len(blank))
+        insert_rows(package, path, table_path, grid, growth)
+        blank += range(last + 1, last + growth.count + 1)
+    rows.update(zip(new, blank))
+
+    known, fixed = {}, 0
+    for i, day in enumerate(days):
+        date = serial(day[0])
+        values = daily_values(day, days[i - 1] if i else None)
+        changed = [grid.put(f"{cols[c]}{rows[date]}", values[c]) for c in typed]
+        for _col, _width, column, _fmt, _bold, formula in DAILY_TABLE:
+            if formula and column in cols and "% (atual)" in cols:
+                ref, formula = f"{cols[column]}{rows[date]}", daily_formula(formula, rows[date], cols)
+                changed.append(grid.repair(ref, formula))
+                known[ref] = (formula, values[column])
+        fixed += any(changed) and date not in new
+    return grid, known, len(new), fixed
+
+
+def update_total(package, path, phases, date):
+    """Aba "Avanço total"; phases = [(nome, resolvidos, pendentes, bloqueados)]. Devolve (Grid, fórmulas, se mudou)."""
+    grid = Grid(package, path)
+    header, label, check = grid.find("Fase"), grid.find("Atualizado em"), grid.find(CHECK_LABEL)
+    if not header or not label:
+        stop(f"a aba '{TOTAL}' não tem a célula '{'Atualizado em' if header else 'Fase'}' do modelo.")
+    cols = {}
+    for ref in grid.cells:
+        if split(ref)[3] == header[1] and isinstance(grid.value(ref), str):
+            cols[grid.value(ref).strip()] = letters_of(split(ref)[1])
+    typed = ("Resolvidos", "Pendentes", "Bloqueados")
+    missing = [c for c in typed if c not in cols]
+    if missing:
+        stop(f"a aba '{TOTAL}' não tem a coluna '{', '.join(missing)}'.")
+
+    rows, total = {}, header[1] + 1  # {fase: linha}
+    while grid.value(f"{header[0]}{total}") != "Total":
+        m = re.match(r"F\d+\b", str(grid.value(f"{header[0]}{total}") or ""))
+        if m:
+            rows[m.group(0)] = total
+        total += 1
+        if total > max(grid.rows):
+            stop(f"a aba '{TOTAL}' não tem a linha 'Total' depois das fases.")
+    wanted = {name.split(" ")[0]: counts for name, *counts in phases}
+    if set(rows) != set(wanted):
+        added, removed = sorted(set(wanted) - set(rows)), sorted(set(rows) - set(wanted))
+        stop(f"as fases da aba '{TOTAL}' não são as do plano (" + "; ".join(
+            f"{what}: {', '.join(ids)}" for what, ids in (("falta", added), ("sobra", removed)) if ids)
+            + "). Ajuste as linhas pelo Excel, como diz references/rules/spreadsheet.md ('Fase nova'), e rode de novo.")
+
+    def right_of(place):
+        return letters_of(split(f"{place[0]}1")[1] + 1)
+    date_cell = f"{right_of(label)}{label[1]}"
+    changed = [grid.put(date_cell, serial(date))]
+    values = {}
+    for phase, counts in wanted.items():
+        changed += [grid.put(f"{cols[c]}{rows[phase]}", v) for c, v in zip(typed, counts)]
+        values[rows[phase]] = counts
+    values[total] = [sum(counts[k] for counts in wanted.values()) for k in range(3)]
+
+    known = {}
+    if check and "Itens" in cols and "% resolvido" in cols:
+        check_cell = f"{right_of(check)}{check[1]}"
+        fixed_date = "${}${}".format(right_of(label), label[1])
+        by_column = {cols["Itens"]: sum, cols["% resolvido"]: lambda v: ratio(v[0], sum(v)),
+                     **{cols[c]: (lambda v, k=k: v[k]) for k, c in enumerate(typed)}}
+        for ref, formula in total_formulas(rows.values(), total, cols, fixed_date, check_cell).items():
+            _c, col, _r, row = split(ref)
+            known[ref] = (formula, "OK" if ref == check_cell else by_column[letters_of(col)](values[row]))
+    return grid, known, any(changed)
+
+
+def update(package, phases, days):
+    """Põe os números na planilha. Devolve (dias acrescentados, dias corrigidos, se o "Avanço total" mudou)."""
+    sheets = package.sheets()
+    daily = next(((name, path, target) for name, path in sheets.items() for kind, target in package.rels(path).values()
+                  if kind == "table" and package.dom(target).documentElement.getAttribute("displayName") == TABLE), None)
+    if TOTAL not in sheets or not daily:
+        stop(f"a planilha não tem {f'a tabela {TABLE}' if TOTAL in sheets else f'a aba {TOTAL!r}'} do modelo.")
+    grid, known, added, fixed = update_daily(package, *daily, days)
+    total_grid, total_known, changed = update_total(package, sheets[TOTAL], phases, days[-1][0])
+    grid.refresh(known)
+    total_grid.refresh(total_known)
+    refresh_charts(package, {daily[0]: grid, TOTAL: total_grid})
+    package.recalculate_on_open()
+    return added, fixed, changed
+
+
+# ------------------------------------------------------------------------------------- leitura
+def read_days(progress, name):
+    """[(data, resolvidos do inicial, itens do inicial, resolvidos, itens, bloqueados)] do "Avanço por dia", por data."""
+    header, table = cp.daily_table(progress)
+    if not table:
+        stop(f"a tabela 'Avanço por dia' do {name} não existe ou não tem linhas. Rode antes o count_progress.py --update.")
+    missing = [c for c in ("Plano inicial", "Plano atual", "Em aberto") if c not in header]
+    if missing:
+        stop(f"a tabela 'Avanço por dia' do {name} não tem a coluna {', '.join(missing)}.")
+    days = []
+    for date in sorted(table):
+        row = dict(zip(header, table[date]))
+        initial, current = cp.pair(row.get("Plano inicial")), cp.pair(row.get("Plano atual"))
+        blocked = re.search(r"(\d+) bloqueado", row.get("Em aberto", ""))
+        if not (initial and current and blocked):
+            stop(f"não consegui ler a linha de {shown(date)} da tabela 'Avanço por dia' do {name} (esperado '16/20 (80%)' "
+                 "nos planos e '17 (17 + 0 bloqueados)' em 'Em aberto').")
+        days.append((date, *initial, *current, int(blocked.group(1))))
+    return days
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    action = ap.add_mutually_exclusive_group(required=True)
+    action.add_argument("--create", action="store_true", help="cria a planilha, já com os números")
+    action.add_argument("--update", action="store_true", help="põe os números do plano na planilha que já existe")
+    ap.add_argument("--plan", help="prefixo do plano (dispensável com um plano só)")
+    ap.add_argument("--title", help="com --create: título das abas (padrão: o do <PLAN>-PROGRESS.md, sem o ': avanço')")
+    ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
+    a = ap.parse_args()
+    if a.title and a.update:
+        ap.error("o --title só vale com o --create")
+    docs = Path(a.docs).resolve()
+    cp.load_config(docs)
+    if a.plan is None and len(cp.CONFIGS) != 1:
+        sys.exit(f"O projeto tem {len(cp.CONFIGS)} planos em CONFIGS: diga o da planilha com --plan "
+                 f"({', '.join(cp.CONFIGS)}).")
+    plan = a.plan or next(iter(cp.CONFIGS))
+    cp.use_plan(plan)
+
+    target = cp.plan_dir(docs) / f"{plan}-PROGRESS.xlsx"
+    if a.create and target.exists():
+        stop(f"{target} já existe. Para pôr nela os números de hoje, use o --update.")
+    if a.update and not target.exists():
+        stop(f"{target} não existe. Para criá-la, use o --create.")
+    if target.with_name(f"~${target.name}").exists():
+        stop(f"{target.name} parece estar aberta no Excel. Feche-a e rode de novo (se já está fechada, apague o arquivo "
+             f"'~${target.name}', que o Excel deixou para trás).")
+    if cp.MAIN_BLOCK or cp.DEFERRED_PHASE or cp.PENDING_FILE:
+        stop(f"o plano {plan} usa blocos, adiados ou pendências, e o modelo desta planilha não tem essas colunas.")
+    if not cp.INITIAL_ITEMS:
+        stop(f"CONFIGS['{plan}'] não tem INITIAL_ITEMS, e a planilha precisa dele para o 'Plano inicial'.")
+
+    phases, items = cp.read_plan(cp.plan_file(docs, f"{plan}.md"))
+    progress = cp.plan_file(docs, f"{plan}-PROGRESS.md")
+    rows, _blocks, (total, resolved, blocked) = cp.count(phases, items)
+    days = read_days(progress, f"{plan}-PROGRESS.md")
+    date, *_initial, in_resolved, in_total, in_blocked = days[-1]
+    if (in_resolved, in_total, in_blocked) != (resolved, total, blocked):
+        stop(f"a linha de {shown(date)} do {plan}-PROGRESS.md ({in_resolved}/{in_total}, {in_blocked} bloqueados) não bate com "
+             f"a contagem ({resolved}/{total}, {blocked} bloqueados). Rode antes o count_progress.py --update.")
+    by_phase = []
+    for f, title in phases.items():
+        name = cp.PHASE_NAMES.get(f, title).replace("`", "")  # a linha da fase é achada pelo ID, no começo do nome
+        by_phase.append((name if re.match(rf"{f}\b", name) else f"{f} — {name}", *rows[f][1:4]))
+
+    if a.create:
+        heading = re.search(r"^# (.+?)(?:: avanço)?\s*$", progress, re.M)
+        title = a.title or (heading.group(1) if heading else plan)
+        parts = skeleton(title, plan, cp.INITIAL_ITEMS, [name for name, *_ in by_phase])
+        package = Package({path: xml.encode("utf-8") for path, xml in parts.items()})
+    else:
+        try:
+            with zipfile.ZipFile(target) as z:
+                package = Package({name: z.read(name) for name in z.namelist()})
+        except (zipfile.BadZipFile, PermissionError) as error:
+            stop(f"não consegui abrir {target} ({error}).")
+    added, fixed, changed = update(package, by_phase, days)
+    if a.update and not (added or fixed or changed):
+        print(f"JÁ ESTAVA ATUALIZADA: {target}")
+        return 0
+    package.write(target)
+    print(f"{'CRIADA' if a.create else 'ATUALIZADA'}: {target}")
+    print(f"  {len(by_phase)} fases, {len(days)} dias, {resolved}/{total} resolvidos em {shown(date)}"
+          + (f"; {added} dia(s) acrescentado(s) e {fixed} corrigido(s)." if a.update else "."))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

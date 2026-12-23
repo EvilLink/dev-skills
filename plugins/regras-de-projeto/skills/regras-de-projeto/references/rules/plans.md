@@ -24,7 +24,7 @@ módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só val
 |---|---|---|
 | **A. Pendências** | Há um padrão alvo e desvios conhecidos no código (migração, refatoração) | O `<PLAN>-PENDING.md` (Pendências e Pontos em aberto), coluna `P` no plano, indicador "Pendências removidas" no avanço, o cabeçalho de legado no `<ARCHITECTURE>` e no `<CONVENTIONS>` e o item das pendências no Fechamento |
 | **B. Adiados** | Uma parte do trabalho vai de propósito para uma fase própria, depois do resto (ex.: "toda a lógica antes da GUI") | Status `Adiado` com a `<MARK>`, a fase dos adiados e o bloco dela na contagem |
-| **C. Planilha** | O usuário quer gráficos do avanço | A `<PLAN>-PROGRESS.xlsx`, atualizada só pelo usuário, e a seção "Planilha" do `<PLAN>-PROGRESS.md` |
+| **C. Planilha** | O usuário quer gráficos do avanço | A `<PLAN>-PROGRESS.xlsx`, criada e atualizada só quando o usuário pede ([spreadsheet.md](spreadsheet.md)), e a seção "Planilha" do `<PLAN>-PROGRESS.md` |
 
 1. Proponha o prefixo (`<PLAN>`, em inglês e maiúsculas, diferente do de todos os planos do projeto, encerrados
    inclusive), o objetivo, os módulos (A, B, C) e os outros dados do plano, com a sua sugestão para cada um.
@@ -32,15 +32,15 @@ módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)", e só val
    itens nesse dia, o `<INITIAL_ITEMS>`.
 3. Crie a pasta `<DOCS>plans/<PLAN>/` com os arquivos do plano, pelos modelos de [../documents.md](../documents.md): `<PLAN>.md`, `<PLAN>-HISTORY.md`, `<PLAN>-LOG.md`, `<PLAN>-PROGRESS.md` e,
    no módulo A, `<PLAN>-PENDING.md`.
-4. Acrescente a entrada do plano em `CONFIGS`, no `<DOCS>count_progress.py`. O script é um só por projeto: não o copie.
-   No primeiro plano de um projeto que ainda não tinha nenhum, crie também o script ([counting.md](counting.md)).
+4. Acrescente a entrada do plano em `CONFIGS`, no `<DOCS>progress_config.py` ([counting.md](counting.md),
+   "Configurar o plano"). No primeiro plano do projeto, crie o arquivo ([../documents.md](../documents.md), seção 15).
 5. No `<DOCS>INDEX.md`, acrescente a linha do plano na tabela "Planos" e a seção com os arquivos dele (citando também
    os opcionais de módulo, em crases se não usados), e atualize `Existe?` para `Sim` e os links dos arquivos que
-   passaram a existir (`PROGRESS.md`, `count_progress.py` e, nas linhas por plano de "Onde está cada assunto", o link
-   para `[Planos](#planos)`). Na mesma mudança, a linha do plano entra no Avanço total do `<DOCS>PROGRESS.md`; no
-   primeiro plano do projeto, crie esse arquivo ([../documents.md](../documents.md), seção 13).
-6. Rode `<PY> <DOCS>count_progress.py --plan <PLAN>` e `--all`, ponha a linha do dia sugerida no `<PLAN>-PROGRESS.md` e
-   no `<DOCS>PROGRESS.md` (se ela já existir, atualize-a) e rode de novo: os dois têm de dar "Confere", sem avisos.
+   passaram a existir (`PROGRESS.md`, `progress_config.py` e, nas linhas por plano de "Onde está cada assunto", o link
+   para `[Planos](#planos)`). No
+   primeiro plano do projeto, crie também o `<DOCS>PROGRESS.md` ([../documents.md](../documents.md), seção 13).
+6. Rode `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update`: eles gravam a primeira linha do dia
+   no `<PLAN>-PROGRESS.md` e a de hoje no `<DOCS>PROGRESS.md`, e os dois têm de terminar com "Confere", sem avisos.
 7. Informe os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Se o plano nasce de uma versão do `<DOCS>ROADMAP.md`, troque o **Status** dela para `Plano aberto` e ponha o link do

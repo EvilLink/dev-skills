@@ -5,7 +5,7 @@
 Catálogo de plugins e skills reutilizáveis para padronizar **governança de repositórios**, **arquitetura de software** e **regras de TDD** com agentes de IA, empacotados de forma independente para você instalar apenas o que precisa — ou combiná-los no mesmo projeto.
 
 <!-- Badges estáticos: atualizar as versões/revisões a cada atualização das skills -->
-[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-2.4.0%20(21%2F12%2F2026%20rev.%202)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
+[![regras-de-projeto](https://img.shields.io/badge/regras--de--projeto-3.0.0%20(23%2F12%2F2026%20rev.%201)-2ea44f)](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)
 [![arquitetura-ddd-n-layered](https://img.shields.io/badge/arquitetura--ddd--n--layered-1.0.0%20(18%2F12%2F2026%20rev.%201)-0969da)](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)
 [![regras-de-tdd](https://img.shields.io/badge/regras--de--tdd-1.0.0%20(19%2F12%2F2026%20rev.%201)-d97706)](plugins/regras-de-tdd/skills/regras-de-tdd/SKILL.md)
 
@@ -47,7 +47,7 @@ O **dev-skills** é um marketplace de plugins para Claude Code e agentes compat�
 
 | Plugin / Skill | Versão | Revisão do padrão | Foco |
 |---|---|---|---|
-| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `2.4.0` | `21/12/2026, rev. 2` | Governança de repositórios e fluxo de trabalho com agentes de IA |
+| **[`regras-de-projeto`](plugins/regras-de-projeto/skills/regras-de-projeto/SKILL.md)** | `3.0.0` | `23/12/2026, rev. 1` | Governança de repositórios e fluxo de trabalho com agentes de IA |
 | **[`arquitetura-ddd-n-layered`](plugins/arquitetura-ddd-n-layered/skills/arquitetura-ddd-n-layered/SKILL.md)** | `1.0.0` | `18/12/2026, rev. 1` | Arquitetura de referência DDD pragmático + N-Layered e checklists por camada |
 | **[`regras-de-tdd`](plugins/regras-de-tdd/skills/regras-de-tdd/SKILL.md)** | `1.0.0` | `19/12/2026, rev. 1` | Criação das regras de TDD próprias de cada projeto |
 
@@ -58,9 +58,11 @@ Em vez de copiar manuais extensos de processo para dentro de cada repositório �
 - 🧭 **Fonte única de governança** — 16 módulos de regras em `references/rules/` (princípios, racional, montagem, sessão, fluxo por lote, conduta, registro, status, commits, múltiplos planos, roadmap, contagem, planilhas, memória, código e releases).
 - 🤝 **Onze princípios inegociáveis** — Nada sem o "ok" do usuário, um lote por vez com ID estável por item, registro apenas acrescentado, cada informação em um lugar só, conta auditada por script, decisões datadas sem rediscussão, usuário escolhe quem faz o commit (ele ou a IA) e documento como fonte da verdade.
 - 🌿 **Fluxo de Git definido** — `feat/`, `fix/`, `docs/`... → `develop` → `release/vX.Y.Z` → `main`, sempre por PR. A cada commit, a IA sugere a mensagem (os comandos e o caminho de branch, push e PR, só a pedido), e nada muda no versionamento, em qualquer sistema ou hospedagem (branch, commit, push, PR, merge, tag ou Release) sem consultar o usuário antes.
-- 🗂️ **Gestão de múltiplos planos (`docs/plans/<PLAN>/`)** — Suporte a planos simultâneos ou sequenciais, com módulos opcionais para **Pendências (Módulo A)**, **Itens Adiados (Módulo B)** e **Painel em Planilha `.xlsx` (Módulo C)**.
+- 🗂️ **Gestão de múltiplos planos (`docs/plans/<PLAN>/`)** — Suporte a planos simultâneos ou sequenciais, com módulos opcionais para **Pendências (Módulo A)**, **Itens Adiados (Módulo B)** e **Painel em Planilha `.xlsx` (Módulo C)**, criado e atualizado só quando você pede.
 - 📄 **Modelos prontos** — Templates para `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `README.md`, `CHANGELOG.md`, PR, `INDEX.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `BUSINESS-RULES.md` e `CUSTOM-RULES.md`.
-- 🔢 **Auditoria automática de progresso (`count_progress.py`)** — Script em Python puro que confere tabelas de fases, itens adicionados depois, pendências, pontos em aberto e avanço diário por plano (`--plan`) ou no projeto inteiro (`--all`).
+- 🔢 **Contagem automática do avanço (`count_progress.py`)** — Conta fases, itens adicionados depois, pendências, pontos em aberto e avanço diário de um plano (`--plan`) ou do projeto inteiro (`--all`). O `--read` só mostra e confere; o `--update` também grava os números no `PROGRESS.md`.
+- 📊 **Planilha do plano (`progress_spreadsheet.py`)** — A pedido, cria (`--create`) e atualiza (`--update`) a `<PLAN>-PROGRESS.xlsx`, com avanço total, avanço por dia, conferência e quatro gráficos, sem mexer na sua formatação, nas suas colunas e nos seus gráficos. Vale para planos sem blocos, adiados ou pendências; nos outros, o agente segue o modelo descrito na skill.
+- 📁 **Nenhum script no projeto** — Os scripts rodam direto da pasta da skill, em Python puro; o projeto guarda só a configuração, no `docs/progress_config.py`.
 - 🔄 **Migração guiada entre revisões** — Procedimento passo a passo para atualizar projetos montados em versões anteriores do padrão preservando decisões e desvios deliberados.
 
 > ⚠️ **Importante:** Todo projeto montado com este padrão exige que o agente de IA carregue a skill `regras-de-projeto` (na versão mínima indicada no `AGENTS.md`) **antes** de propor ou alterar qualquer arquivo.
@@ -118,7 +120,7 @@ dev-skills/
 ├── .claude-plugin/
 │   └── marketplace.json                               # Manifesto do marketplace (evillink) com os 3 plugins
 ├── plugins/
-│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v2.4.0)
+│   ├── regras-de-projeto/                             # Plugin 1 — Governança de repositório (v3.0.0)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json
 │   │   └── skills/
@@ -139,13 +141,14 @@ dev-skills/
 │   │           │       ├── commits.md                 # Commits (mensagem e quem faz), fluxo de branches e PR
 │   │           │       ├── plans.md                   # Múltiplos planos, prefixos de ID, criação e encerramento
 │   │           │       ├── roadmap.md                 # Gestão de versões futuras e ideias sem versão
-│   │           │       ├── counting.md                # Regras de contagem de avanço e uso do script
-│   │           │       ├── spreadsheet.md             # Modelos e preenchimento das planilhas .xlsx
+│   │           │       ├── counting.md                # Regras de contagem de avanço, script e configuração
+│   │           │       ├── spreadsheet.md             # Criação, atualização e modelos das planilhas .xlsx
 │   │           │       ├── memory.md                  # O que guardar (ou não) na memória da ferramenta de IA
 │   │           │       ├── code.md                    # Regras gerais de escrita e revisão de código
 │   │           │       └── versions-and-release.md    # SemVer, changelog, lançamento e workflow de release
 │   │           └── scripts/
-│   │               └── count_progress.py              # Script base copiado para docs/count_progress.py nos projetos
+│   │               ├── count_progress.py              # Conta o avanço e atualiza o PROGRESS.md (--read, --update)
+│   │               └── progress_spreadsheet.py        # Cria e atualiza a planilha .xlsx de um plano (--create, --update)
 │   ├── arquitetura-ddd-n-layered/                     # Plugin 2 — Arquitetura DDD + N-Layered (v1.0.0)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json
@@ -183,9 +186,9 @@ dev-skills/
 |---|---|
 | **Agente de IA** | Claude Code, Codex CLI ou Antigravity CLI (instalação por comando, veja [Instalação](#-instalação)) ou qualquer agente compatível com `SKILL.md` (Cursor, GitHub Copilot, etc.) |
 | **Git** | Qualquer versão recente para versionamento dos projetos gerenciados |
-| **Python** | Python `3.8+` (apenas biblioteca padrão) nos projetos que usam planos e o script `count_progress.py` de `regras-de-projeto` |
+| **Python** | Python `3.8+` (apenas biblioteca padrão) nos projetos que usam planos, para os scripts de `regras-de-projeto` |
 
-> ℹ️ A biblioteca `openpyxl` só é necessária se você pedir ao agente para gerar arquivos de planilha `.xlsx` (Módulo C ou painel geral de `regras-de-projeto`); a contagem normal do `count_progress.py` não exige pacotes externos. As skills `arquitetura-ddd-n-layered` e `regras-de-tdd` não têm nenhuma dependência de runtime.
+> ℹ️ Os dois scripts não exigem pacotes externos. A biblioteca `openpyxl` só pode ser necessária se você pedir ao agente uma planilha `.xlsx` que o `progress_spreadsheet.py` não cria: a de um plano com blocos, adiados ou pendências, ou o painel geral do projeto. As skills `arquitetura-ddd-n-layered` e `regras-de-tdd` não têm nenhuma dependência de runtime.
 
 ---
 
@@ -321,7 +324,7 @@ meu-projeto/
 
 1. **Projeto novo ou ainda fora do padrão:** peça ao agente *"Aplique o padrão da skill `regras-de-projeto` a este repositório"*. Ele lerá o projeto, proporá variáveis, convenções, estrutura de documentos e o primeiro plano, aguardando o seu **"ok"** antes de criar arquivos.
 2. **Projeto que já segue o padrão:** basta abrir a sessão normalmente — o `AGENTS.md` instruirá o agente a carregar `regras-de-projeto`, consultar o `docs/INDEX.md` e ler o `"Ao retomar"` do último log.
-3. **Projeto em versão anterior do padrão:** peça ao agente *"Atualize este projeto para a versão atual da skill `regras-de-projeto`"*. Ele apresentará uma tabela comparativa (`Assunto | Hoje | Padrão novo | Proposta`) para aprovação passo a passo.
+3. **Projeto em versão anterior do padrão:** peça ao agente *"Atualize este projeto para a versão atual da skill `regras-de-projeto`"*. Ele apresentará uma tabela comparativa (`Assunto | Hoje | Padrão novo | Proposta`) para aprovação passo a passo. Da 2.x para a 3.0.0, o principal é levar o `CONFIGS` do `docs/count_progress.py` para o `docs/progress_config.py`: sem isso, os scripts da skill não rodam.
 
 ### Com `arquitetura-ddd-n-layered`
 
@@ -340,7 +343,7 @@ meu-projeto/
 | Módulo | Versão / Revisão | Status |
 |---|---|---|
 | Manifesto do marketplace (`.claude-plugin/marketplace.json`) | `evillink` (3 plugins) | ✅ Concluído |
-| Plugin `regras-de-projeto` (governança, 16 regras, modelos e `count_progress.py`) | `2.4.0` (`21/12/2026, rev. 2`) | ✅ Concluído |
+| Plugin `regras-de-projeto` (governança, 16 regras, modelos e scripts de contagem e de planilha) | `3.0.0` (`23/12/2026, rev. 1`) | ✅ Concluído |
 | Plugin `arquitetura-ddd-n-layered` (camadas, DDD pragmático, nomes e checklists) | `1.0.0` (`18/12/2026, rev. 1`) | ✅ Concluído |
 | Plugin `regras-de-tdd` (investigação, catálogo de regras e modelo do `TESTING.md`) | `1.0.0` (`19/12/2026, rev. 1`) | ✅ Concluído |
 

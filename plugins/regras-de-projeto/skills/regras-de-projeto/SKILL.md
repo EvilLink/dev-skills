@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 21/12/2026, revisão 2.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 23/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
@@ -86,12 +86,12 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     ├── LOG.md                   registro geral: uma entrada por sessão com trabalho fora dos planos
     ├── PENDING.md               registro geral: pendências gerais e pontos em aberto
     ├── PROGRESS.md              avanço do projeto inteiro: todos os planos e o registro geral (com o primeiro plano)
-    ├── PROGRESS.xlsx            painel do projeto inteiro, só do usuário (opcional; por padrão, não existe)
+    ├── PROGRESS.xlsx            painel do projeto inteiro (opcional; só quando o usuário pede)
     ├── ARCHITECTURE.md          padrão alvo da arquitetura: módulos ou camadas, decisões deliberadas, checklists
     ├── CONVENTIONS.md           convenções da stack: idioma, nomes, estilo, build, testes e lançamento
     ├── BUSINESS-RULES.md        regras de negócio que valem sempre, como quem pode fazer o quê (se houver)
     ├── CUSTOM-RULES.md          regras de trabalho próprias do projeto, acima do skill (opcional; só quando houver)
-    ├── count_progress.py        um por projeto: conta o avanço de cada plano (--plan) ou do projeto (--all) e confere
+    ├── progress_config.py       o que os scripts deste skill precisam saber dos planos (com o primeiro plano)
     └── plans/                   uma pasta por plano, sempre, mesmo com um plano só
         └── <PLAN>/
             ├── <PLAN>.md                dados do plano, fases e status de cada item
@@ -99,7 +99,7 @@ consulte-o antes de propor mudar ou simplificar uma delas.
             ├── <PLAN>-HISTORY.md        o que mudou em cada item concluído (base do changelog)
             ├── <PLAN>-LOG.md            uma entrada por sessão, com o "Ao retomar"
             ├── <PLAN>-PROGRESS.md       avanço total, avanço por dia e parâmetros do plano
-            └── <PLAN>-PROGRESS.xlsx     painel do usuário, o agente não altera (módulo C)
+            └── <PLAN>-PROGRESS.xlsx     painel com gráficos (módulo C); só muda quando o usuário pede
 ```
 
 Na árvore, `docs/`, `ARCHITECTURE.md` e `CONVENTIONS.md` são os valores padrão das variáveis `<DOCS>`,
@@ -142,11 +142,32 @@ de o skill carregar.
 | Commit (mensagem e quem faz), fluxo de branches e PR | [rules/commits.md](references/rules/commits.md) | Ao sugerir um commit, criar uma branch ou abrir uma PR |
 | Vários planos: IDs com prefixo, novo plano, encerrar | [rules/plans.md](references/rules/plans.md) | Com mais de um plano, ao criar um plano novo ou ao encerrar um |
 | Roadmap: versões futuras e ideias sem versão | [rules/roadmap.md](references/rules/roadmap.md) | Antes de propor uma funcionalidade nova, ao abrir ou encerrar um plano e ao lançar uma versão |
-| Contagem do avanço (de cada plano e do projeto inteiro) e o script | [rules/counting.md](references/rules/counting.md) | Ao atualizar o avanço, instalar o script ou quando ele não encontrar um arquivo |
-| Planilhas: a do plano e a do projeto inteiro, passo a passo de quem preenche e modelos | [rules/spreadsheet.md](references/rules/spreadsheet.md) | Se o projeto tiver ou quiser uma planilha |
+| Contagem do avanço (de cada plano e do projeto inteiro), o script e a configuração dele | [rules/counting.md](references/rules/counting.md) | Ao atualizar o avanço, configurar um plano ou quando o script não rodar |
+| Planilhas: a do plano e a do projeto inteiro, como criar, atualizar e preencher, e modelos | [rules/spreadsheet.md](references/rules/spreadsheet.md) | Quando o usuário pedir algo de uma planilha |
 | Memória da IA | [rules/memory.md](references/rules/memory.md) | Ao guardar algo na memória da ferramenta |
 | Código | [rules/code.md](references/rules/code.md) | Antes de escrever ou revisar código |
 | Versões, como lançar uma versão e o workflow de lançamento | [rules/versions-and-release.md](references/rules/versions-and-release.md) | Ao preparar ou lançar uma versão, ou ao montar o workflow |
+
+## Scripts
+
+Os scripts rodam **direto da pasta deste skill**: não são copiados para o projeto, que guarda só a configuração deles, no
+`<DOCS>progress_config.py`. Nas regras, `<script>.py <opções>` quer dizer este comando, na raiz do projeto:
+
+```
+<PY> "<pasta deste skill>/scripts/<script>.py" --docs <DOCS> <opções>
+```
+
+A pasta é a que a ferramenta informa ao carregar o skill. Ela muda a cada versão e em cada máquina: não a anote no
+projeto.
+
+| Comando | O que faz | Quando |
+|---|---|---|
+| `count_progress.py --plan <PLAN>` ou `--all`, com `--read` | Conta o avanço do plano ou do projeto inteiro e confere. Nunca grava | Para saber o avanço ou conferir |
+| `count_progress.py --plan <PLAN>` ou `--all`, com `--update` | Conta, grava os números no `<PLAN>-PROGRESS.md` ou no `<DOCS>PROGRESS.md` e confere | No registro de cada lote (`--plan`) e no fim da sessão (`--all`) |
+| `progress_spreadsheet.py --plan <PLAN>`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano (módulo C) | **Só quando o usuário pedir** |
+
+Regras: [references/rules/counting.md](references/rules/counting.md) e
+[references/rules/spreadsheet.md](references/rules/spreadsheet.md).
 
 ## Onde está cada coisa
 
@@ -155,5 +176,5 @@ de o skill carregar.
 | Regras de trabalho (princípios, motivos, montagem, sessão, fluxo, registro, conduta, status, commit, branches e PR, planos, roadmap, contagem, planilha, memória, código, versões) | `references/rules/`, pela tabela de "Regras de trabalho" |
 | Criar README, CHANGELOG, AGENTS.md, CLAUDE.md, .gitignore e o modelo de PR | [references/repository.md](references/repository.md) |
 | Criar ou manter INDEX.md, ROADMAP.md, o registro geral (HISTORY.md, LOG.md, PENDING.md), ARCHITECTURE.md, CONVENTIONS.md, BUSINESS-RULES.md, CUSTOM-RULES.md e os arquivos de cada plano (plano, pendências, histórico, log e avanço), com os modelos de entrada | [references/documents.md](references/documents.md) |
-| Contar o avanço de um plano (`--plan`) ou do projeto inteiro (`--all`) | `scripts/count_progress.py`, criado no `docs/` do projeto |
+| Contar e atualizar o avanço, e criar ou atualizar a planilha de um plano | [Scripts](#scripts), acima |
 | Atualizar um projeto já montado para a versão atual do padrão | [references/rules/setup.md](references/rules/setup.md#atualizar-um-projeto-já-montado) |

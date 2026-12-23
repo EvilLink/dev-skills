@@ -59,7 +59,8 @@ Quando a fase pede regras de negócio decididas com o usuário, elas entram no c
 ### Casos especiais
 
 - **Item criado depois do primeiro dia:** anote "Criado em DD/MM/AAAA" na observação e acrescente o ID na lista de
-  itens criados depois do `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]` no script.
+  itens criados depois do `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]`, no
+  `<DOCS>progress_config.py`.
 - **Lote:** os itens que fecham juntos uma entrega que o usuário consegue testar, mesmo que mexam em arquivos
   diferentes. Os itens que tocam os mesmos arquivos são um caso dele. Cada lote tem uma proposta, uma implementação,
   uma validação, uma entrada no `<PLAN>-HISTORY.md` (título em [record.md](record.md)) e um commit

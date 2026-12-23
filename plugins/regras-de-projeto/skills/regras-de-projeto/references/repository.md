@@ -49,8 +49,8 @@ Este arquivo só tem o que precisa valer antes de abrir os outros. Se algo daqui
 - Nada é implementado sem o "ok" do usuário.
 - Nunca troque, crie ou apague branch, faça commit, dê push, abra ou mescle PR, nem crie tag ou Release sem consultar o
   usuário antes. Nunca commit direto na `develop` nem na `main`.
-- Alterar arquivos só pelas ferramentas de edição da IA, para cada mudança aparecer como diff na IDE e o usuário
-  aceitar ou recusar; nunca por script ou terminal.
+- O que você escreve (código, textos, status) só entra pelas ferramentas de edição da IA, para cada mudança aparecer como
+  diff na IDE e o usuário aceitar ou recusar; nunca por script ou terminal. Só os scripts do skill gravam o que calculam.
 - Não leia documentos inteiros: busque no arquivo ou leia só as linhas e seções de que precisa.
 - Banco, dependência, apagar ou mover arquivo, mudar uma regra: só com confirmação.
 - Código existente não é exemplo: o que você escrever segue os documentos; o resto do arquivo fica como está.

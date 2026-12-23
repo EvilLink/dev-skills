@@ -1,7 +1,7 @@
 # Regras: contagem do avanço
 
-**Para:** ler ao atualizar o avanço de um plano ou do projeto inteiro, instalar o script ou quando ele não encontrar
-um arquivo. Vale direto deste
+**Para:** ler ao atualizar o avanço de um plano ou do projeto inteiro, ao configurar um plano ou quando o script não
+rodar ou não encontrar um arquivo. Vale direto deste
 skill: não é copiado para o projeto. O `<PLAN>-PROGRESS.md` guarda só os dados e os "Parâmetros do plano" (os valores
 e as decisões daquele plano: itens iniciais, blocos, itens criados depois), pelo modelo de
 [../documents.md](../documents.md).
@@ -27,8 +27,8 @@ Contando as linhas das tabelas de fase do `<PLAN>.md` **no fim do dia**. A plani
 ### Itens criados depois do plano inicial
 
 Item criado numa sessão: acrescente o ID na lista "Itens criados depois" dos "Parâmetros do plano" do
-`<PLAN>-PROGRESS.md` **e** no `CREATED_LATER` de `CONFIGS["<PLAN>"]`, no `count_progress.py`. Sem isso, o plano
-inicial deixa de bater, e o script avisa.
+`<PLAN>-PROGRESS.md` **e** no `CREATED_LATER` de `CONFIGS["<PLAN>"]`, no `<DOCS>progress_config.py`. Sem isso, o plano
+inicial deixa de bater, e o script avisa e não grava.
 
 ### Pendências do <PLAN>-PENDING.md (módulo A)
 
@@ -55,22 +55,23 @@ de cada fase (resolvidos sobre itens) vai na coluna "Resolvidos", como no Total 
 - os "Parâmetros do plano" do `<PLAN>-PROGRESS.md` dizem quais fases formam cada bloco, e o script é configurado
   com eles (abaixo).
 
-### Instalar o `count_progress.py`
+### Configurar o plano
 
-O script vive em `scripts/count_progress.py` deste skill. É **um por projeto**, em `<DOCS>`, para todos os planos:
-cada plano tem a sua entrada em `CONFIGS`, no bloco CONFIGURAÇÃO do topo, com o prefixo do plano como chave
-(`"MIGRATION"` → `plans/MIGRATION/MIGRATION.md`, `plans/MIGRATION/MIGRATION-PROGRESS.md`). Num projeto novo, crie o `<DOCS>count_progress.py` com o conteúdo dele
-(pela ferramenta de edição, como manda [item-flow.md](item-flow.md)), troque a entrada `"PLAN"` do modelo pela do
-plano, rode-o, ponha no PROGRESS.md a linha do dia que ele sugere e rode de novo: tem de dar "Confere", sem avisos. Essa
-primeira linha, do dia em que o plano é criado, é o ponto de partida da evolução. Plano novo num projeto que já tem o script: acrescente a entrada dele
-em `CONFIGS`, sem copiar o script. A configuração de cada plano e os "Parâmetros do plano" do PROGRESS.md dele andam
-juntos.
+O `count_progress.py` roda direto deste skill, sem cópia no projeto ("Scripts", no `SKILL.md`). O que ele precisa saber
+do projeto fica no `<DOCS>progress_config.py` (modelo em [../documents.md](../documents.md), seção 15): um por projeto,
+com uma entrada por plano em `CONFIGS` e o prefixo do plano como chave (`"MIGRATION"` →
+`plans/MIGRATION/MIGRATION.md`, `plans/MIGRATION/MIGRATION-PROGRESS.md`). A IA o edita pela ferramenta de edição, como
+qualquer arquivo ([item-flow.md](item-flow.md)).
+
+Plano novo: acrescente a entrada dele, rode `count_progress.py --plan <PLAN> --update` e confira o "Confere", sem avisos.
+A linha que ele grava, do dia em que o plano é criado, é o ponto de partida da evolução. A configuração de cada plano e
+os "Parâmetros do plano" do PROGRESS.md dele andam juntos.
 
 As chaves de cada entrada (a que fica de fora vale o padrão do script, em `DEFAULTS`):
 
 | Chave | O que é |
 |---|---|
-| `DIR` | Opcional: a pasta dos arquivos do plano, relativa à do script. Sem ela, `plans/<PLAN>`; `"."` para um projeto montado antes das pastas por plano, com os arquivos soltos em `<DOCS>` |
+| `DIR` | Opcional: a pasta dos arquivos do plano, relativa a `<DOCS>`. Sem ela, `plans/<PLAN>`; `"."` para um projeto montado antes das pastas por plano, com os arquivos soltos em `<DOCS>` |
 | `INITIAL_ITEMS` | Itens do plano no primeiro dia; `None` desliga o "Plano inicial" |
 | `CREATED_LATER` | IDs criados depois do primeiro dia |
 | `PHASE_NAMES` | Opcional: nome de cada fase na saída; sem ele, vale o título da fase no plano |
@@ -79,10 +80,9 @@ As chaves de cada entrada (a que fica de fora vale o padrão do script, em `DEFA
 | `MAIN_BLOCK`, `MAIN_PHASES` | O bloco principal e as fases dele. Opcional; obrigatório com o módulo B |
 | `DEFERRED_PHASE`, `DEFERRED_NAME`, `DEFERRED_MARK` | Módulo B: a fase que recebe os itens adiados das fases principais, o nome desse bloco e a marca na observação que identifica o item adiado (com qualquer status) |
 | `OTHERS_NAME` | Opcional: o nome do bloco das fases que sobram |
-| `DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS` | Opcional: as células azuis da planilha, para a saída dizer onde digitar cada valor |
+| `DATE_CELL`, `TOTAL_COLUMNS`, `DAILY_COLUMNS` | Opcional: as células azuis de uma planilha preenchida à mão, para a saída do `--read` dizer onde digitar cada valor |
 
-Configuração do Sistema Exemplo, para referência, já com as pendências no `MIGRATION-PENDING.md` (com ela, o script
-dá os mesmos números do script original de lá e sugere a linha do dia idêntica à do MIGRATION-PROGRESS.md). Ele foi
+Configuração do Sistema Exemplo, para referência, já com as pendências no `MIGRATION-PENDING.md`. Ele foi
 montado antes das pastas por plano, por isso o `"DIR": "."`; com os arquivos em `plans/MIGRATION/`, a chave sai:
 
 ```python
@@ -108,22 +108,39 @@ CONFIGS = {
 }
 ```
 
-Uso: `<PY> <DOCS>count_progress.py --plan <PLAN>` (hoje) ou `<PY> <DOCS>count_progress.py --plan <PLAN> --date
-2026-12-10`. Com um plano só em `CONFIGS`, o `--plan` é dispensável; com mais de um, o script para e pede o plano.
-Os documentos sempre o escrevem, para o comando continuar valendo quando o projeto ganhar outro plano. Ele imprime o Avanço
-total, os valores da aba diária, a **linha do dia sugerida** (pronta para colar na tabela) e a conferência com a linha
-que já estiver no PROGRESS.md. Termina com código 1 se houver avisos ou divergência na conferência (mantém 0 quando
-ainda não existe a linha do dia): item novo fora do `CREATED_LATER`; `DEFERRED_PHASE` sem `MAIN_BLOCK` ou fase
-configurada ausente no plano; `Adiado` sem o módulo B (conta como pendente), fora das fases principais ou sem a marca;
-pendência que nenhum item cita.
+## Ler e atualizar
 
-A linha do dia sugerida já sai no formato da tabela: o script lê o cabeçalho e preenche as colunas que conhece
-(`Data`, `No dia`, `Plano inicial`, `Plano atual`, o nome do bloco, `Δ...`, `Falta...`/`Em aberto`, `Pendências`).
+- **`count_progress.py --plan <PLAN> --read`** (o padrão, se nenhum dos dois for dito): conta, mostra o Avanço total e os
+  valores da aba diária, sugere a linha do dia e confere a que já estiver no PROGRESS.md. **Nunca grava.** Use para saber
+  o avanço ou conferir.
+- **`count_progress.py --plan <PLAN> --update`**: faz a mesma contagem, grava no `<PLAN>-PROGRESS.md` e confere. Use quando o
+  status de algum item mudou, no registro do lote ([record.md](record.md)). Rodar de novo sem mudança não altera o
+  arquivo.
+
+O `--update` grava a data, as tabelas do Avanço total (fases, blocos e "Outros indicadores") e a linha do dia: corrige a
+de hoje ou acrescenta uma nova. Não toca no resto: os textos, os "Parâmetros do plano", os outros dias e as linhas e
+colunas que não conhece. Ele **para sem gravar nada** quando:
+
+- há algum aviso (a lista está abaixo);
+- já existe uma linha mais nova que a data, porque a contagem é sempre do estado atual;
+- falta uma tabela do modelo, ou uma linha nova pede uma coluna que ele não sabe preencher. Nesse caso, use o `--read` e
+  leve os números pela ferramenta de edição.
+
+`--date AAAA-MM-DD` dá outra data à linha (ex.: a sessão que passou da meia-noite). Com um plano só em `CONFIGS`, o
+`--plan` é dispensável; com mais de um, o script para e pede o plano. Os documentos sempre o escrevem, para o comando
+continuar valendo quando o projeto ganhar outro plano.
+
+Termina com código 1 se houver avisos ou divergência na conferência (mantém 0 quando ainda não existe a linha do dia).
+Os avisos: item novo fora do `CREATED_LATER`; `DEFERRED_PHASE` sem `MAIN_BLOCK` ou fase configurada ausente no plano;
+`Adiado` sem o módulo B (conta como pendente), fora das fases principais ou sem a marca; pendência que nenhum item cita.
+
+A linha do dia sai no formato da tabela: o script lê o cabeçalho e preenche as colunas que conhece (`Data`, `No dia`,
+`Plano inicial`, `Plano atual`, o nome do bloco, `Δ...`, `Falta...`/`Em aberto`, `Pendências`).
 
 ## Projeto inteiro (`--all`)
 
 O avanço do projeto inteiro fica no `<DOCS>PROGRESS.md` (modelo em [../documents.md](../documents.md), seção 13),
-que nasce com o primeiro plano, junto com o script. É atualizado **no fim da sessão**, uma vez, em toda sessão que
+que nasce com o primeiro plano. É atualizado **no fim da sessão**, uma vez, em toda sessão que
 alterou arquivos ([record.md](record.md)): o avanço de cada item já fica no `<PLAN>-PROGRESS.md` do plano.
 
 Regras de contagem:
@@ -138,18 +155,29 @@ Regras de contagem:
 5. **Pendências gerais** são as linhas da tabela de "Pendências" do `<DOCS>PENDING.md`; **Pontos em aberto**, os
    tópicos da seção deles. Sem numeração fixa, contam o que resta, sem percentual.
 
-Uso: `<PY> <DOCS>count_progress.py --all` (hoje) ou com `--date AAAA-MM-DD`. Não combina com o `--plan`. O script
-imprime o avanço por plano e o total, o registro geral, a **linha do dia sugerida** (com `—` no Δ da primeira linha)
-e a conferência com a linha do `<DOCS>PROGRESS.md` (termina com código 1 em avisos ou divergência, mantendo 0 quando
+`count_progress.py --all` aceita os mesmos `--read`, `--update` e `--date`, e não combina com o `--plan`. O `--read` mostra
+o avanço por plano e o total, o registro geral, a linha do dia sugerida (com `—` no Δ da primeira linha)
+e a conferência com a linha do `<DOCS>PROGRESS.md`. O `--update` grava nele a data, o Avanço total (com a linha de um
+plano novo e o status de cada um, copiado do `INDEX.md`), a frase do registro geral e a linha do dia; não mexe nos
+arquivos dos planos (termina com código 1 em avisos ou divergência, mantendo 0 quando
 ainda não existe a linha do dia). Avisa quando um plano está no `INDEX.md` e não em `CONFIGS`, ou o
 contrário, quando a configuração de algum plano cita fase inexistente ou `DEFERRED_PHASE` sem `MAIN_BLOCK`, e quando o
 `<DOCS>PROGRESS.md` não existe. Sem `--plan` e com mais de um plano em `CONFIGS`, a mensagem de
 erro sugere o `--all`.
 
+## Quando o Python não roda
+
+O sandbox de algumas ferramentas bloqueia o atalho `py` do Windows (no Antigravity CLI, em 23/12/2026, até `py --version`
+falhava), e o comando `python` pode abrir a loja da Microsoft. Não saia do sandbox por conta própria: use o caminho real
+do interpretador no lugar do `<PY>`, e, se não o souber, peça ao usuário para rodar
+`py -c "import sys; print(sys.executable)"`. Esse caminho é da máquina: não vai para os "Dados do projeto".
+
 ## Arquivo não encontrado
 
 O script para, sem contar nada, quando não acha um arquivo de que precisa:
 
+- o `<DOCS>progress_config.py`. Se houver um `<DOCS>count_progress.py`, o projeto foi montado antes de 23/12/2026, e a
+  configuração ainda está nele: siga "Atualizar um projeto já montado", em [setup.md](setup.md);
 - o `<PLAN>.md` ou o `<PLAN>-PROGRESS.md` na pasta do plano (a chave do plano em `CONFIGS`, o `DIR` ou o `--plan`
   não batem com os arquivos);
 - o plano pedido no `--plan`, quando ele não tem entrada em `CONFIGS`;
