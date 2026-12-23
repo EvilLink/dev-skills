@@ -13,10 +13,10 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
 1. **Leia o repositório:** README, `AGENTS.md`/`CLAUDE.md`, documentos de regras (arquitetura, convenções,
    contribuição), estrutura de pastas, `git status` e `git log` recentes.
 2. **Proponha os valores das [variáveis](#variáveis) do projeto e do primeiro plano, e os
-   [módulos](#módulos-opcionais) do plano**, com a sua sugestão para cada um, pelo que viu no repositório.
-3. **Monte com o usuário a primeira versão do plano:** as fases (com o papel de cada uma: principal, adiados ou
-   fechamento), os itens e a ordem. É uma proposta: revise com o usuário até o "ok". A data do "ok" é a
-   `<START_DATE>`, e o número de itens nesse dia é o `<INITIAL_ITEMS>`.
+   [arquivos opcionais](#arquivos-opcionais-de-um-plano) do plano**, com a sua sugestão para cada um, pelo que viu no
+   repositório.
+3. **Monte com o usuário a primeira versão do plano:** as fases, os itens e a ordem. É uma proposta: revise com o usuário
+   até o "ok". A data do "ok" é a `<START_DATE>`.
 4. **Convenções da linguagem e da stack** (nomes, estilo, formatação, build, testes, lançamento) não vêm do padrão:
    pergunte ao usuário, proponha com base no ecossistema do projeto e registre no `<CONVENTIONS>`. As regras de código
    do padrão ficam em [code.md](code.md), e não são copiadas.
@@ -31,7 +31,7 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    sistema tem regra de negócio, `BUSINESS-RULES.md`, com os níveis de acesso e as permissões já conhecidos) em
    `<DOCS>` e os do plano na `<PLAN_DIR>` (`<DOCS>plans/<PLAN>/`), sempre em pasta, mesmo com um plano só. Nenhum
    arquivo do projeto recebe o texto das regras deste skill. O que você não sabe vira `<!-- TODO: ... -->`: não
-   invente funcionalidade, requisito nem status. No módulo A, crie também o `<PLAN>-PENDING.md`.
+   invente funcionalidade, requisito nem status. Com pendências, crie também o `<PLAN>-PENDING.md`.
 8. **`AGENTS.md`** com o pré-requisito (este skill), o ponteiro para o índice e as regras essenciais; `CLAUDE.md` só
    com `@AGENTS.md`; `.github/copilot-instructions.md` apontando para o `AGENTS.md` (modelos em
    [../repository.md](../repository.md), seção 1); e `<DOCS>INDEX.md` com os "Dados do projeto" (os valores das
@@ -40,21 +40,21 @@ A montagem também é um item: proponha e espere o "ok" do usuário antes de cri
    não criados citados em crases e marcados como `Não` em `Existe?` ([../documents.md](../documents.md), seção 9). O
    `<DOCS>CUSTOM-RULES.md` só é criado se o projeto já tiver alguma regra de trabalho própria
    ([../documents.md](../documents.md), seção 14).
-9. **Configure a contagem:** crie o `<DOCS>progress_config.py`, com a entrada do plano em `CONFIGS`
-   ([../documents.md](../documents.md), seção 15), e o `<DOCS>PROGRESS.md` do projeto inteiro (seção 13). Rode
-   `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update` (que lê o `INDEX.md` do passo 8): eles
-   gravam a primeira linha do dia em cada PROGRESS.md, e os dois têm de terminar com "Confere", sem avisos (veja
-   [counting.md](counting.md), "Montagem"). Os scripts não são copiados para o projeto.
-10. **Planilhas:** ofereça a do plano (módulo C) e a do projeto inteiro, dizendo em uma linha o que cada uma mostra, e
-    crie só a que o usuário aceitar ([spreadsheet.md](spreadsheet.md)). Por padrão, nenhuma.
+9. **Comece a contagem:** crie o `<DOCS>PROGRESS.md` do projeto inteiro ([../documents.md](../documents.md), seção 13) e
+   rode `count_progress.py --plan <PLAN> --update` e `count_progress.py --all --update` (que lê o `INDEX.md` do passo 8):
+   eles gravam a primeira linha do dia em cada PROGRESS.md, e os dois têm de terminar com "Confere", sem avisos. Os
+   scripts não são copiados para o projeto e, em geral, não precisam de configuração
+   ([counting.md](counting.md#configurar)).
+10. **Planilhas:** ofereça a do plano e a do projeto inteiro, dizendo em uma linha o que cada uma mostra, e crie só a que
+    o usuário aceitar ([spreadsheet.md](spreadsheet.md)). Por padrão, nenhuma.
 11. **Registre a versão do padrão** (a data e a revisão do `SKILL.md`, no formato `dd/mm/aaaa, revisão n`) no
     pré-requisito do `AGENTS.md`, como no modelo: é a versão mínima do skill que o projeto exige.
 12. **Informe** os arquivos criados, sugira o commit e pergunte quem faz ([commits.md](commits.md)).
 
 Projeto ainda sem plano de itens (pequeno ou começando): `AGENTS.md`, `README.md`, `CHANGELOG.md`, o `<DOCS>INDEX.md`,
 o `<DOCS>ROADMAP.md`, o registro geral (`HISTORY.md`, `LOG.md`, `PENDING.md`), o `<ARCHITECTURE>`, o `<CONVENTIONS>`
-e, se o sistema tem regra de negócio, o `BUSINESS-RULES.md` bastam. O `progress_config.py`, o `PROGRESS.md` e a pasta
-`plans/` entram com o primeiro plano. Pergunte.
+e, se o sistema tem regra de negócio, o `BUSINESS-RULES.md` bastam. O `PROGRESS.md` e a pasta `plans/` entram com o
+primeiro plano. Pergunte.
 
 ## Variáveis
 
@@ -83,29 +83,24 @@ ao segui-las, a IA lê o valor das do projeto nos "Dados do projeto" do `<DOCS>I
 | `<PLAN>` | Prefixo dos arquivos do plano, em inglês e maiúsculas, único no projeto | `MIGRATION` (outro esforço: proponha um nome e confirme) |
 | `<PLAN_DIR>` | Pasta do plano: `<DOCS>plans/<PLAN>/` | `docs/plans/MIGRATION/` |
 | `<START_DATE>` | Data do "ok" do plano | 01/12/2026 |
-| `<INITIAL_ITEMS>` | Itens do plano nessa data (denominador fixo do "Plano inicial") | 85 |
-| Fases | `F1`…`Fn`, cada uma com nome e papel: principal, adiados ou fechamento | F1–F7 principais; F8 GUI (adiados); F9 fechamento |
-| `<MARK>` | Módulo B: texto que marca o item adiado | `GUI: depois de toda a lógica (F8).` |
+| Fases | `F1`…`Fn`, cada uma com um nome; a última costuma ser o fechamento | F1–F7 lógica; F8 telas; F9 fechamento |
 | `<VALIDATION>` | Como um item é validado | Revisão contra os checklists do `<ARCHITECTURE>`; build só no Fechamento |
 | `<COMMIT_PREFIX>` | Começo do título do commit dos itens do plano, diferente em cada plano | `Migração` |
 
-## Módulos opcionais
+## Arquivos opcionais de um plano
 
-Partes do padrão que só entram quando um plano precisa delas: A. Pendências, B. Adiados e C. Planilha. A definição
-de cada um (quando usar e o que acrescenta) está em "Novo plano", no [plans.md](plans.md#novo-plano), num lugar só.
-Cada plano escolhe os seus, e eles ficam nos "Dados do plano". Proponha ao usuário quais usar, junto com as variáveis
-do plano.
+Todo plano tem os mesmos arquivos e o mesmo avanço. Só a lista de pendências (`<PLAN>-PENDING.md`) e a planilha
+(`<PLAN>-PROGRESS.xlsx`) são opcionais: quando usar cada uma, e o que ela acrescenta, está em "Novo plano", no
+[plans.md](plans.md#novo-plano), num lugar só. Proponha ao usuário quais usar, junto com as variáveis do plano.
 
-Nas regras e nos modelos, o que pertence a um módulo vem marcado com "(módulo A)", "(módulo B)" ou "(módulo C)".
+Nas regras e nos modelos, o que só vale para o plano que tem a lista vem marcado com "(com pendências)":
 
-- **Nos arquivos do plano** (`<PLAN>.md` e `<PLAN>-PROGRESS.md`): tire tudo o que for de módulo que o plano não usa e
-  apague a marcação do que fica. Na seção do plano no `INDEX.md`, mantenha os arquivos opcionais dos módulos citados
-  (em crases, sem link, indicando módulo não usado), e marque `Não` na coluna `Existe?` de "Onde está cada assunto"
-  enquanto nenhum plano usar o módulo. Sem o módulo A, a coluna `P` sai da tabela de fase, não há `<PLAN>-PENDING.md`,
-  e a entrada do plano no `progress_config.py` fica sem `PENDING_FILE`. Sem o módulo B, não há status `Adiado` nem fase dos
-  adiados, e a entrada fica sem `DEFERRED_PHASE`.
-- **Nas regras deste skill**, o texto dos módulos fica **com a marcação**. Ele vale só para os planos que usam o
-  módulo, como dizem os "Dados do plano"; assim, um plano novo pode usar um módulo sem mexer nas regras.
+- **Nos arquivos do plano** (`<PLAN>.md` e `<PLAN>-PROGRESS.md`): sem a lista, tire o que tem a marcação (a coluna `P`, por
+  exemplo); com ela, apague só a marcação. A coluna "Pendências" do Avanço por dia fica nos dois casos, com `0/0` sem a
+  lista.
+- **No `INDEX.md`:** mantenha os arquivos opcionais citados na seção do plano (em crases, sem link, com "não usado"), e
+  marque `Não` na coluna `Existe?` de "Onde está cada assunto" enquanto nenhum plano os tiver.
+- **Nas regras deste skill**, o texto fica **com a marcação**, para um plano novo poder ter a lista sem mexer nelas.
 
 ## Atualizar um projeto já montado
 
@@ -156,14 +151,39 @@ modelos e as regras de contagem dentro dos arquivos do plano). A atualização t
    - `<DOCS>count_progress.py` (projetos montados antes de 23/12/2026):
      1. **Configuração:** leve o `CONFIGS` e o `GENERAL_SHEET` dele para um `<DOCS>progress_config.py` novo
         ([../documents.md](../documents.md), seção 15), com os mesmos valores. No `contar_avanco.py`, de antes de
-        15/12/2026, as chaves têm nomes em português: troque-os pelos atuais ([counting.md](counting.md), "Configurar o
-        plano"). Se o projeto alterou outra parte do script, pare e pergunte antes.
+        15/12/2026, as chaves têm nomes em português: troque-os pelos atuais ([counting.md](counting.md), "Planos no
+        formato antigo"). Se o projeto alterou outra parte do script, pare e pergunte antes.
      2. **Conferência:** rode o script do projeto (que não conhece o `--read`) e o do skill, com `--read`, para o mesmo
         dia: os números têm de ser iguais.
      3. **Textos que citam o script antigo ou a planilha "só do usuário":** troque pelos dos modelos atuais. Ficam no
         `INDEX.md`; no "Avanço" do `<PLAN>.md`; na abertura, nos "Parâmetros do plano" e na "Planilha" do
         `<PLAN>-PROGRESS.md`; e na abertura e na "Planilha" do `<DOCS>PROGRESS.md`. O histórico e o log não mudam.
      4. **Só então**, com o "ok" do usuário, apague o script do projeto.
+   - **Avanço no formato antigo** (planos com `Plano inicial` e `Plano atual` no Avanço por dia, até 23/12/2026). Converta
+     cada plano **ativo**; os encerrados ficam como estão e continuam contando no `--all`
+     ([counting.md](counting.md), "Planos no formato antigo"):
+     1. **`<PLAN>-PROGRESS.md`:** troque o cabeçalho do Avanço total pelo do modelo ([../documents.md](../documents.md),
+        seção 8); os números das fases, o `--update` refaz. No Avanço por dia, troque o cabeçalho e converta cada linha
+        antiga pela tabela abaixo. Dos "Parâmetros do plano", saem o "Plano inicial" e a lista "Itens criados depois".
+     2. **`<PLAN>.md`:** dos "Dados do plano", saem as linhas "Itens no início", "Módulos" e "Marca do adiado".
+     3. **`<DOCS>progress_config.py`:** tire a entrada do plano convertido, que não precisa mais dela, e a dos encerrados,
+        que o `--all` conta sem ela. Se o arquivo ficar sem nada, proponha apagá-lo.
+     4. **Conferência:** `count_progress.py --plan <PLAN> --update` tem de terminar com "Confere", e o total e o % resolvido
+        do dia têm de ser os de antes.
+     5. **Planilha:** a do formato antigo não é mais atualizada. Diga ao usuário que ele pode renomeá-la e pedir outra
+        ([spreadsheet.md](spreadsheet.md), "Atualizar com o script").
+
+     | Coluna nova | De onde vem, numa linha antiga |
+     |---|---|
+     | Cancelados | Os itens que já estavam `Cancelado` naquele dia (a data está na observação do item ou no histórico do git) |
+     | Feitos | Os resolvidos do "Plano atual", menos os cancelados |
+     | Bloqueados e Pendentes | Do "Em aberto": `17 (15 + 2 bloqueados)` são 2 bloqueados e 15 pendentes |
+     | Adiados | `0` |
+     | Total | O total do "Plano atual" |
+     | Em aberto, % resolvido e as variações | Calculados das colunas acima, como em [counting.md](counting.md) |
+     | Fases prontas | O que o histórico do git mostrar, ou `—` |
+     | Pendências | A mesma fração, sem o percentual; `0/0` sem a lista |
+     | Revisões | As entradas "(revisão)" daquele dia no `<PLAN>-HISTORY.md` |
 5. **Registre** no `<DOCS>HISTORY.md` a entrada `Atualização para o padrão de <versão> (dd/mm/aaaa)`: o que mudou em
    cada arquivo e, **por inteiro**, o texto das regras que saíram dos arquivos (o `WORKFLOW.md`, a seção 1 do
    `<CONVENTIONS>`, os modelos, as regras de contagem, o guia da planilha), citando o commit em que esse texto estava

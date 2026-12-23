@@ -11,7 +11,7 @@
 ```
 
 - **ID:** `F<fase>-<nn>`, sequencial na fase. Nunca se repete nem se reaproveita, e a linha de um item nunca é apagada.
-- **P** (módulo A): as pendências do `<PLAN>-PENDING.md` que o item fecha: `P07`, `P07 (parte)` ou `(P53)`
+- **P** (com pendências): as pendências do `<PLAN>-PENDING.md` que o item fecha: `P07`, `P07 (parte)` ou `(P53)`
   (relacionada). Sem pendência, `—`. `Pnn` é a posição da linha na tabela de Pendências **como ela estava na
   `<START_DATE>`** (cite o commit desse dia), contando de cima. A numeração é fixa: uma linha removida não renumera
   as outras (o texto dela fica no histórico). Uma pendência acrescentada depois recebe o próximo número, anotado no
@@ -52,15 +52,14 @@ Quando a fase pede regras de negócio decididas com o usuário, elas entram no c
 | `Em análise` | Proposta apresentada, esperando o "ok" |
 | `Aprovado` | "Ok" dado, em implementação |
 | `Feito` | Implementado e registrado |
-| `Adiado` (módulo B) | Vai para a fase dos adiados, com a marca **<MARK>** na observação |
-| `Bloqueado` | Depende de uma decisão ainda não tomada (no módulo A, um ponto em aberto do `<PLAN>-PENDING.md`) ou de outro item |
+| `Adiado` | O usuário escolheu deixar para depois; o motivo e a data ficam na observação |
+| `Bloqueado` | Depende de uma decisão ainda não tomada (um ponto em aberto, [record.md](record.md)) ou de outro item |
 | `Cancelado` | Deixou de ser necessário; o motivo fica na observação, e a linha continua na tabela |
 
 ### Casos especiais
 
-- **Item criado depois do primeiro dia:** anote "Criado em DD/MM/AAAA" na observação e acrescente o ID na lista de
-  itens criados depois do `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]`, no
-  `<DOCS>progress_config.py`.
+- **Item criado depois do primeiro dia:** anote "Criado em DD/MM/AAAA" na observação. Não precisa anotar em outro lugar:
+  o avanço mostra que o total do plano cresceu.
 - **Lote:** os itens que fecham juntos uma entrega que o usuário consegue testar, mesmo que mexam em arquivos
   diferentes. Os itens que tocam os mesmos arquivos são um caso dele. Cada lote tem uma proposta, uma implementação,
   uma validação, uma entrada no `<PLAN>-HISTORY.md` (título em [record.md](record.md)) e um commit
@@ -81,9 +80,14 @@ Quando a fase pede regras de negócio decididas com o usuário, elas entram no c
   ([record.md](record.md)), sem item novo (a contagem não muda).
 - **Ordem entre fases** decidida pelo usuário (ex.: "primeiro toda a lógica, depois a GUI"): fica registrada no plano,
   com data.
-- **Item adiado** (módulo B): fica na tabela da fase de origem, com status `Adiado` e a marca **<MARK>** na observação (no Sistema
-  Exemplo, os itens de tela das fases F1–F7 levam **GUI: depois de toda a lógica (F8).** e são feitos na F8). Depois de
-  `Feito`, o item continua com a marca, porque é ela que o classifica na contagem.
+- **Item adiado:** qualquer plano pode usar, sem configurar nada. O item fica na tabela da própria fase, com status
+  `Adiado`, e conta no total como ainda não feito.
+  - **Quando fazer:** quando acabam os `Pendente`, os `Adiado` são os próximos ([session.md](session.md)). Retomado, o
+    item segue o caminho normal (`Em análise`, `Aprovado`, `Feito`).
+  - **Adiado que também depende de algo:** cada item tem um status só. Fica `Adiado`, e só vira `Bloqueado` se, na hora de
+    fazê-lo, ainda depender.
+  - **Uma parte inteira do plano para depois** (ex.: as telas, depois de toda a lógica): ponha-a numa fase própria desde o
+    começo. A linha da fase mostra o avanço dela em separado.
 - **Ideia para depois** do objetivo do plano: vai para o `<DOCS>ROADMAP.md`, na versão que o usuário decidir (ou em
   "Sem versão"), pelas regras de [roadmap.md](roadmap.md). Não é item e não conta no avanço.
 
@@ -95,5 +99,5 @@ Sem ele, o script para com uma mensagem clara:
 - tabela de itens com cabeçalho começando em `| ID |` e uma coluna `Status` (as colunas `P` e
   "Decisão / observação" são opcionais);
 - linha de item começando com `| F<n>-<nn> |`, com um dos sete status;
-- no módulo A, a tabela de Pendências é a primeira tabela da seção de Pendências do `<PLAN>-PENDING.md`, e os Pontos
+- com pendências, a tabela delas é a primeira tabela da seção de Pendências do `<PLAN>-PENDING.md`, e os Pontos
   em aberto são os tópicos `- ` da seção deles. Com a tabela esvaziada, a seção fica, sem a tabela.

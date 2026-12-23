@@ -58,11 +58,11 @@ Em vez de copiar manuais extensos de processo para dentro de cada repositório �
 - 🧭 **Fonte única de governança** — 16 módulos de regras em `references/rules/` (princípios, racional, montagem, sessão, fluxo por lote, conduta, registro, status, commits, múltiplos planos, roadmap, contagem, planilhas, memória, código e releases).
 - 🤝 **Onze princípios inegociáveis** — Nada sem o "ok" do usuário, um lote por vez com ID estável por item, registro apenas acrescentado, cada informação em um lugar só, conta auditada por script, decisões datadas sem rediscussão, usuário escolhe quem faz o commit (ele ou a IA) e documento como fonte da verdade.
 - 🌿 **Fluxo de Git definido** — `feat/`, `fix/`, `docs/`... → `develop` → `release/vX.Y.Z` → `main`, sempre por PR. A cada commit, a IA sugere a mensagem (os comandos e o caminho de branch, push e PR, só a pedido), e nada muda no versionamento, em qualquer sistema ou hospedagem (branch, commit, push, PR, merge, tag ou Release) sem consultar o usuário antes.
-- 🗂️ **Gestão de múltiplos planos (`docs/plans/<PLAN>/`)** — Suporte a planos simultâneos ou sequenciais, com módulos opcionais para **Pendências (Módulo A)**, **Itens Adiados (Módulo B)** e **Painel em Planilha `.xlsx` (Módulo C)**, criado e atualizado só quando você pede.
+- 🗂️ **Gestão de múltiplos planos (`docs/plans/<PLAN>/`)** — Suporte a planos simultâneos ou sequenciais, todos com os mesmos arquivos e o mesmo avanço, sem nada para configurar. Dois arquivos são opcionais: a **lista de pendências** do código (migração, refatoração) e o **painel em planilha `.xlsx`**, criado e atualizado só quando você pede.
 - 📄 **Modelos prontos** — Templates para `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `README.md`, `CHANGELOG.md`, PR, `INDEX.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `BUSINESS-RULES.md` e `CUSTOM-RULES.md`.
-- 🔢 **Contagem automática do avanço (`count_progress.py`)** — Conta fases, itens adicionados depois, pendências, pontos em aberto e avanço diário de um plano (`--plan`) ou do projeto inteiro (`--all`). O `--read` só mostra e confere; o `--update` também grava os números no `PROGRESS.md`.
-- 📊 **Planilha do plano (`progress_spreadsheet.py`)** — A pedido, cria (`--create`) e atualiza (`--update`) a `<PLAN>-PROGRESS.xlsx`, com avanço total, avanço por dia, conferência e quatro gráficos, sem mexer na sua formatação, nas suas colunas e nos seus gráficos. Vale para planos sem blocos, adiados ou pendências; nos outros, o agente segue o modelo descrito na skill.
-- 📁 **Nenhum script no projeto** — Os scripts rodam direto da pasta da skill, em Python puro; o projeto guarda só a configuração, no `docs/progress_config.py`.
+- 🔢 **Contagem automática do avanço (`count_progress.py`)** — Conta os itens feitos, pendentes, bloqueados, adiados e cancelados, por fase e por dia, com a variação de cada um, as fases prontas, as revisões e as pendências de um plano (`--plan`), ou o avanço do projeto inteiro (`--all`). O `--read` só mostra e confere; o `--update` também grava os números no `PROGRESS.md`.
+- 📊 **Planilha do plano (`progress_spreadsheet.py`)** — A pedido, cria (`--create`) e atualiza (`--update`) a `<PLAN>-PROGRESS.xlsx`, com avanço total, avanço por dia, conferência entre as abas e seis gráficos, sem mexer na sua formatação, nas suas colunas e nos seus gráficos. A mesma planilha serve para qualquer plano.
+- 📁 **Nenhum script no projeto** — Os scripts rodam direto da pasta da skill, em Python puro, e acham os planos sozinhos, pelas pastas de `docs/plans/`.
 - 🔄 **Migração guiada entre revisões** — Procedimento passo a passo para atualizar projetos montados em versões anteriores do padrão preservando decisões e desvios deliberados.
 
 > ⚠️ **Importante:** Todo projeto montado com este padrão exige que o agente de IA carregue a skill `regras-de-projeto` (na versão mínima indicada no `AGENTS.md`) **antes** de propor ou alterar qualquer arquivo.
@@ -132,7 +132,7 @@ dev-skills/
 │   │           │   └── rules/                         # 16 arquivos de regras (valem direto da skill)
 │   │           │       ├── principles.md              # Os 11 princípios do padrão
 │   │           │       ├── rationale.md               # O motivo por trás de cada regra
-│   │           │       ├── setup.md                   # Montagem, variáveis, módulos opcionais e atualização
+│   │           │       ├── setup.md                   # Montagem, variáveis, arquivos opcionais e atualização
 │   │           │       ├── session.md                 # Abertura, retomada e encerramento de sessão
 │   │           │       ├── item-flow.md               # Proposta, edição via diff e confirmações
 │   │           │       ├── conduct.md                 # Conduta e comunicação nas conversas
@@ -188,7 +188,7 @@ dev-skills/
 | **Git** | Qualquer versão recente para versionamento dos projetos gerenciados |
 | **Python** | Python `3.8+` (apenas biblioteca padrão) nos projetos que usam planos, para os scripts de `regras-de-projeto` |
 
-> ℹ️ Os dois scripts não exigem pacotes externos. A biblioteca `openpyxl` só pode ser necessária se você pedir ao agente uma planilha `.xlsx` que o `progress_spreadsheet.py` não cria: a de um plano com blocos, adiados ou pendências, ou o painel geral do projeto. As skills `arquitetura-ddd-n-layered` e `regras-de-tdd` não têm nenhuma dependência de runtime.
+> ℹ️ Os dois scripts não exigem pacotes externos. A biblioteca `openpyxl` só pode ser necessária se você pedir ao agente o painel geral do projeto, a única planilha que o `progress_spreadsheet.py` não cria. As skills `arquitetura-ddd-n-layered` e `regras-de-tdd` não têm nenhuma dependência de runtime.
 
 ---
 

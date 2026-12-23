@@ -93,15 +93,15 @@ consulte-o antes de propor mudar ou simplificar uma delas.
     ├── CONVENTIONS.md           convenções da stack: idioma, nomes, estilo, build, testes e lançamento
     ├── BUSINESS-RULES.md        regras de negócio que valem sempre, como quem pode fazer o quê (se houver)
     ├── CUSTOM-RULES.md          regras de trabalho próprias do projeto, acima do skill (opcional; só quando houver)
-    ├── progress_config.py       o que os scripts deste skill precisam saber dos planos (com o primeiro plano)
+    ├── progress_config.py       o que os scripts deste skill não conseguem ver nos arquivos (opcional)
     └── plans/                   uma pasta por plano, sempre, mesmo com um plano só
         └── <PLAN>/
             ├── <PLAN>.md                dados do plano, fases e status de cada item
-            ├── <PLAN>-PENDING.md        pendências e pontos em aberto (módulo A)
+            ├── <PLAN>-PENDING.md        pendências e pontos em aberto (opcional; quando há desvios conhecidos no código)
             ├── <PLAN>-HISTORY.md        o que mudou em cada item concluído (base do changelog)
             ├── <PLAN>-LOG.md            uma entrada por sessão, com o "Ao retomar"
-            ├── <PLAN>-PROGRESS.md       avanço total, avanço por dia e parâmetros do plano
-            └── <PLAN>-PROGRESS.xlsx     painel com gráficos (módulo C); só muda quando o usuário pede
+            ├── <PLAN>-PROGRESS.md       avanço total e avanço por dia
+            └── <PLAN>-PROGRESS.xlsx     painel com gráficos (opcional; só quando o usuário pede)
 ```
 
 Na árvore, `docs/`, `ARCHITECTURE.md` e `CONVENTIONS.md` são os valores padrão das variáveis `<DOCS>`,
@@ -115,9 +115,8 @@ plano, quando o plano é criado.
 
 Siga [references/rules/setup.md](references/rules/setup.md): o passo a passo, a montagem do primeiro plano
 com o usuário, as variáveis do projeto (`<DOCS>`, `<ARCHITECTURE>`, `<CONVENTIONS>`, `<PY>`) e as de cada plano
-(`<GOAL>`, `<PLAN>`, `<PLAN_DIR>`, `<START_DATE>`, `<INITIAL_ITEMS>`, `<MARK>`, `<VALIDATION>`, `<COMMIT_PREFIX>`), e
-os módulos opcionais de cada plano (A. Pendências, B. Adiados, C. Planilha). A montagem também é um item: nada é
-criado antes do "ok" do usuário.
+(`<GOAL>`, `<PLAN>`, `<PLAN_DIR>`, `<START_DATE>`, `<VALIDATION>`, `<COMMIT_PREFIX>`), e os dois arquivos opcionais de
+cada plano (a lista de pendências e a planilha). A montagem também é um item: nada é criado antes do "ok" do usuário.
 
 Plano novo num projeto já montado, ou encerrar um plano: siga [references/rules/plans.md](references/rules/plans.md).
 
@@ -144,7 +143,7 @@ de o skill carregar.
 | Commit (mensagem e quem faz), fluxo de branches e PR | [rules/commits.md](references/rules/commits.md) | Ao sugerir um commit, criar uma branch ou abrir uma PR |
 | Vários planos: IDs com prefixo, novo plano, encerrar | [rules/plans.md](references/rules/plans.md) | Com mais de um plano, ao criar um plano novo ou ao encerrar um |
 | Roadmap: versões futuras e ideias sem versão | [rules/roadmap.md](references/rules/roadmap.md) | Antes de propor uma funcionalidade nova, ao abrir ou encerrar um plano e ao lançar uma versão |
-| Contagem do avanço (de cada plano e do projeto inteiro), o script e a configuração dele | [rules/counting.md](references/rules/counting.md) | Ao atualizar o avanço, configurar um plano ou quando o script não rodar |
+| Contagem do avanço (de cada plano e do projeto inteiro): o que cada número quer dizer e o script | [rules/counting.md](references/rules/counting.md) | Ao atualizar o avanço ou quando o script não rodar |
 | Planilhas: a do plano e a do projeto inteiro, como criar, atualizar e preencher, e modelos | [rules/spreadsheet.md](references/rules/spreadsheet.md) | Quando o usuário pedir algo de uma planilha |
 | Memória da IA | [rules/memory.md](references/rules/memory.md) | Ao guardar algo na memória da ferramenta |
 | Código | [rules/code.md](references/rules/code.md) | Antes de escrever ou revisar código |
@@ -152,8 +151,8 @@ de o skill carregar.
 
 ## Scripts
 
-Os scripts rodam **direto da pasta deste skill**: não são copiados para o projeto, que guarda só a configuração deles, no
-`<DOCS>progress_config.py`. Nas regras, `<script>.py <opções>` quer dizer este comando, na raiz do projeto:
+Os scripts rodam **direto da pasta deste skill**: não são copiados para o projeto, e acham os planos sozinhos, pelas
+pastas de `<DOCS>plans/`. Nas regras, `<script>.py <opções>` quer dizer este comando, na raiz do projeto:
 
 ```
 <PY> "<pasta deste skill>/scripts/<script>.py" --docs <DOCS> <opções>
@@ -166,7 +165,7 @@ projeto.
 |---|---|---|
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--read` | Conta o avanço do plano ou do projeto inteiro e confere. Nunca grava | Para saber o avanço ou conferir |
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--update` | Conta, grava os números no `<PLAN>-PROGRESS.md` ou no `<DOCS>PROGRESS.md` e confere | No registro de cada lote (`--plan`) e no fim da sessão (`--all`) |
-| `progress_spreadsheet.py --plan <PLAN>`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano (módulo C) | **Só quando o usuário pedir** |
+| `progress_spreadsheet.py --plan <PLAN>`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano | **Só quando o usuário pedir** |
 
 Regras: [references/rules/counting.md](references/rules/counting.md) e
 [references/rules/spreadsheet.md](references/rules/spreadsheet.md).

@@ -11,7 +11,7 @@ registro geral.
 |---|---|---|
 | O que mudou e as decisões | `<PLAN>-HISTORY.md` | `<DOCS>HISTORY.md` |
 | Onde parou e o "Ao retomar" | `<PLAN>-LOG.md` | `<DOCS>LOG.md` |
-| Pendências e pontos em aberto | `<PLAN>-PENDING.md` (módulo A) | `<DOCS>PENDING.md` |
+| Pendências e pontos em aberto | `<PLAN>-PENDING.md`, se o plano o tiver; senão, `<DOCS>PENDING.md` | `<DOCS>PENDING.md` |
 | Regra ou preferência nova de trabalho | `<DOCS>CUSTOM-RULES.md` ([conduct.md](conduct.md)) | `<DOCS>CUSTOM-RULES.md` |
 | Avanço | `<PLAN>-PROGRESS.md` | `<DOCS>PROGRESS.md` (projeto inteiro: todos os planos + registro geral) |
 
@@ -28,34 +28,32 @@ registro geral.
 ### Depois de cada implementação
 
 Uma vez por lote, com os itens dele juntos, logo depois de implementá-lo, e não só no fim da sessão. Vale também
-quando nenhum item foi resolvido (parte de um item, revisão): a linha do dia registra o dia de trabalho, com `No dia`
-0.
+quando nenhum item foi resolvido (parte de um item, revisão): a linha do dia registra o dia de trabalho.
 
 **Lote de um plano:**
 
 - [ ] `<PLAN>.md`: em cada item do lote, status → `Feito` e a decisão resumida na observação. A linha nunca é apagada.
 - [ ] `<PLAN>-HISTORY.md`: uma entrada para o lote, com os IDs, a data, o que mudou e os arquivos; uma linha por item
-      quando o que mudou for diferente entre eles.
-- [ ] Módulo A: quando **todos** os itens que citam uma pendência `Pxx` estiverem `Feito` ou `Cancelado`,
+      quando o que mudou for diferente entre eles. Revisão de item já feito leva "(revisão)" no título: é por ele que o
+      script conta as revisões do dia.
+- [ ] Com pendências: quando **todos** os itens que citam uma pendência `Pxx` estiverem `Feito` ou `Cancelado`,
       copie o texto da linha para a entrada do histórico e só então remova a linha da tabela de Pendências do
       `<PLAN>-PENDING.md`.
-- [ ] Item criado nesta implementação: o ID na lista "Itens criados depois" dos "Parâmetros do plano" do
-      `<PLAN>-PROGRESS.md` e no `CREATED_LATER` de `CONFIGS["<PLAN>"]`, no `<DOCS>progress_config.py`. Antes do passo
-      seguinte: com item novo não anotado, o script para sem gravar.
-- [ ] Avanço: `count_progress.py --plan <PLAN> --update`. Ele grava o Avanço total e a linha do dia no
-      `<PLAN>-PROGRESS.md` e tem de terminar com "Confere", sem avisos.
-- [ ] Módulo C: a planilha só muda se o usuário pedir ([spreadsheet.md](spreadsheet.md)).
+- [ ] Avanço, depois dos passos acima: `count_progress.py --plan <PLAN> --update`. Ele grava o Avanço total e a linha do
+      dia no `<PLAN>-PROGRESS.md` e tem de terminar com "Confere", sem avisos.
+- [ ] A planilha, se o plano tiver uma, só muda se o usuário pedir ([spreadsheet.md](spreadsheet.md)).
 
 **Mudança de status sem conclusão (`Cancelado`, `Bloqueado`, `Adiado`):**
 
 - **`Cancelado`:** registre o motivo na observação do `<PLAN>.md` e atualize o avanço com o `--update`
-  (`Cancelado` conta em `Resolvidos`). No módulo A, se esse for o último item aberto que cita uma pendência `Pxx`,
+  (`Cancelado` conta no % resolvido). Com pendências, se esse for o último item aberto que cita uma `Pxx`,
   registre uma entrada curta no `<PLAN>-HISTORY.md` com o texto da pendência ("Pendência encerrada") antes de remover
   a linha do `<PLAN>-PENDING.md`.
 - **`Bloqueado`:** registre o motivo na observação do `<PLAN>.md` e atualize o avanço com o `--update`.
-  Se o bloqueio for uma decisão em aberto, anote o tópico em "Pontos em aberto" do `<PLAN>-PENDING.md` (módulo A) ou
-  do `<DOCS>PENDING.md`.
-- **`Adiado` (módulo B):** coloque a `<MARK>` na observação do `<PLAN>.md` e atualize o avanço com o `--update`.
+  Se o bloqueio for uma decisão em aberto, anote o tópico em "Pontos em aberto" do `<PLAN>-PENDING.md`, se o plano o
+  tiver, ou do `<DOCS>PENDING.md`.
+- **`Adiado`:** registre o motivo e a data na observação do `<PLAN>.md` e atualize o avanço com o `--update`
+  ([status-and-columns.md](status-and-columns.md), "Item adiado").
 
 **Trabalho fora dos planos:** segue [item-flow.md](item-flow.md), sem status (proposta e "ok" — ou, em correção pequena
 e reversível, direto no diff da IDE para o usuário decidir), entrada no `<DOCS>HISTORY.md` e menção no `<DOCS>LOG.md`
@@ -109,7 +107,7 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
 
 ## Pendências e pontos em aberto
 
-- **Do plano (módulo A):** a numeração `Pnn` e a coluna P estão em [status-and-columns.md](status-and-columns.md).
+- **Do plano (com pendências):** a numeração `Pnn` e a coluna P estão em [status-and-columns.md](status-and-columns.md).
   A linha sai da tabela quando todos os itens que a citam estão `Feito` ou `Cancelado`, depois de o texto dela ir para a
   entrada do histórico ("Pendência encerrada"): é o único lugar onde ele fica guardado.
 - **Gerais:** uma linha entra no `<DOCS>PENDING.md` só com o "ok" do usuário. Resolvida, o texto dela vai para a

@@ -14,9 +14,9 @@
    linhas o que muda para o projeto (as linhas do [rationale.md](rationale.md) com data posterior à versão dele) e
    ofereça a atualização ("Atualizar um projeto já montado", em [setup.md](setup.md)). Quem decide quando é ele: se
    deixar para depois, anote isso num ponto em aberto do `<DOCS>PENDING.md`, com a versão recusada, e não ofereça de
-   novo até o skill mudar de versão. Um projeto sem o `<DOCS>progress_config.py` (montado antes de 23/12/2026) ainda
-   não roda os scripts do skill: até a atualização, conte com o `<DOCS>count_progress.py` dele, que só lê, e leve os
-   números para os PROGRESS.md pela ferramenta de edição.
+   novo até o skill mudar de versão. Um projeto que ainda tem o `<DOCS>count_progress.py` (montado antes de 23/12/2026)
+   não roda os scripts do skill: até a atualização, conte com o dele, que só lê, e leve os números para os PROGRESS.md
+   pela ferramenta de edição.
 3. **Qual plano seguir:**
    - **Com mais de um plano ativo:** pergunte em qual plano a sessão vai trabalhar, sugerindo o da entrada mais recente.
    - **Com um só plano ativo:** siga nele.
@@ -25,12 +25,13 @@
      (trabalho fora dos planos ou abrir um plano novo em [plans.md](plans.md)).
 4. Rode o `git status` e veja a branch atual. O usuário pode ter ficado de fazer o commit, então mudanças da sessão
    anterior podem estar sem commit: diga de quem é cada uma. Se um arquivo do usuário estiver alterado (ex.: a
-   planilha, no módulo C), mencione-o e pergunte se ele entra no commit.
+   planilha do plano), mencione-o e pergunte se ele entra no commit.
 5. **Com plano ativo,** retome primeiro o lote que ficou no meio: com itens `Em análise`, reapresente a proposta do
    lote; com itens `Aprovado`, diga o que falta para terminá-lo. Sem nenhum, proponha o próximo lote da divisão
    aprovada, com os itens `Pendente` da fase atual, na ordem do arquivo e respeitando a ordem que o plano definir
    (ex.: "primeiro toda a lógica, depois a GUI"), no formato da proposta ([item-flow.md](item-flow.md)). Se os
-   pendentes da fase ainda não têm divisão aprovada, proponha-a antes (passo 0 do [item-flow.md](item-flow.md)).
+   pendentes da fase ainda não têm divisão aprovada, proponha-a antes (passo 0 do [item-flow.md](item-flow.md)). Quando
+   não houver mais `Pendente` no plano, os próximos são os `Adiado`.
 
 **Ao encerrar** (quando o usuário encerra a sessão ou se despede: "por hoje é isso", "até amanhã", "vamos parar
 por aqui"; na dúvida, pergunte se é o fim da sessão): registre a sessão no LOG de cada plano trabalhado e, se houve

@@ -24,7 +24,7 @@
   ([commits.md](commits.md)), e espere. Não adiante a proposta do próximo lote: quem diz quando seguir é o usuário.
 - **Decisões deliberadas** do `<ARCHITECTURE>` (o que se afasta do padrão de propósito): avise quando a proposta
   esbarrar nelas, sem "corrigi-las".
-- **Ponto em aberto** do `<PLAN>-PENDING.md` (módulo A) ou do `<DOCS>PENDING.md` não se resolve por conta própria:
+- **Ponto em aberto** do `<PLAN>-PENDING.md` ou do `<DOCS>PENDING.md` não se resolve por conta própria:
   pergunte ao usuário ([record.md](record.md), "Pendências e pontos em aberto").
 - **Onde cada coisa ficou:** o usuário revisa logo depois de implementar, sobretudo onde as coisas ficaram. Deixe isso
   explícito no relatório: em que módulo ou camada e arquivo, e por quê.

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Conta o avanço de um plano ou do projeto inteiro e atualiza o arquivo de avanço (padrão de projetos).
 
-Roda direto da pasta do skill, sem cópia no projeto. O que é do projeto vem de docs/progress_config.py, com uma entrada
-por plano em CONFIGS; os arquivos de cada plano ficam em docs/plans/<PLAN>/ (ou na pasta indicada em "DIR").
+Roda direto da pasta do skill, sem cópia no projeto. Acha os planos sozinho, pelas pastas docs/plans/<PLAN>/. O
+docs/progress_config.py é opcional: diz o que não dá para ver nos arquivos (outra pasta, o nome curto de uma fase...).
 
 O que contar:
-  --plan <PLAN>  um plano: as tabelas de fase do <PLAN>.md e, no módulo A, a tabela de Pendências e os Pontos em aberto do
-                 <PLAN>-PENDING.md. O avanço dele fica no <PLAN>-PROGRESS.md.
-  --all          o projeto: os itens de todos os planos de CONFIGS (encerrados inclusive), o status de cada um na tabela
-                 "Planos" do INDEX.md e o registro geral do PENDING.md. O avanço fica no docs/PROGRESS.md.
+  --plan <PLAN>  um plano: as tabelas de fase do <PLAN>.md, as revisões do dia no <PLAN>-HISTORY.md e, se ele existir, o
+                 <PLAN>-PENDING.md (Pendências e Pontos em aberto). O avanço dele fica no <PLAN>-PROGRESS.md.
+  --all          o projeto: os itens de todos os planos (encerrados inclusive), o status de cada um na tabela "Planos" do
+                 INDEX.md e o registro geral do PENDING.md. O avanço fica no docs/PROGRESS.md.
 
 O que fazer:
   --read         (padrão) conta, mostra, sugere a linha do dia e confere a que já estiver lá. Nunca grava.
@@ -22,8 +22,8 @@ Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
     python <pasta do skill>/scripts/count_progress.py --all --update --docs outra/pasta
     python <pasta do skill>/scripts/count_progress.py --plan MIGRATION --date 2026-12-10
 
-Termina com código 1 quando há avisos (item novo fora de CREATED_LATER, adiado sem a marca...) ou divergência na
-conferência com o arquivo de avanço. Para, sem contar, quando não encontra um arquivo de que precisa.
+Termina com código 1 quando há avisos (pendência que nenhum item cita...) ou divergência na conferência com o arquivo de
+avanço. Para, sem contar, quando não encontra um arquivo de que precisa.
 """
 import argparse
 import datetime
@@ -32,52 +32,56 @@ import runpy
 import sys
 from pathlib import Path
 
-# A configuração do projeto. O que cada chave quer dizer está em references/rules/counting.md, e o modelo do arquivo, em
-# references/documents.md, seção 15. Chave que não aparece na entrada de um plano fica com o valor de DEFAULTS.
+# A configuração do projeto, opcional. O que cada chave quer dizer está em references/rules/counting.md, e o modelo do
+# arquivo, em references/documents.md, seção 15. Chave que não aparece na entrada de um plano fica com o valor de DEFAULTS.
 CONFIG_FILE = "progress_config.py"
-CONFIGS = {}        # {plano: configuração}, lido do CONFIG_FILE
+CONFIGS = {}        # {plano: configuração}: os planos do CONFIG_FILE e os das pastas docs/plans/<PLAN>/
 GENERAL_SHEET = {}  # células azuis da docs/PROGRESS.xlsx, também do CONFIG_FILE
 
 DEFAULTS = {
-    "DIR": None, "INITIAL_ITEMS": None, "CREATED_LATER": set(), "PHASE_NAMES": {},
+    "DIR": None, "PHASE_NAMES": {},
     "PENDING_FILE": None, "PENDING_SECTION": "## Pendências", "OPEN_POINTS_SECTION": "## Pontos em aberto",
-    "MAIN_BLOCK": None, "MAIN_PHASES": [], "DEFERRED_PHASE": None, "DEFERRED_NAME": "Adiados",
-    "DEFERRED_MARK": None, "OTHERS_NAME": "Demais",
+    # daqui para baixo, só para os planos no formato antigo (old_format)
+    "INITIAL_ITEMS": None, "CREATED_LATER": set(),
     "DATE_CELL": None, "TOTAL_COLUMNS": {}, "DAILY_COLUMNS": {},
 }
 SHEET_DEFAULTS = {"DATE_CELL": None, "TOTAL_COLUMNS": {}, "DAILY_COLUMNS": {}}
 
 
 def load_config(docs):
-    """Lê o CONFIGS e o GENERAL_SHEET do progress_config.py do projeto."""
-    path = docs / CONFIG_FILE
-    if not path.is_file():
+    """Monta o CONFIGS e o GENERAL_SHEET: o que está no progress_config.py, se ele existir, e os planos de docs/plans/."""
+    path, config = docs / CONFIG_FILE, {}
+    if path.is_file():
+        try:
+            config = runpy.run_path(str(path))
+        except Exception as error:
+            sys.exit(f"Não consegui ler {path}: {type(error).__name__}: {error}")
+    else:
         old = next((name for name in ("count_progress.py", "contar_avanco.py") if (docs / name).is_file()), None)
         if old:
             sys.exit(f"{CONFIG_FILE} não encontrado em {docs}, mas há um {old} lá: o projeto foi montado antes da "
                      "versão 3.0.0 do skill, e a configuração ainda está nesse script. Siga 'Atualizar um projeto já montado', em "
                      "references/rules/setup.md.")
-        sys.exit(f"{CONFIG_FILE} não encontrado em {docs}: confira o --docs ou crie o arquivo pelo modelo do skill "
-                 "(references/documents.md, seção 15).")
-    try:
-        config = runpy.run_path(str(path))
-    except Exception as error:
-        sys.exit(f"Não consegui ler {path}: {type(error).__name__}: {error}")
     CONFIGS.clear()
     CONFIGS.update(config.get("CONFIGS") or {})
+    for plan in sorted((docs / "plans").glob("*/*.md")):
+        if plan.stem == plan.parent.name:
+            CONFIGS.setdefault(plan.stem, {})
     GENERAL_SHEET.update(SHEET_DEFAULTS, **(config.get("GENERAL_SHEET") or {}))
     if not CONFIGS:
-        sys.exit(f"CONFIGS está vazio em {path}: acrescente ao menos um plano.")
+        sys.exit(f"Nenhum plano encontrado em {docs}: cada um fica em plans/<PLAN>/<PLAN>.md (confira o --docs).")
 
 
 def use_plan(plan):
-    """Carrega a configuração do plano nas constantes globais (PLAN, INITIAL_ITEMS...) usadas pela contagem."""
+    """Carrega a configuração do plano nas constantes globais (PLAN, PENDING_FILE...) usadas pela contagem."""
     if plan not in CONFIGS:
-        sys.exit(f"Plano '{plan}' não está em CONFIGS, no {CONFIG_FILE} (planos configurados: {', '.join(CONFIGS)})")
+        sys.exit(f"Plano '{plan}' não encontrado: não há plans/{plan}/{plan}.md nem uma entrada dele no {CONFIG_FILE} "
+                 f"(planos: {', '.join(CONFIGS)})")
     unknown = sorted(set(CONFIGS[plan]) - set(DEFAULTS))
     if unknown:
-        sys.exit(f"CONFIGS['{plan}'] tem chaves desconhecidas: {', '.join(unknown)} (confira a grafia no {CONFIG_FILE})")
-    globals().update(DEFAULTS, **CONFIGS[plan], PLAN=plan)
+        print(f"Nota: CONFIGS['{plan}'], no {CONFIG_FILE}, tem chaves que o script não usa: {', '.join(unknown)}. Se são de uma "
+              "versão anterior do skill, apague-as; senão, confira a grafia.\n")
+    globals().update(DEFAULTS, **{key: value for key, value in CONFIGS[plan].items() if key in DEFAULTS}, PLAN=plan)
     globals()["CREATED_LATER"] = set(CREATED_LATER)  # aceita também uma lista
 
 
@@ -108,6 +112,10 @@ PENDING = {"Pendente", "Em análise", "Aprovado"}
 BLOCKED = {"Bloqueado"}
 DEFERRED = {"Adiado"}
 STATUS = RESOLVED | PENDING | BLOCKED | DEFERRED
+
+# As situações do avanço, na ordem das colunas: cada item está em uma só, e elas somam o total.
+SITUATIONS = {"Feitos": {"Feito"}, "Pendentes": PENDING, "Bloqueados": BLOCKED, "Adiados": DEFERRED,
+              "Cancelados": {"Cancelado"}}
 
 
 # ------------------------------------------------------------------------------------- leitura
@@ -242,79 +250,29 @@ def pct_int(a, b):
     return int(f"{100 * a / b:.0f}") if b else 0
 
 
-def config_warnings(phases, label_plan=False):
-    """Avisos sobre blocos e fases de CONFIGS[PLAN] em relação às fases lidas do plano."""
-    who = f"CONFIGS['{PLAN}']" if label_plan else "A configuração"
-    out = []
-    if DEFERRED_PHASE is not None and MAIN_BLOCK is None:
-        out.append(f"{who} define DEFERRED_PHASE='{DEFERRED_PHASE}' sem MAIN_BLOCK: o módulo B (adiados) "
-                   "está desligado.")
-    if MAIN_BLOCK is not None:
-        for f in list(MAIN_PHASES) + ([DEFERRED_PHASE] if DEFERRED_PHASE else []):
-            if f not in phases:
-                out.append(f"{who} cita a fase {f}, que não existe no {PLAN}.md.")
-    return out
+def situations(phases, items):
+    """{fase: {situação: quantidade}}, sem as fases que ainda não têm item. Cada item conta na própria fase, uma vez só."""
+    table = {f: dict.fromkeys(SITUATIONS, 0) for f in phases if any(item[0] == f for item in items.values())}
+    for f, status, _note, _p in items.values():
+        table[f][next(name for name, group in SITUATIONS.items() if status in group)] += 1
+    return table
 
 
-def count(phases, items):
-    uses_blocks = MAIN_BLOCK is not None
-    main_phases = list(MAIN_PHASES) if uses_blocks else list(phases)
-    target = DEFERRED_PHASE if uses_blocks else None
+def resolved(amounts):
+    """Itens resolvidos: os feitos e os cancelados."""
+    return amounts["Feitos"] + amounts["Cancelados"]
 
-    def is_deferred(f, st, note):
-        """Item de uma fase principal que conta na fase dos adiados, com qualquer status."""
-        return target is not None and f in main_phases and (st in DEFERRED or bool(DEFERRED_MARK and DEFERRED_MARK in note))
 
-    c = {f: dict(n=0, res=0, pen=0, blo=0, dfr=0, dif=0, dif_res=0, dif_blo=0) for f in phases}
-    for id_, (f, st, note, _p) in items.items():
-        x = c[f]
-        x["n"] += 1
-        if is_deferred(f, st, note):
-            x["dfr"] += 1
-            x["dif"] += 1
-            if st in RESOLVED:
-                x["dif_res"] += 1
-            elif st in BLOCKED:
-                x["dif_blo"] += 1
-        elif st in RESOLVED:
-            x["res"] += 1
-        elif st in PENDING or (st in DEFERRED and target is None):
-            x["pen"] += 1
-        elif st in BLOCKED:
-            x["blo"] += 1
-        else:
-            x["dfr"] += 1
+def reviews(docs, date):
+    """Revisões do dia: os títulos '### F1-01 (revisão) — ... (dd/mm/aaaa)' do <PLAN>-HISTORY.md."""
+    path = plan_dir(docs) / f"{PLAN}-HISTORY.md"
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    return len(re.findall(rf"(?m)^### F\d+-\d+.*\(revisão\b.*\({date:%d/%m/%Y}\b", text))
 
-    dif = sum(c[f]["dif"] for f in main_phases)
-    dif_res = sum(c[f]["dif_res"] for f in main_phases)
-    dif_blo = sum(c[f]["dif_blo"] for f in main_phases)
 
-    rows = {}  # por fase: (itens, resolvidos, pendentes, bloqueados, adiados, fração resolvida)
-    for f, x in c.items():
-        if f == target:
-            rows[f] = (x["n"] + dif, x["res"] + dif_res, x["pen"] + x["dfr"] + dif - dif_res - dif_blo,
-                       x["blo"] + dif_blo, "—")
-        else:
-            rows[f] = (x["n"], x["res"], x["pen"], x["blo"], x["dfr"])
-        # Com blocos, os adiados contam só na fase para onde foram: assim a coluna soma exatamente o total do plano.
-        # Sem blocos, não há adiados (dif = 0) e a fração é resolvidos sobre itens.
-        n, res = (rows[f][0] if f == target else x["n"] - x["dif"]), rows[f][1]
-        rows[f] += (f"{res}/{n} ({pct(res, n)})",)
-
-    blocks = []  # (nome, itens, resolvidos, bloqueados)
-    if uses_blocks:
-        blocks.append((MAIN_BLOCK, sum(c[f]["n"] - c[f]["dif"] for f in main_phases),
-                       sum(c[f]["res"] for f in main_phases), sum(c[f]["blo"] for f in main_phases)))
-        if target in c:
-            x = c[target]
-            blocks.append((DEFERRED_NAME, x["n"] + dif, x["res"] + dif_res, x["blo"] + dif_blo))
-        others = [f for f in c if f not in main_phases and f != target]
-        if others:
-            blocks.append((OTHERS_NAME, sum(c[f]["n"] for f in others), sum(c[f]["res"] for f in others),
-                           sum(c[f]["blo"] for f in others)))
-    total = (sum(b[1] for b in blocks), sum(b[2] for b in blocks), sum(b[3] for b in blocks)) if blocks else \
-        (sum(x["n"] for x in c.values()), sum(x["res"] for x in c.values()), sum(x["blo"] for x in c.values()))
-    return rows, blocks, total
+def whole_plan(table):
+    """{situação: quantidade} do plano inteiro; table = o que situations() devolve."""
+    return {s: sum(amounts[s] for amounts in table.values()) for s in SITUATIONS}
 
 
 # ----------------------------------------------------------------------------------- gravação
@@ -357,6 +315,15 @@ class ProgressFile:
                 self.lines[i] = line[:m.start()] + text + line[m.end():]
                 return
         self.problems.append(f"não encontrei a linha '{what}'")
+
+    def require(self, first, columns):
+        """Anota o problema se faltar na tabela uma coluna sem a qual o avanço ficaria errado."""
+        head, _end = self._table(first)
+        names = [name.split(" (")[0] for name in cells(self.lines[head])] if head is not None else columns
+        missing = [name for name in columns if name not in names]
+        if missing:
+            self.problems.append(f"a tabela '{first}' não tem a coluna '{', '.join(missing)}': ponha-a no formato do modelo "
+                                 "(references/documents.md, seção 8)")
 
     def date(self, date):
         self.replace(r"(?<=^Atualizado em: \*\*)(\d\d/\d\d/\d{4}|DD/MM/AAAA)(?=\*\*)", f"{date:%d/%m/%Y}",
@@ -444,20 +411,19 @@ def main_all(docs, date, update):
     warnings = []
     for p in statuses:
         if p not in CONFIGS:
-            warnings.append(f"O plano {p} está na tabela 'Planos' do {INDEX_FILE}, mas não em CONFIGS: não entrou "
-                            "na contagem.")
+            warnings.append(f"O plano {p} está na tabela 'Planos' do {INDEX_FILE}, mas não encontrei plans/{p}/{p}.md: não "
+                            "entrou na contagem.")
 
-    # ---- cada plano, pela mesma contagem do --plan (com os adiados e blocos somados como itens comuns)
+    # ---- cada plano, pela mesma contagem do --plan (com os adiados somados como itens comuns)
     plans, links = [], {}  # (plano, status, itens, resolvidos, bloqueados); {plano: link para o avanço dele}
     for p in CONFIGS:
         if p not in statuses:
-            warnings.append(f"O plano {p} está em CONFIGS, mas não na tabela 'Planos' do {INDEX_FILE}.")
+            warnings.append(f"O plano {p} existe, mas não está na tabela 'Planos' do {INDEX_FILE}.")
         use_plan(p)
         links[p] = f"[{p}]({(plan_dir(Path()) / f'{p}-PROGRESS.md').as_posix()})"
         phases, items = read_plan(plan_file(docs, f"{PLAN}.md"))
-        warnings.extend(config_warnings(phases, label_plan=True))
-        _rows, _blocks, (n, res, blo) = count(phases, items)
-        plans.append((p, statuses.get(p, "?"), n, res, blo))
+        total = whole_plan(situations(phases, items))
+        plans.append((p, statuses.get(p, "?"), len(items), resolved(total), total["Bloqueados"]))
     tot_items, tot_res, tot_blo = (sum(x[i] for x in plans) for i in (2, 3, 4))
 
     pending_text = (docs / GENERAL_PENDING_FILE).read_text(encoding="utf-8")
@@ -582,48 +548,131 @@ def main_all(docs, date, update):
     return 1 if (warnings or diverged) else 0
 
 
-def main():
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    which = ap.add_mutually_exclusive_group()
-    which.add_argument("--plan", help="prefixo do plano a contar (dispensável com um plano só)")
-    which.add_argument("--all", action="store_true", help="conta o projeto inteiro: todos os planos e o registro geral")
-    action = ap.add_mutually_exclusive_group()
-    action.add_argument("--read", action="store_true", help="só conta e confere, sem gravar nada (padrão)")
-    action.add_argument("--update", action="store_true", help="conta, grava os números no arquivo de avanço e confere")
-    ap.add_argument("--date", help="AAAA-MM-DD (padrão: hoje)")
-    ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
-    a = ap.parse_args()
-    docs = Path(a.docs).resolve()
-    load_config(docs)
-    date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
-    if a.all:
-        return main_all(docs, date, a.update)
-    if a.plan is None and len(CONFIGS) != 1:
-        sys.exit(f"O projeto tem {len(CONFIGS)} planos em CONFIGS: diga qual contar com --plan "
-                 f"({', '.join(CONFIGS)}), ou conte o projeto inteiro com --all.")
-    use_plan(a.plan or next(iter(CONFIGS)))
-    folder = plan_dir(docs)
+def total_cells(amounts):
+    """{coluna: texto} de uma linha do Avanço total: a de uma fase ou a do plano."""
+    n = sum(amounts.values())
+    return {"Itens": str(n), **{s: str(v) for s, v in amounts.items()}, "% resolvido": pct(resolved(amounts), n)}
 
-    plan = plan_file(docs, f"{PLAN}.md")
-    progress = plan_file(docs, f"{PLAN}-PROGRESS.md")
-    pending_text = None
-    if PENDING_FILE:
-        if not (folder / PENDING_FILE).is_file():
-            sys.exit(f"{PENDING_FILE} não encontrado em {folder} (confira PENDING_FILE em CONFIGS['{PLAN}']; None "
-                     "desliga o módulo A)")
-        pending_text = (folder / PENDING_FILE).read_text(encoding="utf-8")
 
-    phases, items = read_plan(plan)
-    total_pend = max((p for *_, ps in items.values() for p in ps), default=0)
-    if pending_text is None and total_pend:
-        sys.exit(f"O {PLAN}.md cita pendências (até P{total_pend:02d}), mas não encontrei o arquivo de pendências: "
-                 f"PENDING_FILE está vazio em CONFIGS['{PLAN}'].")
+def day_text(column, value):
+    """Valor de uma coluna da linha do dia, sem a variação: 95, 78% ou 5/9."""
+    if isinstance(value, tuple):
+        return f"{value[0]}/{value[1]}"
+    return f"{value}%" if column.startswith("%") else str(value)
 
-    warnings = config_warnings(phases)
-    rows, blocks, (tot_items, tot_res, tot_blo) = count(phases, items)
+
+def day_cell(column, value, before):
+    """Célula da linha do dia, com a variação em relação à linha anterior da tabela: '95 (+2)', '78% (+1 p.p.)'.
+
+    before = a célula da linha anterior, ou None na primeira linha. Nela, só os feitos variam: foram todos feitos no dia."""
+    text, old = day_text(column, value), number(before)
+    if before is None and column == "Feitos":
+        old = 0
+    if old is None or old == value or isinstance(value, tuple) or column == "Revisões":
+        return text
+    return f"{text} ({value - old:+d}{' p.p.' if column.startswith('%') else ''})"
+
+
+def by_situation(docs, date, update, phases, items, progress, pending_text, total_pend):
+    """Avanço de um plano pela situação dos itens: conta, mostra, grava (update) e confere. Devolve o código de saída."""
+    name, table, warnings = f"{PLAN}-PROGRESS.md", situations(phases, items), []
+    total = whole_plan(table)
+    remaining = count_pending(pending_text) if pending_text is not None else 0
+    if remaining > total_pend:
+        warnings.append(f"A tabela de Pendências do {PENDING_FILE} tem {remaining} linhas, mas o plano só cita até "
+                        f"P{total_pend:02d}: toda pendência precisa ser citada por algum item.")
+    solved = total_pend - remaining
+    today = {**total, "Total": len(items), "Em aberto": total["Pendentes"] + total["Bloqueados"],
+             "% resolvido": pct_int(resolved(total), len(items)),
+             "Fases prontas": (sum(resolved(amounts) == sum(amounts.values()) for amounts in table.values()), len(table)),
+             "Pendências": (solved, total_pend), "Revisões": reviews(docs, date)}
+
+    # ---- Avanço total
+    lines = [(f, PHASE_NAMES.get(f, phases[f]), total_cells(amounts)) for f, amounts in table.items()]
+    columns, width = list(total_cells(total)), max(len(title) for _f, title, _values in lines) + 2
+    print(f"AVANÇO TOTAL   ({date:%d/%m/%Y})")
+    print(f"{'Fase':<{width}}" + "".join(f"{c:>{len(c) + 3}}" for c in columns))
+    for _f, title, values in lines + [("", "Total", total_cells(total))]:
+        print(f"{title:<{width}}" + "".join(f"{values[c]:>{len(c) + 3}}" for c in columns))
+    others = []
+    if pending_text is not None:
+        open_points = count_open_points(pending_text)
+        others = [(r"Pendências\b", f"Pendências do {PENDING_FILE} (linhas removidas)",
+                   {"Total": str(total_pend), "Resolvidos": str(solved), "%": pct(solved, total_pend)}),
+                  (r"Pontos em aberto\b", f"Pontos em aberto do {PENDING_FILE} (restantes)",
+                   {"Total": str(open_points), "Resolvidos": "—", "%": "—"})]
+        print()
+        print("OUTROS INDICADORES")
+        print(f"  Pendências do {PENDING_FILE} removidas  {solved}/{total_pend} ({pct(solved, total_pend)})"
+              f"   (restam {remaining} linhas)")
+        print(f"  Pontos em aberto do {PENDING_FILE}      {open_points}")
+
+    # ---- linha do dia e conferência com o PROGRESS.md
+    diverged = False
+    header, days = daily_table(progress)
+    if update and header is None:
+        sys.exit(f"Nada foi gravado: o {name} não tem a tabela 'Avanço por dia' (cabeçalho '| Data |'). O modelo está em "
+                 "references/documents.md, seção 8.")
+    print()
+    if header is None:
+        print(f"Sem a tabela 'Avanço por dia' (cabeçalho '| Data |') no {name}.")
+    else:
+        earlier = [d for d in days if d < date]
+        before = dict(zip(header, days[max(earlier)])) if earlier else {}
+        row = [f"{date:%d/%m/%Y}" if c == "Data" else day_cell(c, today[c], before.get(c)) if c in today else "?"
+               for c in header]
+        if update:
+            check_update(date, days, warnings, name)
+            file = ProgressFile(plan_dir(docs) / name)
+            file.require("Fase", list(SITUATIONS))
+            file.require("Data", list(SITUATIONS))
+            file.date(date)
+            file.fill("Fase", [(rf"{f}\b|{re.escape(plain(title))}$", title, values) for f, title, values in lines] + [
+                (r"Total\b", "**Total**", {c: f"**{v}**" if c in ("Itens", "% resolvido") else v
+                                           for c, v in total_cells(total).items()})])
+            if others:
+                file.fill("Outros indicadores", others)
+            file.day(date, row)
+            header, days = daily_table(file.save())
+        else:
+            print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {name})")
+        print("  | " + " | ".join(row) + " |")
+
+        print()
+        print(f"CONFERÊNCIA COM O {name}")
+        written = dict(zip(header, days.get(date, [])))
+        checked = [c for c in header if c in today]
+        wrong = [c for c in checked if (pair if isinstance(today[c], tuple) else number)(written.get(c)) != today[c]]
+        if not written:
+            print(f"  Sem linha de {date:%d/%m/%Y}. Para gravar os números, rode com --update.")
+        elif not checked:
+            print(f"  Nada a conferir: a tabela não tem nenhuma das colunas que o script conta ({', '.join(today)}).")
+        elif wrong:
+            diverged = True
+            for c in wrong:
+                print(f"  DIVERGE em {c}: PROGRESS.md {written.get(c) or '—'} × contagem {day_text(c, today[c])}")
+        else:
+            print(f"  Confere: {', '.join(checked)}.")
+
+    if warnings:
+        print()
+        print("AVISOS")
+        for v in warnings:
+            print(f"  - {v}")
+    return 1 if (warnings or diverged) else 0
+
+
+def old_format(docs, date, update, phases, items, progress, pending_text, total_pend):
+    """O mesmo, para o plano que ainda não converteu a tabela "Avanço por dia", com "Plano inicial" e "Plano atual". Plano novo
+    não usa nada daqui."""
+    warnings, table = [], situations(phases, items)
+    total = whole_plan(table)
+    tot_items, tot_res, tot_blo = len(items), resolved(total), total["Bloqueados"]
+    rows = {}  # por fase: (itens, resolvidos, pendentes, bloqueados, adiados, fração resolvida); aqui não há adiados
+    for f in phases:
+        amounts = table.get(f) or dict.fromkeys(SITUATIONS, 0)
+        n, res = sum(amounts.values()), resolved(amounts)
+        rows[f] = (n, res, amounts["Pendentes"] + amounts["Adiados"], amounts["Bloqueados"], 0, f"{res}/{n} ({pct(res, n)})")
 
     # ---- avisos de consistência
     if INITIAL_ITEMS is not None:
@@ -635,33 +684,23 @@ def main():
             warnings.append(f"{len(initial)} itens fora de CREATED_LATER (esperado {INITIAL_ITEMS}): "
                             "item novo? Acrescente o ID em CREATED_LATER e na lista do PROGRESS.md.")
         res_initial = sum(1 for i in initial if items[i][1] in RESOLVED)
-    module_b = MAIN_BLOCK is not None and DEFERRED_PHASE is not None
-    for id_, (f, st, note, _p) in items.items():
-        if st not in DEFERRED:
-            continue
-        if not module_b:
-            warnings.append(f"{id_} está 'Adiado', mas o projeto não usa o módulo B (adiados): use 'Pendente' ou leve a "
-                            "ideia para o ROADMAP.md. Na contagem, ele entrou como pendente.")
-        elif f not in MAIN_PHASES:
-            warnings.append(f"{id_} está 'Adiado' fora das fases principais: só itens de {', '.join(MAIN_PHASES)} "
-                            f"são adiados para a {DEFERRED_PHASE}.")
-        elif DEFERRED_MARK and DEFERRED_MARK not in note:
-            warnings.append(f"{id_} está 'Adiado' sem a marca '{DEFERRED_MARK}' na observação: acrescente a marca (é ela "
-                            "que mantém o item no bloco dos adiados depois de resolvido).")
+    for id_, (_f, st, _note, _p) in items.items():
+        if st in DEFERRED:
+            warnings.append(f"{id_} está 'Adiado', e o {PLAN}-PROGRESS.md ainda é do formato antigo, que não tem essa situação: "
+                            "converta as tabelas dele, como diz references/rules/setup.md ('Atualizar um projeto já "
+                            "montado'). Na contagem, ele entrou como pendente.")
 
     # ---- Avanço total
     date_title = f"{DATE_CELL} = " if DATE_CELL else ""
     print(f"AVANÇO TOTAL   ({date_title}{date:%d/%m/%Y})")
     cols = [label(c, TOTAL_COLUMNS) for c in ("Itens", "Resolvidos", "Pendentes", "Bloqueados", "Adiados")]
-    cols.append("Resolvido")  # sem blocos, o percentual dela vai na coluna "Resolvidos" do PROGRESS.md
+    cols.append("Resolvido")  # o percentual dela vai na coluna "Resolvidos" do PROGRESS.md
     widths = [max(len(c), *(len(str(rows[f][i])) for f in phases)) + 3 for i, c in enumerate(cols)]
     width = max(len(PHASE_NAMES.get(f, t)) for f, t in phases.items()) + 2
     print(f"{'Fase':<{width}}" + "".join(f"{c:>{w}}" for c, w in zip(cols, widths)))
     for f, t in phases.items():
         print(f"{PHASE_NAMES.get(f, t):<{width}}" + "".join(f"{str(v):>{w}}" for v, w in zip(rows[f], widths)))
     print()
-    for name, n, r, _b in blocks:
-        print(f"{name:<14}{r}/{n} ({pct(r, n)})")
     print(f"{'Total':<14}{tot_res}/{tot_items} ({pct(tot_res, tot_items)})")
 
     remaining = count_pending(pending_text) if pending_text is not None else None
@@ -680,18 +719,13 @@ def main():
             print(f"  Pontos em aberto do {PENDING_FILE}      {open_points}")
 
     # ---- Avanço por dia
-    main_block = blocks[0] if blocks else ("Plano", tot_items, tot_res, tot_blo)
-    suffix = main_block[0].lower()
     values = [("Data", f"{date:%d/%m/%Y}")]
     if INITIAL_ITEMS is not None:
         values += [("Resolvidos (inicial)", res_initial), ("Itens (inicial)", INITIAL_ITEMS)]
-    values += [("Resolvidos (atual)", tot_res), ("Itens (atual)", tot_items)]
-    if blocks:
-        values += [(f"Resolvidos ({suffix})", main_block[2]), (f"Itens ({suffix})", main_block[1])]
-    values += [("Bloqueados", main_block[3])]
+    values += [("Resolvidos (atual)", tot_res), ("Itens (atual)", tot_items), ("Bloqueados", tot_blo)]
     if removed is not None:
         values += [("Removidas", removed), ("Total de pendências", total_pend)]
-    if not a.update:
+    if not update:
         print()
         print(f"AVANÇO POR DIA   (linha de {date:%d/%m/%Y})")
         for name, v in values:
@@ -700,7 +734,7 @@ def main():
     # ---- linha do dia sugerida e conferência com o PROGRESS.md
     diverged = False
     header, days = daily_table(progress)
-    if a.update and header is None:
+    if update and header is None:
         sys.exit(f"Nada foi gravado: o {PLAN}-PROGRESS.md não tem a tabela 'Avanço por dia' (cabeçalho '| Data |'). O modelo "
                  "está em references/documents.md, seção 8.")
     print()
@@ -708,16 +742,10 @@ def main():
         print(f"Sem a tabela 'Avanço por dia' (cabeçalho '| Data |') no {PLAN}-PROGRESS.md.")
     else:
         earlier = [d for d in days if d < date]
-        prev = days[max(earlier)] if earlier else None
-
-        def previous(column):
-            return pair(prev[header.index(column)]) if prev and column in header and len(prev) > header.index(column) else None
-
-        main_column = main_block[0] if blocks else "Plano atual"
-        prev_current = previous("Plano atual") or (0, 0)
-        prev_main = previous(main_column) or (0, 0)
-        left = main_block[1] - main_block[2]
-        plural = "" if main_block[3] == 1 else "s"
+        prev = dict(zip(header, days[max(earlier)])) if earlier else None
+        prev_current = pair(prev.get("Plano atual")) if prev else None
+        prev_current = prev_current or (0, 0)
+        left, plural = tot_items - tot_res, "" if tot_blo == 1 else "s"
         suggestion = []
         for name in header:
             if name == "Data":
@@ -728,41 +756,32 @@ def main():
                 suggestion.append(f"{res_initial}/{INITIAL_ITEMS} ({pct(res_initial, INITIAL_ITEMS)})")
             elif name == "Plano atual":
                 suggestion.append(f"{tot_res}/{tot_items} ({pct(tot_res, tot_items)})")
-            elif blocks and name == main_block[0]:
-                suggestion.append(f"{main_block[2]}/{main_block[1]} ({pct(main_block[2], main_block[1])})")
-            elif name.startswith("Δ") and prev is None:
+            elif name == "Δ" and prev is None:
                 suggestion.append("—")  # primeira linha da tabela
-            elif name.startswith("Δ"):
-                d = pct_int(main_block[2], main_block[1]) - pct_int(*prev_main)
-                suggestion.append(f"{d:+d} p.p.")
-            elif name.startswith("Falta") or name == "Em aberto":
-                suggestion.append(f"{left} ({left - main_block[3]} + {main_block[3]} bloqueado{plural})")
+            elif name == "Δ":
+                suggestion.append(f"{pct_int(tot_res, tot_items) - pct_int(*prev_current):+d} p.p.")
+            elif name == "Em aberto":
+                suggestion.append(f"{left} ({left - tot_blo} + {tot_blo} bloqueado{plural})")
             elif name == "Pendências" and removed is None:
                 suggestion.append("—")
             elif name == "Pendências":
                 suggestion.append(f"{removed}/{total_pend} ({pct(removed, total_pend)})")
             else:
                 suggestion.append("?")
-        if a.update:
+        if update:
             check_update(date, days, warnings, f"{PLAN}-PROGRESS.md")
-            total_line = f"{tot_res} ({pct(tot_res, tot_items)})"
-            table = []
+            lines = []
             for f, t in phases.items():
-                n, res, pen, blo, dfr, share = rows[f]
+                n, res, pen, blo, _later, _share = rows[f]
                 name = PHASE_NAMES.get(f, t)
-                table.append((rf"{f}\b|{re.escape(plain(name))}$", name, {
-                    "Itens": str(n), "Resolvidos": str(res) if blocks else f"{res} ({pct(res, n)})", "Pendentes": str(pen),
-                    "Bloqueados": str(blo), "Adiados": str(dfr), "Resolvido": share}))
-            table.append((r"Total\b", "**Total**", {
-                "Itens": f"**{tot_items}**", "Resolvidos": f"**{total_line}**",
-                "Pendentes": str(sum(r[2] for r in rows.values())), "Bloqueados": str(tot_blo),
-                "Adiados": str(sum(r[4] for r in rows.values() if r[4] != "—")), "Resolvido": ""}))
-            file = ProgressFile(folder / f"{PLAN}-PROGRESS.md")
+                lines.append((rf"{f}\b|{re.escape(plain(name))}$", name, {
+                    "Itens": str(n), "Resolvidos": f"{res} ({pct(res, n)})", "Pendentes": str(pen), "Bloqueados": str(blo)}))
+            lines.append((r"Total\b", "**Total**", {
+                "Itens": f"**{tot_items}**", "Resolvidos": f"**{tot_res} ({pct(tot_res, tot_items)})**",
+                "Pendentes": str(sum(r[2] for r in rows.values())), "Bloqueados": str(tot_blo)}))
+            file = ProgressFile(plan_dir(docs) / f"{PLAN}-PROGRESS.md")
             file.date(date)
-            file.fill("Fase", table)
-            if blocks:
-                file.fill("Bloco", [(rf"{re.escape(name)}(?!\w)", name, {"Itens": str(n), "Resolvidos": str(r), "%": pct(r, n)})
-                                    for name, n, r, _b in blocks])
+            file.fill("Fase", lines)
             if removed is not None:
                 file.fill("Outros indicadores", [
                     (r"Pendências\b", f"Pendências do {PENDING_FILE} (linhas removidas)",
@@ -786,8 +805,6 @@ def main():
                 expected["plano inicial"] = ("Plano inicial", (res_initial, INITIAL_ITEMS))
             if "Plano atual" in header:
                 expected["plano atual"] = ("Plano atual", (tot_res, tot_items))
-            if blocks and main_block[0] in header:
-                expected[suffix] = (main_block[0], (main_block[2], main_block[1]))
             if removed is not None and "Pendências" in header:
                 expected["pendências"] = ("Pendências", (removed, total_pend))
             ok = bool(expected)
@@ -810,6 +827,50 @@ def main():
         for v in warnings:
             print(f"  - {v}")
     return 1 if (warnings or diverged) else 0
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--plan", help="prefixo do plano a contar (dispensável com um plano só)")
+    which.add_argument("--all", action="store_true", help="conta o projeto inteiro: todos os planos e o registro geral")
+    action = ap.add_mutually_exclusive_group()
+    action.add_argument("--read", action="store_true", help="só conta e confere, sem gravar nada (padrão)")
+    action.add_argument("--update", action="store_true", help="conta, grava os números no arquivo de avanço e confere")
+    ap.add_argument("--date", help="AAAA-MM-DD (padrão: hoje)")
+    ap.add_argument("--docs", default="docs", help="pasta dos documentos do projeto, a que tem plans/ (padrão: docs)")
+    a = ap.parse_args()
+    docs = Path(a.docs).resolve()
+    load_config(docs)
+    date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
+    if a.all:
+        return main_all(docs, date, a.update)
+    if a.plan is None and len(CONFIGS) != 1:
+        sys.exit(f"O projeto tem {len(CONFIGS)} planos: diga qual contar com --plan ({', '.join(CONFIGS)}), ou conte o "
+                 "projeto inteiro com --all.")
+    use_plan(a.plan or next(iter(CONFIGS)))
+    folder = plan_dir(docs)
+
+    plan = plan_file(docs, f"{PLAN}.md")
+    progress = plan_file(docs, f"{PLAN}-PROGRESS.md")
+    if PENDING_FILE is None and (folder / f"{PLAN}-PENDING.md").is_file():
+        globals()["PENDING_FILE"] = f"{PLAN}-PENDING.md"
+    pending_text = None
+    if PENDING_FILE:
+        if not (folder / PENDING_FILE).is_file():
+            sys.exit(f"{PENDING_FILE} não encontrado em {folder} (confira PENDING_FILE em CONFIGS['{PLAN}'])")
+        pending_text = (folder / PENDING_FILE).read_text(encoding="utf-8")
+
+    phases, items = read_plan(plan)
+    total_pend = max((p for *_, ps in items.values() for p in ps), default=0)
+    if pending_text is None and total_pend:
+        sys.exit(f"O {PLAN}.md cita pendências (até P{total_pend:02d}), mas não há {PLAN}-PENDING.md em {folder}.")
+
+    old = "Plano atual" in (daily_table(progress)[0] or [])
+    return (old_format if old else by_situation)(docs, date, a.update, phases, items, progress, pending_text, total_pend)
 
 
 if __name__ == "__main__":
