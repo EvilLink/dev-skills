@@ -8,15 +8,15 @@ Qual planilha:
   --all          a docs/PROGRESS.xlsx, do projeto inteiro, com uma linha por plano.
 
 O que fazer:
-  --create   monta a planilha: abas "Avanço total" e "Avanço por dia", com fórmulas, a tabela do Excel tblAvancoDia, a
-             conferência entre as abas e seis gráficos. Os números entram pelo mesmo código do --update. Se a planilha já
-             existe, para.
+  --create   monta a planilha: abas "Avanço total", "Avanço por dia" e, na de um plano, "Avanço por fase", com as fórmulas, as
+             tabelas do Excel (tblAvancoDia e tblAvancoFase), a conferência entre as duas primeiras e os gráficos. Os
+             números entram pelo mesmo código do --update. Se a planilha já existe, para.
   --update   põe os números na planilha que existe: reescreve os valores azuis do "Avanço total" (pela contagem dos itens)
-             e os do "Avanço por dia" (pela tabela do PROGRESS.md dela), acrescenta os dias que faltam e estende os
-             gráficos. Altera só essas células: formatação, gráficos, colunas e abas do usuário ficam.
+             e do "Avanço por dia" e as células das fases, com a cor delas (pelas tabelas do PROGRESS.md dela), acrescenta
+             os dias que faltam e estende os gráficos. Altera só isso: formatação, gráficos, colunas e abas do usuário ficam.
 
 Para, sem gravar nada, quando:
-- a contagem não bate com a última linha do "Avanço por dia" do PROGRESS.md, ou ele não segue o modelo;
+- a contagem não bate com a última linha das tabelas do PROGRESS.md, ou ele não segue o modelo;
 - a planilha está aberta no Excel, ou não é a do modelo (falta uma aba, a tabela, uma coluna, uma fase ou um plano).
 
 Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
@@ -48,7 +48,8 @@ SHEET_DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheet
 HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 
 TOTAL, DAILY, TABLE = "Avanço total", "Avanço por dia", "tblAvancoDia"
-FIRST = 7  # primeira linha de dados, nas duas abas
+PHASES, PHASE_TABLE = "Avanço por fase", "tblAvancoFase"  # só na planilha de um plano
+FIRST = 7  # primeira linha de dados, em todas as abas
 
 NAVY, GREEN, GREY, YELLOW, SKY, RED = "1F3864", "70AD47", "7F7F7F", "FFC000", "9DC3E6", "C00000"
 BLUE, ORANGE, PURPLE = "4472C4", "ED7D31", "7030A0"
@@ -57,8 +58,14 @@ SITUATIONS = dict(zip(cp.SITUATIONS, (GREEN, GREY, YELLOW, SKY, RED)))
 INPUT, BLACK, NOTE, WHITE = "0000FF", "000000", "595959", "FFFFFF"  # fontes: azul digita, preto e cinza calculam
 F_INT, F_PCT = '#,##0;\\(#,##0\\);"-"', '0.0%;\\(0.0%\\);"-"'
 F_DIFF, F_PP = '\\+#,##0;\\-#,##0;""', '\\+0.0" p.p.";\\-0.0" p.p.";""'  # variações: vazias quando nada mudou
-F_DATE = "date"
-NUMBER_FORMATS = {None: 0, F_DATE: 14, F_INT: 164, F_PCT: 165, F_PP: 166, F_DIFF: 167}  # de 164 em diante, próprios
+F_DATE, F_SHARE, F_DEFERRED, F_BLOCKED = "date", "0%", '0%" (adiado)"', '0%" (bloqueado)"'
+NUMBER_FORMATS = {None: 0, F_SHARE: 9, F_DATE: 14, F_INT: 164, F_PCT: 165, F_PP: 166, F_DIFF: 167, F_DEFERRED: 168,
+                  F_BLOCKED: 169}  # de 164 em diante, próprios
+# O que falta numa fase: (texto da legenda, cor da célula, cor do ponto no gráfico, formato do %).
+STATES = {"pronta": ("nada: fase pronta", "C6E0B4", GREEN, F_SHARE),
+          "": ("itens que já dá para fazer", "F2F2F2", NAVY, F_SHARE),
+          "adiado": ("só o que foi adiado", "BDD7EE", SKY, F_DEFERRED),
+          "bloqueado": ("uma decisão (bloqueado)", "FFE699", YELLOW, F_BLOCKED)}
 
 CENTER = 'horizontal="center"'
 HEADER = 'horizontal="center" vertical="center" wrapText="1"'
@@ -184,14 +191,15 @@ class Sheet:
         self.rows.setdefault(row, {})[col] = f'<c r="{col}{row}" s="{style}"{kind}>{body}</c>'
 
     def xml(self, widths, base, merges, conditional="", table=False, selected=False):
-        """widths = larguras a partir da coluna A; as colunas até a Z ficam com o estilo `base`."""
+        """widths = larguras a partir da coluna A; as colunas até a Z, pelo menos, ficam com o estilo `base`."""
         cols = "".join(f'<col min="{i}" max="{i}" width="{w}" style="{base}" customWidth="1"/>'
                        for i, w in enumerate(widths, 1))
-        cols += f'<col min="{len(widths) + 1}" max="26" width="8.88671875" style="{base}"/>'
+        cols += f'<col min="{len(widths) + 1}" max="{max(26, len(widths) + 1)}" width="8.88671875" style="{base}"/>'
         rows = ""
         for r in sorted(self.rows):
             height = f' ht="{self.heights[r]}" customHeight="1"' if r in self.heights else ""
-            rows += f'<row r="{r}"{height}>' + "".join(self.rows[r][c] for c in sorted(self.rows[r])) + "</row>"
+            in_order = sorted(self.rows[r], key=lambda col: (len(col), col))  # Z antes de AA
+            rows += f'<row r="{r}"{height}>' + "".join(self.rows[r][c] for c in in_order) + "</row>"
         return (f'{HEAD}<worksheet xmlns="{MAIN_NS}" xmlns:r="{REL_NS}"><sheetViews><sheetView showGridLines="0"'
                 + (' tabSelected="1"' if selected else "")
                 + f' workbookViewId="0"><pane ySplit="{FIRST - 1}" topLeftCell="A{FIRST}" activePane="bottomLeft" '
@@ -249,12 +257,18 @@ def reference(sheet, col, count, fmt=None):
             + f'<c:ptCount val="{count}"/></c:{kind}Cache></c:{kind}Ref>')
 
 
-def series(i, name, color, categories, values, width=0, labels="", stacked=False):
-    """Uma série: linha com marcadores, com `width` (em EMU), ou barra, sem ele; stacked: com um filete entre as partes."""
+def dot(fill, edge, size=6):
+    """O marcador de uma linha."""
+    return (f'<c:marker><c:symbol val="circle"/><c:size val="{size}"/><c:spPr>{solid(fill)}<a:ln w="9525">{solid(edge)}</a:ln>'
+            "</c:spPr></c:marker>")
+
+
+def series(i, name, color, categories, values, width=0, labels="", stacked=False, dots=True):
+    """Uma série: linha, com `width` (em EMU), ou barra, sem ele. stacked: barra com um filete entre as partes; dots: linha com
+    marcadores."""
     if width:
-        shape = (f'<c:spPr><a:ln w="{width}" cap="rnd">{solid(color)}<a:round/></a:ln></c:spPr><c:marker><c:symbol '
-                 f'val="circle"/><c:size val="6"/><c:spPr>{solid(color)}<a:ln w="9525">{solid(color)}</a:ln></c:spPr>'
-                 "</c:marker>")
+        shape = (f'<c:spPr><a:ln w="{width}" cap="rnd">{solid(color)}<a:round/></a:ln></c:spPr>'
+                 + (dot(color, color) if dots else '<c:marker><c:symbol val="none"/></c:marker>'))
     else:
         edge = f'<a:ln w="6350">{solid(WHITE)}</a:ln>' if stacked else "<a:ln><a:noFill/></a:ln>"
         shape = f'<c:spPr>{solid(color)}{edge}</c:spPr><c:invertIfNegative val="0"/>'
@@ -275,7 +289,8 @@ def lines(all_series):
 
 
 def chart(title, plots, horizontal=False, category_fmt="General", value_fmt="0", minimum=0, maximum=None, unit=None,
-          legend=True):
+          legend=True, small=False):
+    title_size, text_size = (1000, 800) if small else (1300, 900)
     category_id, value_id = re.findall(r"<[^>]+>", AXIS_IDS)
     category_cross, value_cross = (value_id.replace("axId", "crossAx"), category_id.replace("axId", "crossAx"))
     category_side, value_side, order = ("l", "t", "maxMin") if horizontal else ("b", "l", "minMax")
@@ -283,17 +298,18 @@ def chart(title, plots, horizontal=False, category_fmt="General", value_fmt="0",
     major = f'<c:majorUnit val="{unit}"/>' if unit is not None else ""
     linked = int(category_fmt == "General")
     ticks = '<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>'
-    axis_text = text_properties(900, tinted(65), rotation=-60000000)
+    axis_text = text_properties(text_size, tinted(65), rotation=-60000000)
+    skip = '<c:tickLblSkip val="1"/>' if small else ""  # de quantas em quantas datas o eixo mostra; o --update ajusta
     legend_xml = (f'<c:legend><c:legendPos val="b"/><c:overlay val="0"/>{NO_FILL}{text_properties(900, tinted(65))}'
                   "</c:legend>") if legend else ""
     return (f'{HEAD}<c:chartSpace xmlns:a="{DRAWING_NS}" xmlns:c="{CHART_NS}" xmlns:r="{REL_NS}"><c:date1904 val="0"/>'
             '<c:lang val="pt-BR"/><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich>'
-            f'{text_format(1300, solid(NAVY))}<a:r><a:rPr lang="pt-BR"/><a:t>{escape(title)}</a:t></a:r></a:p></c:rich>'
+            f'{text_format(title_size, solid(NAVY))}<a:r><a:rPr lang="pt-BR"/><a:t>{escape(title)}</a:t></a:r></a:p></c:rich>'
             f'</c:tx><c:overlay val="0"/>{NO_FILL}</c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>{plots}'
             f'<c:catAx>{category_id}<c:scaling><c:orientation val="{order}"/></c:scaling><c:delete val="0"/>'
             f'<c:axPos val="{category_side}"/><c:numFmt formatCode="{category_fmt}" sourceLinked="{linked}"/>{ticks}'
             f'<c:spPr><a:noFill/>{FRAME}</c:spPr>{axis_text}{category_cross}<c:crosses val="autoZero"/><c:auto val="0"/>'
-            '<c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'
+            f'<c:lblAlgn val="ctr"/><c:lblOffset val="100"/>{skip}<c:noMultiLvlLbl val="0"/></c:catAx>'
             f'<c:valAx>{value_id}<c:scaling><c:orientation val="minMax"/>{limits}</c:scaling><c:delete val="0"/>'
             f'<c:axPos val="{value_side}"/><c:majorGridlines><c:spPr><a:ln w="9525">{solid("E7E6E6")}<a:round/></a:ln>'
             f'</c:spPr></c:majorGridlines><c:numFmt formatCode="{value_fmt}" sourceLinked="0"/>{ticks}{NO_FILL}{axis_text}'
@@ -303,13 +319,14 @@ def chart(title, plots, horizontal=False, category_fmt="General", value_fmt="0",
 
 
 def drawing(row, height, frames):
-    """Gráficos lado a lado a partir da linha `row` (de 0); frames = [(nome, (coluna, recuo) inicial, final)]."""
+    """Gráficos lado a lado a partir da linha `row` (de 0); frames = [(nome, (coluna, recuo) inicial, final[, linhas abaixo])]."""
     anchors = ""
-    for i, (name, start, end) in enumerate(frames, 1):
+    for i, (name, start, end, *down) in enumerate(frames, 1):
+        top = row + sum(down)
         corners = "".join(f"<xdr:{tag}><xdr:col>{col}</xdr:col><xdr:colOff>{offset}</xdr:colOff><xdr:row>{r}</xdr:row>"
                           f"<xdr:rowOff>{row_offset}</xdr:rowOff></xdr:{tag}>"
-                          for tag, (col, offset), r, row_offset in (("from", start, row, 0),
-                                                                    ("to", end, row + height, 152400)))
+                          for tag, (col, offset), r, row_offset in (("from", start, top, 0),
+                                                                    ("to", end, top + height, 152400)))
         anchors += (f'<xdr:twoCellAnchor>{corners}<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr>'
                     f'<xdr:cNvPr id="{i + 1}" name="{name}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm>'
                     '<a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic>'
@@ -338,7 +355,8 @@ def total_formulas(rows, total, cols, date_cell, check_cell):
 
 
 def build_total(styles, kind, title, source, rows):
-    """Aba sem os números; source = de onde eles vêm, rows = nomes das fases ou dos planos. Devolve (aba, gráficos, desenho)."""
+    """Aba sem os números; source = de onde eles vêm, rows = nomes das fases ou dos planos. Devolve, como as outras, (aba, tabela
+    do Excel ou None, gráficos, desenho)."""
     s, last, total = Sheet(), FIRST + len(rows) - 1, FIRST + len(rows)
     check, rules = total + 3, total + 5
     base, note = styles.xf(), styles.xf(color=NOTE, italic=True)
@@ -400,8 +418,8 @@ def build_total(styles, kind, title, source, rows):
     charts = [chart(f"Status dos itens por {by}", bars(status, "bar", "stacked", 150, 100), horizontal=True, minimum=None),
               chart(f"% resolvido por {by}", bars(resolved, "bar", "clustered", 60), horizontal=True, value_fmt="0%",
                     maximum=1.1, unit=0.2, legend=False)]
-    return xml, charts, drawing(rules + 1, 19, [(f"chtStatus{kind.row}", (1, 0), (5, 100000)),
-                                                (f"chtPct{kind.row}", (5, 300000), (9, 400000))])
+    return xml, None, charts, drawing(rules + 1, 19, [(f"chtStatus{kind.row}", (1, 0), (5, 100000)),
+                                                      (f"chtPct{kind.row}", (5, 300000), (9, 400000))])
 
 
 # ----------------------------------------------------------------------- aba "Avanço por dia"
@@ -486,8 +504,7 @@ def daily_values(kind, day, before):
 
 
 def build_daily(styles, kind, title, progress):
-    """Aba sem os números, com uma linha em branco na tabela; progress = nome do PROGRESS.md. Devolve (aba, tabela, gráficos,
-    desenho)."""
+    """Aba sem os números, com uma linha em branco na tabela; progress = nome do PROGRESS.md."""
     s, letters = Sheet(), {name: col for col, _width, name, *_ in kind.daily}
     base, note, last = styles.xf(), styles.xf(color=NOTE, italic=True), kind.daily[-1][0]
 
@@ -558,6 +575,60 @@ def build_daily(styles, kind, title, progress):
         ("chtStatusDia", (12, 350000), (18, 300000)), ("chtRitmoDiario", (18, 450000), (len(kind.daily) + 1, 0))])
 
 
+# ---------------------------------------------------------------------- aba "Avanço por fase"
+WHOLE_PLAN = f"_xlfn.XLOOKUP({PHASE_TABLE}[[#This Row],[Data]],{TABLE}[Data],{TABLE}[% resolvido])"
+# Três gráficos por linha: (coluna, recuo) em que cada um começa e termina.
+SPANS = (((1, 0), (4, 700000)), ((4, 800000), (8, 350000)), ((8, 450000), (12, 0)))
+
+
+def build_phases(styles, title, progress, names):
+    """Aba sem os números, só do plano, com uma linha em branco na tabela: uma coluna e um gráfico para cada fase."""
+    s, letters = Sheet(), {name: letters_of(3 + i) for i, name in enumerate(names)}
+    whole = letters_of(3 + len(names))  # a coluna do plano todo, para comparar
+    base, note, heading = styles.xf(), styles.xf(color=NOTE, italic=True), dict(color=WHITE, bold=True, fill=NAVY)
+    border = dict.fromkeys(("left", "right", "top", "bottom"), ("thin", WHITE))
+    looks = {state: styles.xf(fmt, BLACK, fill=fill, border=border, align=CENTER)
+             for state, (_text, fill, _dot, fmt) in STATES.items()}
+
+    s.put("B", 2, styles.xf(color=NAVY, bold=True, size=16), f"{title} — {PHASES}")
+    s.put("B", 3, note, f"% resolvido de cada fase no fim do dia: (Feitos + Cancelados) ÷ itens dela. Vem do {progress}, pelo "
+                        "--update. Se o % cai, a fase ganhou itens ou um item dela reabriu.")
+    s.put("B", 4, styles.xf(bold=True), "O que falta")
+    for col, (state, (text, *_)) in zip("CEGI", STATES.items()):  # o --update copia daqui o estilo de cada célula
+        s.put(col, 4, looks[state], text)
+        s.put(chr(ord(col) + 1), 4, looks[state])
+    for col, name in (("B", "Data"), *((col, name) for name, col in letters.items()), (whole, "Plano todo")):
+        s.put(col, 6, styles.xf(align=HEADER, **heading), name)
+    s.put("B", FIRST, styles.xf(F_DATE, BLACK, align=CENTER))
+    for col in letters.values():
+        s.put(col, FIRST, looks[""])
+    s.put(whole, FIRST, styles.xf(F_SHARE, BLACK, bold=True, align=CENTER), formula=WHOLE_PLAN)
+    s.put("B", FIRST + 1, note, "Nos gráficos, a linha escura é a fase, e a cinza, o plano todo. O ponto tem a cor do que falta "
+                                "na fase naquele dia.")
+    s.heights = {4: 18, 6: 60}
+    xml = s.xml([2.21875, 13] + [17.5] * max(len(names) + 1, 10), base, ["C4:D4", "E4:F4", "G4:H4", "I4:J4"], table=True)
+
+    area, titles = f"B6:{whole}{FIRST}", ["Data", *names, "Plano todo"]
+    columns = "".join(f'<tableColumn id="{i}" name="{attr(name)}"' + (
+        f"><calculatedColumnFormula>{WHOLE_PLAN}</calculatedColumnFormula></tableColumn>" if name == "Plano todo" else "/>")
+        for i, name in enumerate(titles, 1))
+    hidden = "".join(f'<filterColumn colId="{i}" hiddenButton="1"/>' for i in range(len(titles)))
+    table = (f'{HEAD}<table xmlns="{MAIN_NS}" id="2" name="{PHASE_TABLE}" displayName="{PHASE_TABLE}" ref="{area}" '
+             f'totalsRowShown="0"><autoFilter ref="{area}">{hidden}</autoFilter><tableColumns count="{len(titles)}">{columns}'
+             '</tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="0" showColumnStripes="0"/>'
+             "</table>")
+
+    dates, plan = reference(PHASES, "B", 1, "m/d/yyyy"), reference(PHASES, whole, 1, F_SHARE)
+    charts, frames = [], []
+    for k, (name, col) in enumerate(letters.items()):
+        both = (series(0, "Plano todo", "A6A6A6", dates, plan, 15875, dots=False)
+                + series(1, name.split(" ")[0], NAVY, dates, reference(PHASES, col, 1, F_SHARE), 28575))
+        charts.append(chart(name, lines(both), category_fmt="dd/mm", value_fmt="0%", maximum=1, unit=0.5, legend=False,
+                            small=True))
+        frames.append((f"chtFase{name.split(' ')[0]}", *SPANS[k % 3], k // 3 * 12))
+    return xml, table, charts, drawing(FIRST + 2, 10, frames)
+
+
 # ------------------------------------------------------------------------------------- arquivo
 def relationships(*targets):
     links = "".join(f'<Relationship Id="rId{i}" Type="{REL_NS}/{kind}" Target="{path}"/>'
@@ -568,24 +639,30 @@ def relationships(*targets):
 def skeleton(kind, title, source, progress, rows):
     """{caminho dentro do .xlsx: conteúdo} de uma planilha nova, com as fórmulas e os gráficos, sem os números."""
     styles = Styles()
-    total_xml, total_charts, total_drawing = build_total(styles, kind, title, source, rows)
-    daily_xml, table, daily_charts, daily_drawing = build_daily(styles, kind, title, progress)
-    numbers = range(1, len(total_charts + daily_charts) + 1)  # os gráficos da primeira aba vêm primeiro
-    typed = {  # caminho: (tipo de conteúdo, conteúdo)
-        "xl/workbook.xml": ("spreadsheetml.sheet.main", (
-            f'{HEAD}<workbook xmlns="{MAIN_NS}" xmlns:r="{REL_NS}"><bookViews><workbookView/></bookViews><sheets>'
-            f'<sheet name="{TOTAL}" sheetId="1" r:id="rId1"/><sheet name="{DAILY}" sheetId="2" r:id="rId2"/></sheets>'
-            '<calcPr calcId="191029"/></workbook>')),  # sem bookViews, o Excel não deixa acrescentar uma aba
-        "xl/styles.xml": ("spreadsheetml.styles", styles.xml()),
-        "xl/theme/theme1.xml": ("theme", theme()),
-        "xl/worksheets/sheet1.xml": ("spreadsheetml.worksheet", total_xml),
-        "xl/worksheets/sheet2.xml": ("spreadsheetml.worksheet", daily_xml),
-        "xl/tables/table1.xml": ("spreadsheetml.table", table),
-        "xl/drawings/drawing1.xml": ("drawing", total_drawing),
-        "xl/drawings/drawing2.xml": ("drawing", daily_drawing),
-    }
-    for i, xml in enumerate(total_charts + daily_charts, 1):
-        typed[f"xl/charts/chart{i}.xml"] = ("drawingml.chart", xml)
+    tabs = {TOTAL: build_total(styles, kind, title, source, rows), DAILY: build_daily(styles, kind, title, progress)}
+    if kind is PLAN:
+        tabs[PHASES] = build_phases(styles, title, progress, rows)
+    typed, links, charts, tables = {}, {}, 0, 0  # {caminho: (tipo de conteúdo, conteúdo)}, {caminho: ligações da parte}
+    for k, (xml, table, tab_charts, draw) in enumerate(tabs.values(), 1):
+        typed[f"xl/worksheets/sheet{k}.xml"] = ("spreadsheetml.worksheet", xml)
+        typed[f"xl/drawings/drawing{k}.xml"] = ("drawing", draw)
+        targets = [("drawing", f"../drawings/drawing{k}.xml")]
+        if table:
+            tables += 1
+            typed[f"xl/tables/table{tables}.xml"] = ("spreadsheetml.table", table)
+            targets.append(("table", f"../tables/table{tables}.xml"))
+        links[f"xl/worksheets/_rels/sheet{k}.xml.rels"] = relationships(*targets)
+        targets = []
+        for charts, chart_xml in enumerate(tab_charts, charts + 1):
+            typed[f"xl/charts/chart{charts}.xml"] = ("drawingml.chart", chart_xml)
+            targets.append(("chart", f"../charts/chart{charts}.xml"))
+        links[f"xl/drawings/_rels/drawing{k}.xml.rels"] = relationships(*targets)
+    sheets = "".join(f'<sheet name="{name}" sheetId="{k}" r:id="rId{k}"/>' for k, name in enumerate(tabs, 1))
+    typed["xl/workbook.xml"] = ("spreadsheetml.sheet.main", (  # sem bookViews, o Excel não deixa acrescentar uma aba
+        f'{HEAD}<workbook xmlns="{MAIN_NS}" xmlns:r="{REL_NS}"><bookViews><workbookView/></bookViews><sheets>{sheets}</sheets>'
+        '<calcPr calcId="191029"/></workbook>'))
+    typed["xl/styles.xml"] = ("spreadsheetml.styles", styles.xml())
+    typed["xl/theme/theme1.xml"] = ("theme", theme())
     overrides = "".join(f'<Override PartName="/{path}" ContentType="application/vnd.openxmlformats-officedocument.{kind}+xml"/>'
                         for path, (kind, _xml) in typed.items())
     return {
@@ -594,13 +671,9 @@ def skeleton(kind, title, source, progress, rows):
                                f'ContentType="application/xml"/>{overrides}</Types>',
         "_rels/.rels": relationships(("officeDocument", "xl/workbook.xml")),
         "xl/_rels/workbook.xml.rels": relationships(
-            ("worksheet", "worksheets/sheet1.xml"), ("worksheet", "worksheets/sheet2.xml"), ("styles", "styles.xml"),
+            *(("worksheet", f"worksheets/sheet{k}.xml") for k in range(1, len(tabs) + 1)), ("styles", "styles.xml"),
             ("theme", "theme/theme1.xml")),
-        "xl/worksheets/_rels/sheet1.xml.rels": relationships(("drawing", "../drawings/drawing1.xml")),
-        "xl/worksheets/_rels/sheet2.xml.rels": relationships(("drawing", "../drawings/drawing2.xml"),
-                                                             ("table", "../tables/table1.xml")),
-        **{f"xl/drawings/_rels/drawing{k}.xml.rels": relationships(*(("chart", f"../charts/chart{i}.xml") for i in group))
-           for k, group in enumerate((numbers[:len(total_charts)], numbers[len(total_charts):]), 1)},
+        **links,
         **{path: xml for path, (_kind, xml) in typed.items()},
     }
 
@@ -903,8 +976,8 @@ def insert_rows(package, path, table_path, grid, growth):
     for _kind, target in package.rels(path).values():
         rows = re.findall(rb'\bref="\$?[A-Z]+\$?(\d+)', package.parts.get(target, b""))
         if target != table_path and any(int(r) > last for r in rows):
-            stop(f"há outra tabela ou comentários abaixo da tabela {TABLE}, e o script não sabe movê-los. Insira {count} "
-                 "linha(s) no fim da tabela pelo Excel, deixe-as em branco, salve e rode de novo.")
+            stop(f"há outra tabela ou comentários abaixo da tabela {table.getAttribute('displayName')}, e o script não sabe "
+                 f"movê-los. Insira {count} linha(s) no fim da tabela pelo Excel, deixe-as em branco, salve e rode de novo.")
 
     for ref, cell in grid.cells.items():
         f = child(cell, "f")
@@ -995,17 +1068,17 @@ def refresh_charts(package, grids):
                         set_text(add(point, "v"), str(value))
 
 
-def update_daily(package, kind, name, path, table_path, days):
-    """Aba "Avanço por dia". Devolve (Grid, {célula: (fórmula, valor)}, dias acrescentados, dias corrigidos)."""
+def place_days(package, name, path, table_path, dates, needed=()):
+    """Acha a linha de cada dia na tabela de uma aba e cria no fim as que faltam. Devolve (Grid, {título: coluna}, {data: linha},
+    datas novas), com as datas no número de série do Excel. Para, se faltar uma das colunas `needed`."""
     table, grid = package.dom(table_path).documentElement, Grid(package, path)
     start, end = (split(ref) for ref in table.getAttribute("ref").split(":"))
     first, last = start[3] + 1, end[3] - int(table.getAttribute("totalsRowCount") or 0)
     cols = {c.getAttribute("name"): letters_of(start[1] + i) for i, c in enumerate(nodes(table, "tableColumn"))}
-    typed = [column for column in typed_columns(kind) if column in cols]
-    missing = [c for c in ("Data", *SITUATIONS) if c not in cols]  # as de "Outros dados", o usuário pode apagar
+    missing = [c for c in ("Data", *needed) if c not in cols]
     if missing:
-        stop(f"a tabela {TABLE} não tem a coluna '{', '.join(missing)}'. Ponha-a de volta ou, se a planilha não é a deste "
-             "modelo, renomeie-a e crie outra com o --create: os dias voltam todos, do PROGRESS.md.")
+        stop(f"a tabela {table.getAttribute('displayName')} não tem a coluna '{', '.join(missing)}'. Ponha-a de volta ou, se a "
+             "planilha não é a deste modelo, renomeie-a e crie outra com o --create: os dias voltam todos, do PROGRESS.md.")
 
     rows, blank = {}, []  # {data: linha}; linhas em branco no fim da tabela
     for r in range(first, last + 1):
@@ -1020,13 +1093,13 @@ def update_daily(package, kind, name, path, table_path, days):
             stop(f"na aba '{name}', a data da linha {r} está repetida ou fora de ordem.")
         else:
             rows[date] = r
-    wanted = {serial(day["Data"]): day for day in days}
+    wanted = {serial(date): date for date in dates}
     extra = [r for date, r in rows.items() if date not in wanted]
     if extra:
-        stop(f"na aba '{name}', o dia da linha {extra[0]} não está no 'Avanço por dia' do PROGRESS.md.")
+        stop(f"na aba '{name}', o dia da linha {extra[0]} não está na tabela dela no PROGRESS.md.")
     new = [date for date in wanted if date not in rows]
     if new and rows and min(new) < max(rows):
-        stop(f"falta na planilha o dia {shown(wanted[min(new)]['Data'])}, anterior ao último dela. Insira a linha no lugar certo "
+        stop(f"falta na aba '{name}' o dia {shown(wanted[min(new)])}, anterior ao último dela. Insira a linha no lugar certo "
              "pelo Excel, digite só a data, salve e rode de novo.")
 
     if len(new) > len(blank):
@@ -1034,7 +1107,77 @@ def update_daily(package, kind, name, path, table_path, days):
         insert_rows(package, path, table_path, grid, growth)
         blank += range(last + 1, last + growth.count + 1)
     rows.update(zip(new, blank))
+    return grid, cols, rows, new
 
+
+def update_phases(package, name, path, table_path, phases, days):
+    """Aba "Avanço por fase"; phases = o que read_phases() devolve. Devolve (Grid, {célula: (fórmula, valor)}, se mudou)."""
+    titles = [c.getAttribute("name") for c in nodes(package.dom(table_path), "tableColumn")]
+    ids = {title.split(" ")[0]: title for title in titles if re.match(PLAN.key, title)}
+    missing = [phase for phase in phases[max(phases)] if phase not in ids]
+    if missing:
+        stop(f"a aba '{name}' não tem a coluna da {', '.join(missing)}. Se a fase é nova, renomeie a planilha e crie outra com o "
+             "--create, que põe a coluna e o gráfico dela: os dias voltam todos, do PROGRESS.md.")
+    grid, cols, rows, _new = place_days(package, name, path, table_path, list(phases))
+    looks = {None: "0"}  # {estado: estilo da célula}; None: a fase ainda não existia, e a célula fica em branco
+    for state, (text, *_) in STATES.items():
+        cell = grid.find(text)
+        if not cell:
+            stop(f"a legenda da aba '{name}' não tem '{text}', a célula de onde vem a cor. Escreva-o de volta, com a cor que "
+                 "quiser.")
+        looks[state] = grid.cells[f"{cell[0]}{cell[1]}"].getAttribute("s") or "0"
+
+    changed, states = [], {cols[title]: [] for title in ids.values()}
+    for date, cells in phases.items():
+        changed.append(grid.put(f"{cols['Data']}{rows[serial(date)]}", serial(date)))
+        for phase, title in ids.items():
+            ref, (done, items, wait) = f"{cols[title]}{rows[serial(date)]}", cells.get(phase, (None, None, None))
+            state = "pronta" if items and done == items else wait
+            changed.append(grid.put(ref, done / items if items else None))
+            if ref in grid.cells and (grid.cells[ref].getAttribute("s") or "0") != looks[state]:
+                grid.cells[ref].setAttribute("s", looks[state])
+                changed.append(True)
+            states[cols[title]].append(state)
+    paint(package, name, path, states)
+
+    known, whole = {}, cols.get("Plano todo")
+    for day in days:
+        if whole and day["Data"] in phases:
+            share = ratio(day["Feitos"] + day["Cancelados"], sum(day[s] for s in SITUATIONS))
+            known[f"{whole}{rows[serial(day['Data'])]}"] = (WHOLE_PLAN, share)
+    return grid, known, any(changed)
+
+
+def paint(package, name, path, states):
+    """Nos gráficos das fases, põe em cada ponto a cor do que faltava naquele dia; states = {coluna da fase: [estado de cada
+    dia, ou None se ela não existia]}. Os gráficos do usuário ficam como estão."""
+    draws = [target for link, target in package.rels(path).values() if link == "drawing"]
+    for draw, frame in ((draw, frame) for draw in draws for frame in nodes(package.dom(draw), "graphicFrame")):
+        if not nodes(frame, "cNvPr")[0].getAttribute("name").startswith("chtFase"):
+            continue
+        part = package.dom(package.rels(draw)[nodes(frame, "chart")[0].getAttributeNS(REL_NS, "id")][1])
+        for skip in nodes(part, "tickLblSkip"):  # no máximo sete datas no eixo
+            skip.setAttribute("val", str(-(-max(map(len, states.values())) // 7)))
+        for line in nodes(part, "ser"):
+            m = TOKEN.fullmatch(text_of(nodes(child(line, "val"), "f")[0]))
+            sheet = (m and m.group("sheet") or "")[:-1].strip("'")
+            points = states.get(letters_of(split(m.group("a"))[1])) if sheet == name else None
+            if not points:
+                continue
+            for old in children(line, "dPt"):
+                line.removeChild(old)
+            after = next(n for n in line.childNodes if n.localName in ("dLbls", "trendline", "errBars", "cat"))
+            for i, state in enumerate(points):
+                if state is not None:
+                    point = (f'<c:dPt xmlns:c="{CHART_NS}" xmlns:a="{DRAWING_NS}"><c:idx val="{i}"/>'
+                             f'{dot(STATES[state][2], NAVY, 7)}<c:bubble3D val="0"/></c:dPt>')
+                    line.insertBefore(part.importNode(minidom.parseString(point).documentElement, True), after)
+
+
+def update_daily(package, kind, name, path, table_path, days):
+    """Aba "Avanço por dia". Devolve (Grid, {célula: (fórmula, valor)}, dias acrescentados, dias corrigidos)."""
+    grid, cols, rows, new = place_days(package, name, path, table_path, [day["Data"] for day in days], SITUATIONS)
+    typed = [column for column in typed_columns(kind) if column in cols]  # as de "Outros dados", o usuário pode apagar
     known, fixed = {}, 0
     for i, day in enumerate(days):
         date = serial(day["Data"])
@@ -1102,20 +1245,24 @@ def update_total(package, kind, path, lines, date):
     return grid, known, any(changed)
 
 
-def update(package, kind, lines, days):
-    """Põe os números na planilha. Devolve (dias acrescentados, dias corrigidos, se o "Avanço total" mudou)."""
+def update(package, kind, lines, days, phases):
+    """Põe os números na planilha. Devolve (dias acrescentados, dias corrigidos, se alguma outra aba mudou)."""
     sheets = package.sheets()
-    daily = next(((name, path, target) for name, path in sheets.items() for link, target in package.rels(path).values()
-                  if link == "table" and package.dom(target).documentElement.getAttribute("displayName") == TABLE), None)
-    if TOTAL not in sheets or not daily:
+    tables = {package.dom(target).documentElement.getAttribute("displayName"): (name, path, target)
+              for name, path in sheets.items() for link, target in package.rels(path).values() if link == "table"}
+    if TOTAL not in sheets or TABLE not in tables:
         stop(f"a planilha não tem {f'a tabela {TABLE}' if TOTAL in sheets else f'a aba {TOTAL!r}'} do modelo.")
-    grid, known, added, fixed = update_daily(package, kind, *daily, days)
-    total_grid, total_known, changed = update_total(package, kind, sheets[TOTAL], lines, days[-1]["Data"])
-    grid.refresh(known)
-    total_grid.refresh(total_known)
-    refresh_charts(package, {daily[0]: grid, TOTAL: total_grid})
+    grids, others = {}, []
+    if phases and PHASE_TABLE in tables:  # a aba das fases, o usuário pode apagar
+        *grids[tables[PHASE_TABLE][0]], changed = update_phases(package, *tables[PHASE_TABLE], phases, days)
+        others.append(changed)
+    *grids[tables[TABLE][0]], added, fixed = update_daily(package, kind, *tables[TABLE], days)
+    *grids[TOTAL], changed = update_total(package, kind, sheets[TOTAL], lines, days[-1]["Data"])
+    for grid, known in grids.values():
+        grid.refresh(known)
+    refresh_charts(package, {name: grid for name, (grid, _known) in grids.items()})
     package.recalculate_on_open()
-    return added, fixed, changed
+    return added, fixed, any(others) or changed
 
 
 # ------------------------------------------------------------------------------------- leitura
@@ -1137,6 +1284,26 @@ def read_days(path, kind):
                  "cada situação, como '95 (+2)').")
         days.append(day)
     return days
+
+
+def read_phases(path):
+    """{data: {fase: (resolvidos, itens, o que ela espera)}} do "Avanço por fase" de um <PLAN>-PROGRESS.md, por data. A fase
+    que não existia no dia ("—" ou vazio) fica de fora."""
+    header, table = cp.daily_table(path.read_text(encoding="utf-8"), "Dia")
+    if not table:
+        stop(f"a tabela 'Avanço por fase' do {path.name} não existe ou não tem linhas. Rode antes o count_progress.py com "
+             "--update.")
+    found = {}
+    for date in sorted(table):
+        found[date] = {}
+        for phase, cell in zip(header[1:], table[date][1:]):
+            m = re.fullmatch(r"(\d+)/(\d+)(?: \((adiado|bloqueado)\))?", cell)
+            if m:
+                found[date][phase] = (int(m.group(1)), int(m.group(2)), m.group(3) or "")
+            elif cell not in ("", "—") and re.match(PLAN.key, phase):
+                stop(f"não consegui ler a {phase} em {shown(date)}, na tabela 'Avanço por fase' do {path.name}: '{cell}' "
+                     "(esperado algo como '28/33' ou '10/16 (adiado)').")
+    return found
 
 
 def main():
@@ -1176,8 +1343,11 @@ def main():
              f"'~${target.name}', que o Excel deixou para trás).")
 
     days, counted = read_days(progress, kind), cp.add_up(amounts for _name, amounts in lines)
-    date = days[-1]["Data"]
+    date, by_phase = days[-1]["Data"], read_phases(progress) if kind is PLAN else {}
     differs = [f"{s} {days[-1][s]} × {counted[s]}" for s in SITUATIONS if days[-1][s] != counted[s]]
+    if kind is PLAN:
+        now = {name.split(" ")[0]: (cp.resolved(a), sum(a.values()), cp.waits_for(a)) for name, a in lines}
+        differs += [f"{phase} no 'Avanço por fase'" for phase in now if by_phase.get(date, {}).get(phase) != now[phase]]
     if differs:
         stop(f"a linha de {shown(date)} do {progress.name} não bate com a contagem ({', '.join(differs)}). Rode antes o "
              "count_progress.py com --update.")
@@ -1193,7 +1363,7 @@ def main():
                 package = Package({name: z.read(name) for name in z.namelist()})
         except (zipfile.BadZipFile, PermissionError) as error:
             stop(f"não consegui abrir {target} ({error}).")
-    added, fixed, changed = update(package, kind, lines, days)
+    added, fixed, changed = update(package, kind, lines, days, by_phase)
     if a.update and not (added or fixed or changed):
         print(f"JÁ ESTAVA ATUALIZADA: {target}")
         return 0

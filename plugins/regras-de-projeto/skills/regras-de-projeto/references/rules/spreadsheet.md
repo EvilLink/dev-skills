@@ -18,18 +18,24 @@ direto deste skill: não é copiado para o projeto.
 ## O que ela tem
 
 Os números do PROGRESS.md, com gráficos. O que cada um quer dizer está em [counting.md](counting.md). O modelo é o mesmo nas
-duas, com zero no que não se usa: a do plano tem uma linha por fase, e a do projeto, uma linha por plano.
+duas, com zero no que não se usa: a do plano tem uma linha por fase, e a do projeto, uma linha por plano. A do plano tem
+ainda a aba "Avanço por fase".
 
-- **Aba "Avanço total":** os itens, as cinco situações e o % resolvido de cada linha; o Total; a célula de conferência com a
-  outra aba; e dois gráficos, o status dos itens e o % resolvido por linha.
+- **Aba "Avanço total":** os itens, as cinco situações e o % resolvido de cada linha; o Total; a célula de conferência com o
+  Avanço por dia; e dois gráficos, o status dos itens e o % resolvido por linha.
 - **Aba "Avanço por dia":** uma linha por dia de trabalho, em três grupos: a situação dos itens, o plano ou o projeto todo
   (total, em aberto e % resolvido), os dois com a variação em colunas próprias, e os outros dados (fases prontas,
   pendências e revisões). Quatro gráficos: % resolvido × % de fases prontas; em aberto e cancelados; status dos itens;
   feitos, itens novos e revisões.
+- **Aba "Avanço por fase"** (só na do plano): o % resolvido de cada fase em cada dia, com uma coluna por fase e, no fim, a do
+  plano todo. A cor da célula diz o que falta na fase: verde, nada; cinza, itens que já dá para fazer; azul-claro, só os
+  adiados; amarelo, uma decisão ou outro item. Embaixo, um gráfico pequeno por fase, com a linha do plano todo em cinza, para
+  comparar, e cada ponto na cor daquele dia.
 
 Nos gráficos, cada situação tem sempre a mesma cor: verde para feitos, cinza para pendentes, amarelo para bloqueados,
-azul-claro para adiados e vermelho para cancelados. Nas células, azul é o valor que vem do PROGRESS.md, e preto ou cinza, o
-que é fórmula. O zero aparece como `-`, a variação fica vazia quando nada mudou, e `—` é a do primeiro dia.
+azul-claro para adiados e vermelho para cancelados. Nas células das duas primeiras abas, azul é o valor que vem do
+PROGRESS.md, e preto ou cinza, o que é fórmula. O zero aparece como `-`, a variação fica vazia quando nada mudou, e `—` é a
+do primeiro dia.
 
 ## Criar
 
@@ -51,21 +57,25 @@ padrão do Python.
 Só quando o usuário pedir.
 
 1. Peça ao usuário que feche a planilha, se ela estiver aberta no Excel, e rode
-   `progress_spreadsheet.py --plan <PLAN> --update` (ou `--all --update`). O script confere a contagem com a última linha do
-   Avanço por dia e, se não baterem, para.
+   `progress_spreadsheet.py --plan <PLAN> --update` (ou `--all --update`). O script confere a contagem com o último dia do
+   PROGRESS.md e, se não baterem, para.
 2. Diga o que mudou: os dias acrescentados e os corrigidos, como o script informa.
 
-O script põe no Avanço total a contagem dos itens e, no Avanço por dia, a tabela do PROGRESS.md: corrige os dias que
+O script põe no Avanço total a contagem dos itens e, nas outras abas, as tabelas do PROGRESS.md: corrige os dias que
 diferem, acrescenta os que faltam e estende os gráficos e as fórmulas que cobrem todos os dias. Células em que o usuário pôs
 uma fórmula, colunas dele, outras abas e formatação ficam como estão. As fórmulas são recalculadas quando a planilha é
 aberta no Excel.
 
+No Avanço por fase, a cor de cada célula é a da legenda, em cima da tabela: para trocar uma, troque-a lá. Se o usuário não
+quiser essa aba, pode apagá-la, e as outras duas continuam sendo atualizadas.
+
 Quando algo não é como no modelo, ele para **sem gravar nada** e diz o que fazer. O que o usuário resolve no Excel:
 
-- **Fase ou plano novo:** insira uma linha **entre** as da aba "Avanço total" (não depois da última, para as somas e os
-  gráficos a incluírem), copie nela a linha de cima e troque o nome por `F4 — <nome>` ou pelo nome do plano. A ordem das
-  linhas não importa: o script acha cada uma pelo nome.
+- **Fase ou plano novo:** a fase precisa de uma coluna e de um gráfico no Avanço por fase, então renomeie a planilha e peça
+  outra, como no último item desta lista. Na planilha do projeto, ou na de um plano sem essa aba, insira uma linha **entre**
+  as da aba "Avanço total" (não depois da última, para as somas e os gráficos a incluírem), copie nela a linha de cima e
+  troque o nome pelo do plano ou por `F4 — <nome>`. A ordem das linhas não importa: o script acha cada uma pelo nome.
 - **Dia faltando no meio:** insira a linha no lugar certo da tabela e digite só a data.
-- **Outra tabela ou comentário abaixo da tabela diária:** insira no fim da tabela as linhas que ele pedir, em branco.
+- **Outra tabela ou comentário abaixo de uma tabela de dias:** insira no fim dela as linhas que ele pedir, em branco.
 - **Planilha que não é a deste modelo:** renomeie-a e peça outra, com o `--create`. Os dias voltam todos, do PROGRESS.md; o
   que o usuário formatou ou criou na antiga não passa para a nova.

@@ -56,7 +56,7 @@ apontam para os do plano com `plans/<PLAN>/` (`[<PLAN>.md](plans/<PLAN>/<PLAN>.m
 | `<PLAN>.md` | Dados do plano e fases com o status dos itens | O agente: status **depois de cada implementação** | Durante a sessão |
 | `<PLAN>-HISTORY.md` | O que mudou em cada item concluído, as decisões e as alternativas descartadas | O agente, **depois de cada implementação** | Durante a sessão |
 | `<PLAN>-LOG.md` | Uma entrada por sessão: o que foi feito e o "Ao retomar" | O agente | No fim da sessão |
-| `<PLAN>-PROGRESS.md` | Avanço total e avanço por dia do plano | Os números, o `count_progress.py --update`; os textos, o agente | Depois de cada implementação, logo após o plano e o histórico |
+| `<PLAN>-PROGRESS.md` | Avanço do plano: total, por dia e por fase | Os números, o `count_progress.py --update`; os textos, o agente | Depois de cada implementação, logo após o plano e o histórico |
 | `PROGRESS.md` | Avanço do projeto inteiro: todos os planos e o registro geral, com a linha do dia | Os números, o `count_progress.py --all --update`; os textos, o agente | No fim da sessão, em toda sessão que alterou arquivos |
 | `<PLAN>-PROGRESS.xlsx` e `PROGRESS.xlsx` (opcionais) | Os mesmos números, com gráficos: do plano e do projeto inteiro | O `progress_spreadsheet.py`, ou o usuário | **Só quando o usuário pedir** (rules/spreadsheet.md) |
 
@@ -376,11 +376,12 @@ os grava e confere.
 ```markdown
 # <GOAL>: avanço
 
-Onde fica o **avanço** do plano ([Avanço total](#avanço-total) e [Avanço por dia](#avanço-por-dia)). Os números não
-nascem aqui: saem do status dos itens no [<PLAN>.md](<PLAN>.md), das revisões no [<PLAN>-HISTORY.md](<PLAN>-HISTORY.md) e,
-se houver, das pendências no `<PLAN>-PENDING.md`. O `count_progress.py`, do skill `regras-de-projeto`, conta tudo de lá e
-grava aqui o Avanço total e a linha do dia. Se divergirem, vale a contagem do script. O que cada coluna quer dizer: skill
-`regras-de-projeto`, references/rules/counting.md; o modelo deste arquivo: references/documents.md, seção 8.
+Onde fica o **avanço** do plano: [total](#avanço-total), [por dia](#avanço-por-dia) e [por fase](#avanço-por-fase). Os
+números não nascem aqui: saem do status dos itens no [<PLAN>.md](<PLAN>.md), das revisões no
+[<PLAN>-HISTORY.md](<PLAN>-HISTORY.md) e, se houver, das pendências no `<PLAN>-PENDING.md`. O `count_progress.py`, do skill
+`regras-de-projeto`, conta tudo de lá e grava aqui o Avanço total e as linhas do dia. Se divergirem, vale a contagem do
+script. O que cada coluna quer dizer: skill `regras-de-projeto`, references/rules/counting.md; o modelo deste arquivo:
+references/documents.md, seção 8.
 
 ## Avanço total
 
@@ -407,15 +408,24 @@ linha anterior. Mede **itens**, não esforço.
 | Data | Feitos | Pendentes | Bloqueados | Adiados | Cancelados | Total | Em aberto | % resolvido | Fases prontas | Pendências | Revisões |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 
+## Avanço por fase
+
+Os itens resolvidos de cada fase no fim do dia, sobre o total dela: `28/33`. Entre parênteses, o que a fase espera quando
+nada dela dá para fazer agora: `(adiado)`, o que ficou para depois, ou `(bloqueado)`, uma decisão ou outro item.
+
+| Dia |
+|---|
+
 ## Planilha (se o plano tiver uma)
 
 Os mesmos números, com gráficos: [`<PLAN>-PROGRESS.xlsx`](<PLAN>-PROGRESS.xlsx). Só muda quando o usuário pede (skill
 `regras-de-projeto`, references/rules/spreadsheet.md).
 ```
 
-- O Avanço total é reescrito depois de cada implementação; o Avanço por dia só ganha linhas (a do dia é atualizada). Quem
-  grava os dois é o `count_progress.py --update`, que também cria as linhas das fases: mantenha os títulos das colunas, o
-  `Atualizado em: **DD/MM/AAAA**` e o `**Total**` como no modelo, que é por eles que o script acha o que mudar.
+- O Avanço total é reescrito depois de cada implementação; as outras duas tabelas só ganham linhas (a do dia é atualizada).
+  Quem grava tudo é o `count_progress.py --update`, que também cria a linha de cada fase no Avanço total e a coluna dela no
+  Avanço por fase: mantenha os títulos das colunas, o `Atualizado em: **DD/MM/AAAA**` e o `**Total**` como no modelo, que é
+  por eles que o script acha o que mudar.
 - **Todo plano tem as mesmas tabelas e colunas**, com zero no que não usa. Assim, qualquer plano pode adiar um item ou
   ganhar uma pendência sem mudar este arquivo.
 - Em "Outros indicadores", `Pontos em aberto` mostra em `Total` os tópicos **restantes** (sem numeração fixa) e `—` em
@@ -512,7 +522,7 @@ Pasta [plans/<PLAN>/](plans/<PLAN>/).
 | [<PLAN>-PENDING.md](plans/<PLAN>/<PLAN>-PENDING.md) | Pendências e pontos em aberto (opcional) | Ao tocar código legado ou decidir um ponto |
 | [<PLAN>-HISTORY.md](plans/<PLAN>/<PLAN>-HISTORY.md) | O que mudou em cada item concluído, com as decisões | Para saber por que algo é como é |
 | [<PLAN>-LOG.md](plans/<PLAN>/<PLAN>-LOG.md) | Uma entrada por sessão, com o "Ao retomar" | Ao começar ou retomar uma sessão |
-| [<PLAN>-PROGRESS.md](plans/<PLAN>/<PLAN>-PROGRESS.md) | Avanço total e por dia | Depois de cada implementação |
+| [<PLAN>-PROGRESS.md](plans/<PLAN>/<PLAN>-PROGRESS.md) | Avanço total, por dia e por fase | Depois de cada implementação |
 | [<PLAN>-PROGRESS.xlsx](plans/<PLAN>/<PLAN>-PROGRESS.xlsx) | Painel com gráficos (opcional) | Só quando o usuário pedir |
 ```
 

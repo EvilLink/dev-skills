@@ -38,7 +38,7 @@ quando nenhum item foi resolvido (parte de um item, revisão): a linha do dia re
       script conta as revisões do dia.
 - [ ] `<PLAN>-PENDING.md`, se o trabalho revelou uma pendência: a linha nova e o item que a resolve ("Pendências e pontos
       em aberto", abaixo).
-- [ ] Avanço, depois dos passos acima: `count_progress.py --plan <PLAN> --update`. Ele grava o Avanço total e a linha do
+- [ ] Avanço, depois dos passos acima: `count_progress.py --plan <PLAN> --update`. Ele grava o Avanço total e as linhas do
       dia no `<PLAN>-PROGRESS.md`, passa as pendências resolvidas para a tabela delas e tem de terminar com "Confere",
       sem avisos.
 - [ ] A planilha, se o plano tiver uma, só muda se o usuário pedir ([spreadsheet.md](spreadsheet.md)).

@@ -33,6 +33,20 @@ outras colunas:
 
 A planilha não tem regra própria.
 
+### Avanço por fase (`--plan`)
+
+As fases andam em ritmos diferentes, e o percentual do plano não mostra isso. Por isso, o `<PLAN>-PROGRESS.md` tem também
+uma linha por dia com os itens resolvidos (Feitos + Cancelados) de cada fase, sobre os que ela tem no fim do dia. A célula
+diz ainda por que uma fase parou:
+
+| Célula | O que falta na fase |
+|---|---|
+| `33/33` | Nada: está pronta |
+| `28/33` | Itens que já dá para fazer: há algum pendente |
+| `10/16 (bloqueado)` | Nenhum pendente, e ao menos um bloqueado: espera uma decisão ou outro item |
+| `10/11 (adiado)` | Só o que o usuário deixou para depois |
+| `—` | A fase ainda não existia naquele dia |
+
 ### Projeto inteiro (`--all`)
 
 O avanço do projeto, no `<DOCS>PROGRESS.md`, é a soma de **todos os planos**, os encerrados inclusive: um item vale o mesmo
@@ -53,8 +67,9 @@ O script roda direto deste skill ("Scripts", no `SKILL.md`) e acha cada plano pe
 
 O que o `--update` grava:
 
-- **no PROGRESS.md:** a data, o Avanço total (e, no plano com `<PLAN>-PENDING.md`, "Outros indicadores") e a linha do dia:
-  corrige a de hoje ou acrescenta uma nova. A linha de uma fase ou de um plano novo ele mesmo cria;
+- **no PROGRESS.md:** a data, o Avanço total (e, no plano com `<PLAN>-PENDING.md`, "Outros indicadores") e a linha do dia,
+  no Avanço por dia e, no plano, no Avanço por fase: corrige a de hoje ou acrescenta uma nova. A linha de uma fase ou de um
+  plano novo, e a coluna da fase, ele mesmo cria;
 - **no `<PLAN>-PENDING.md`, se houver:** as duas últimas colunas das tabelas de pendências, e a tabela em que cada linha
   fica, na ordem dos números. O texto da linha não muda.
 

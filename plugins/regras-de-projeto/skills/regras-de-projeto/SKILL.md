@@ -101,7 +101,7 @@ consulte-o antes de propor mudar ou simplificar uma delas.
             ├── <PLAN>-PENDING.md        pendências, abertas e resolvidas, e pontos em aberto (opcional; nasce com o primeiro)
             ├── <PLAN>-HISTORY.md        o que mudou em cada item concluído (base do changelog)
             ├── <PLAN>-LOG.md            uma entrada por sessão, com o "Ao retomar"
-            ├── <PLAN>-PROGRESS.md       avanço total e avanço por dia
+            ├── <PLAN>-PROGRESS.md       avanço total, por dia e por fase
             └── <PLAN>-PROGRESS.xlsx     painel com gráficos (opcional; só quando o usuário pede)
 ```
 

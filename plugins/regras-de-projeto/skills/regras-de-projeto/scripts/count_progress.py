@@ -11,10 +11,10 @@ O que contar:
 
 O que fazer:
   --read         (padrão) conta, mostra, sugere a linha do dia e confere a que já estiver lá. Nunca grava.
-  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha do dia, e confere. Se o
-                 plano tem a lista de pendências, preenche nela os itens de cada uma e passa as resolvidas para a tabela
-                 delas. Não toca em mais nada: textos, parâmetros, linhas dos outros dias, linhas e colunas que não
-                 conhece. Para, sem gravar nada, se houver algum aviso.
+  --update       faz a mesma contagem, grava no arquivo de avanço a data, o "Avanço total" e a linha do dia (no plano, também a
+                 do "Avanço por fase"), e confere. Se o plano tem a lista de pendências, preenche nela os itens de cada uma e
+                 passa as resolvidas para a tabela delas. Não toca em mais nada: textos, linhas dos outros dias, linhas e
+                 colunas que não conhece. Para, sem gravar nada, se houver algum aviso.
 
 Uso (Python 3.8+, sem pacotes extras), a partir da raiz do projeto:
     python <pasta do skill>/scripts/count_progress.py --plan MIGRATION
@@ -156,10 +156,11 @@ def index_plans(text):
     return plans
 
 
-def daily_table(text):
-    """(cabeçalho, {data: células}) da tabela que começa com '| Data |' no PROGRESS.md."""
+def daily_table(text, first="Data"):
+    """(cabeçalho, {data: células}) da tabela de um PROGRESS.md com uma linha por dia: a que começa com '| Data |' é o "Avanço
+    por dia"; com '| Dia |', o "Avanço por fase"."""
     lines = text.splitlines()
-    ini = next((i for i, l in enumerate(lines) if l.startswith("| Data |")), None)
+    ini = next((i for i, l in enumerate(lines) if l.startswith(f"| {first} |")), None)
     if ini is None:
         return None, {}
     days = {}
@@ -223,6 +224,11 @@ def resolved(amounts):
     return amounts["Feitos"] + amounts["Cancelados"]
 
 
+def waits_for(amounts):
+    """O que a fase espera, quando nada dela dá para fazer agora: 'bloqueado' (uma decisão), 'adiado' ou ''."""
+    return "" if amounts["Pendentes"] else "bloqueado" if amounts["Bloqueados"] else "adiado" if amounts["Adiados"] else ""
+
+
 def reviews(docs, plan, date):
     """Revisões do dia: os títulos '### F1-01 (revisão) — ... (dd/mm/aaaa)' do <PLAN>-HISTORY.md."""
     path = plan_path(docs, plan, "-HISTORY.md")
@@ -250,6 +256,12 @@ def total_cells(amounts):
     """{coluna: texto} de uma linha do Avanço total: a de uma fase, a de um plano ou a do Total."""
     n = sum(amounts.values())
     return {"Itens": str(n), **{s: str(v) for s, v in amounts.items()}, "% resolvido": pct(resolved(amounts), n)}
+
+
+def phase_cell(amounts):
+    """Célula do "Avanço por fase": os itens resolvidos sobre os da fase e o que ela espera: '28/33', '10/16 (bloqueado)'."""
+    wait = waits_for(amounts)
+    return f"{resolved(amounts)}/{sum(amounts.values())}" + (f" ({wait})" if wait else "")
 
 
 def day_text(column, value):
@@ -285,7 +297,7 @@ class ProgressFile:
                 while end < len(self.lines) and self.lines[end].startswith("|"):
                     end += 1
                 return head, end
-        self.problems.append(f"não encontrei a tabela '| {first} | ... |'")
+        self.problems.append(f"não encontrei a tabela '| {first} | ... |': acrescente-a pelo modelo (references/documents.md)")
         return None, None
 
     def _put(self, index, values, insert=False):
@@ -337,6 +349,10 @@ class ProgressFile:
                 old += [""] * (len(names) - len(old))
                 self._put(index, old[:1] + [values.get(n, v) for n, v in zip(names[1:], old[1:])])
 
+    def _day(self, head, end, date):
+        """Linha do arquivo em que está o dia, ou None."""
+        return next((i for i in range(head + 2, end) if cells(self.lines[i])[0] == f"{date:%d/%m/%Y}"), None)
+
     def day(self, date, row):
         """Corrige a linha do dia ou a acrescenta no fim da tabela "Avanço por dia"."""
         head, end = self._table("Data")
@@ -344,8 +360,28 @@ class ProgressFile:
             unknown = [name for name, value in zip(cells(self.lines[head]), row) if value == "?"]
             self.problems.append(f"não sei preencher a coluna '{', '.join(unknown)}' da tabela 'Avanço por dia'")
             return
-        index = next((i for i in range(head + 2, end) if cells(self.lines[i])[0] == f"{date:%d/%m/%Y}"), None)
+        index = self._day(head, end, date)
         self._put(end if index is None else index, row, insert=index is None)
+
+    def phases(self, date, values):
+        """O mesmo, na tabela "Avanço por fase"; values = {fase: célula}. A fase que ainda não tem coluna ganha uma no fim, com
+        "—" nos dias em que ela não existia."""
+        head, end = self._table("Dia")
+        if head is None:
+            return
+        names = cells(self.lines[head])
+        new = [phase for phase in values if phase not in names]
+        if new:
+            names += new
+            self._put(head, names)
+            line = self.lines[head + 1]
+            self.lines[head + 1] = line.rstrip() + "---|" * len(new) + ("\r" if line.endswith("\r") else "")
+            for i in range(head + 2, end):
+                self._put(i, cells(self.lines[i]) + ["—"] * len(new))
+        index = self._day(head, end, date)
+        old = dict(zip(names, cells(self.lines[index]))) if index is not None else {}
+        self._put(end if index is None else index, [f"{date:%d/%m/%Y}"] + [values.get(n, old.get(n, "")) for n in names[1:]],
+                  insert=index is None)
 
     def save(self):
         """Grava, se algo mudou, e devolve o texto. Com algum problema, para sem gravar."""
@@ -477,12 +513,13 @@ def check_update(date, days, warnings, name):
 
 
 # ------------------------------------------------------------------------------------- comandos
-def report(path, first, lines, today, extra, warnings, date, update, others=(), pending=None):
+def report(path, first, lines, today, extra, warnings, date, update, others=(), pending=None, phases=None):
     """Mostra o avanço, grava (update) e confere, do mesmo jeito para um plano e para o projeto. Devolve o código de saída.
 
     path = o PROGRESS.md; first = título da primeira coluna do Avanço total; lines = as linhas dele, como no
-    ProgressFile.fill(); today = {coluna: valor} da linha do dia; extra = (título, {nome: texto}) do que mais mostrar;
-    others = linhas de "Outros indicadores"; pending = a lista de pendências, gravada junto."""
+    ProgressFile.fill(); today = {coluna: valor} da linha do dia; extra = (título, {nome: texto}) do que mais mostrar. Só do
+    plano: others = linhas de "Outros indicadores"; pending = a lista de pendências, gravada junto; phases = {fase: célula} da
+    linha do "Avanço por fase"."""
     columns = [first, *lines[0][2]]
     total = {**dict.fromkeys(columns[1:], ""), **total_cells({s: today[s] for s in SITUATIONS})}
     table = [columns, *([plain(cell), *values.values()] for _pattern, cell, values in lines), ["Total", *total.values()]]
@@ -511,18 +548,27 @@ def report(path, first, lines, today, extra, warnings, date, update, others=(), 
         if others:
             file.fill("Outros indicadores", others)
         file.day(date, row)
+        if phases:
+            file.phases(date, phases)
         header, days = daily_table(file.save())  # com algum problema, para aqui, antes de gravar a lista
         if pending:
             pending.save()
     else:
         print(f"LINHA DO DIA SUGERIDA (tabela 'Avanço por dia' do {path.name})")
     print(f"  | {' | '.join(row)} |")
+    if phases:
+        print(f"  Por fase: {', '.join(f'{phase} {cell}' for phase, cell in phases.items())}")
 
     print(f"\nCONFERÊNCIA COM O {path.name}")
     written, counted, diverged = dict(zip(header, days.get(date, ()))), [c for c in header if c in today], []
     if written:
         diverged = [f"em {c}: {path.name} {written.get(c) or '—'} × contagem {day_text(c, today[c])}" for c in counted
                     if (pair if isinstance(today[c], tuple) else number)(written.get(c)) != today[c]]
+        if phases:
+            names, saved = daily_table(path.read_text(encoding="utf-8"), "Dia")
+            saved = dict(zip(names or (), saved.get(date, ())))
+            diverged += [f"no 'Avanço por fase', em {phase}: {saved.get(phase) or '—'} × contagem {cell}"
+                         for phase, cell in phases.items() if saved.get(phase) != cell]
         if pending and pending.changed and not update:
             diverged.append(f"no {pending.path.name}: {', '.join(f'P{n:02d}' for n in pending.changed)}. Para atualizar a lista, "
                             "rode com --update.")
@@ -560,7 +606,7 @@ def count_plan(docs, plan, date, update):
              "Revisões": reviews(docs, plan, date)}
     lines = [(rf"{f}\b", phases[f], total_cells(amounts)) for f, amounts in table.items()]
     return report(plan_path(docs, plan, "-PROGRESS.md"), "Fase", lines, today, extra, list(pending.problems) if pending else [],
-                  date, update, others, pending)
+                  date, update, others, pending, {f: phase_cell(amounts) for f, amounts in table.items()})
 
 
 def project_plans(docs):
