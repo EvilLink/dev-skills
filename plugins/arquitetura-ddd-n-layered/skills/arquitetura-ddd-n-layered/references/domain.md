@@ -49,8 +49,10 @@ nada da aplicação, da infraestrutura ou da interface, commands ou DTOs.
 
 - O Domain define **só contratos de repositório**. Portas para recursos técnicos (arquivo, hash, JSON) e
   interfaces de casos de uso ficam na aplicação.
-- Um contrato genérico (ler, criar, atualizar, excluir) e **um contrato específico por entidade persistida**, que o
-  estende **mesmo vazio**. Assim, quando surgir a primeira consulta própria, os services não mudam a dependência.
+- Um contrato genérico (ler, criar, atualizar) e **um contrato específico por entidade persistida**, que o estende
+  **mesmo vazio**. Assim, quando surgir a primeira consulta própria, os services não mudam a dependência.
+- **Excluir fica fora do genérico:** só entra no contrato específico da entidade que pode ser apagada. Nas outras, a
+  operação nem existe, e ninguém precisa lembrar que é proibida.
 - Consultas que se repetem ou são complexas viram métodos do contrato específico.
 - **Hierarquias:** a raiz que alguma operação precisa carregar com todos os filhos ganha um contrato que acrescenta
   a leitura da árvore. É pesada: só para a operação que precisa da árvore inteira.
@@ -69,3 +71,5 @@ orquestração de caso de uso (buscar, validar, salvar) é service da aplicaçã
 - [ ] Exceção base do contexto e só as exceções detectáveis com os dados da entidade, uma por arquivo.
 - [ ] Contrato específico de repositório para cada entidade persistida (vazio, se não houver consultas próprias).
 - [ ] Nenhuma dependência de banco, interface, aplicação ou infraestrutura.
+- [ ] Code smells ([code-smells.md](code-smells.md)): nada criado sem uso, enum no lugar do booleano que escolhe um
+      caminho, nenhuma regra repetida.

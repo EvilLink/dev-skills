@@ -34,3 +34,4 @@ senha, logging e o container de injeção de dependência.
 - [ ] Registro na injeção de dependência.
 - [ ] Migration, **depois da confirmação do usuário**.
 - [ ] Campos sensíveis marcados para a auditoria.
+- [ ] Code smells ([code-smells.md](code-smells.md)): repositório sem regra de negócio e gravação comum num lugar só.

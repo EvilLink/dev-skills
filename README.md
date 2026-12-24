@@ -75,6 +75,7 @@ Guia de referência pragmático e agnóstico de linguagem para estruturar sistem
 - 📦 **Organização por contextos** — Mesmo nome de contexto em todas as camadas, isolamento entre bancos/schemas por ID e suporte a contextos só de leitura (como `Reports`).
 - 🎯 **DDD pragmático explícito** — Decisões deliberadas documentadas (modelo anêmico com policies puras, repositório por entidade, mapeamento apenas entidade → DTO, ordem de escrita `policies → autorização → banco`, camadas como pastas quando apropriado) para evitar refatorações indesejadas.
 - 🖥️ **Interface desacoplada (MVP / API / CLI)** — Views passivas, controllers sem dependência da biblioteca de UI, escopo por operação, tratamento global de erros e autorização reforçada no service.
+- 🩺 **Proteção contra code smells** — Dez regras com o sinal e o conserto em cada camada, e a lista "Não conserte", com o que parece smell e é decisão da arquitetura, para a IA não desfazer o padrão ao refatorar.
 - ✅ **Checklists acionáveis** — Checklists prontos para novo contexto no Domain, novo contexto na Aplicação, nova entidade persistida e nova tela, além de padrões de nomes.
 
 ### 3. `regras-de-tdd` — Regras de TDD do projeto
@@ -157,10 +158,11 @@ dev-skills/
 │   │           ├── SKILL.md                           # Visão geral, camadas/dependências, contextos e índice
 │   │           └── references/
 │   │               ├── domain.md                      # Entidades, enums, policies, exceções, repositórios e checklist
-│   │               ├── application.md                 # Commands, DTOs, mapeamento, services, managers, portas e checklist
+│   │               ├── application.md                 # Commands, DTOs, filtros, mapeamento, services, managers, portas e checklist
 │   │               ├── infrastructure.md              # Mapeamento, repositórios, auditoria, DI, logging e checklist
 │   │               ├── interface.md                   # MVP, view, controller, escopo, navegação, API/CLI e checklist
 │   │               ├── shared.md                      # Utilitários puros e teste rápido
+│   │               ├── code-smells.md                 # Code smells: sinal, conserto por camada e o que não consertar
 │   │               ├── pragmatic-ddd.md               # Decisões deliberadas (DDD pragmático) e racional
 │   │               └── naming.md                      # Padrões de nomes das peças
 │   └── regras-de-tdd/                                 # Plugin 3 — Regras de TDD do projeto (v1.0.0)
@@ -346,7 +348,7 @@ meu-projeto/
 |---|---|---|
 | Manifesto do marketplace (`.claude-plugin/marketplace.json`) | `evillink` (3 plugins) | ✅ Concluído |
 | Plugin `regras-de-projeto` (governança, 16 regras, modelos e scripts de contagem e de planilha) | `4.0.0` (`23/12/2026, rev. 3`) | ✅ Concluído |
-| Plugin `arquitetura-ddd-n-layered` (camadas, DDD pragmático, nomes e checklists) | `1.0.0` (`18/12/2026, rev. 1`) | ✅ Concluído |
+| Plugin `arquitetura-ddd-n-layered` (camadas, DDD pragmático, code smells, nomes e checklists) | `1.0.0` (`18/12/2026, rev. 1`) | ✅ Concluído |
 | Plugin `regras-de-tdd` (investigação, catálogo de regras e modelo do `TESTING.md`) | `1.0.0` (`19/12/2026, rev. 1`) | ✅ Concluído |
 
 ---

@@ -11,7 +11,7 @@ Uma tela = três peças com o mesmo nome base: `I<Tela>View` (contrato), `<Tela>
 view na biblioteca de interface. Controllers e contratos ficam **fora** da pasta da plataforma (ex.: `GUI/Windows`):
 uma interface para outro sistema operacional só implementa as views.
 
-**Pode usar:** interfaces dos services e managers, commands e DTOs; do Domain, só enums e exceções.
+**Pode usar:** interfaces dos services e managers, commands, DTOs e filtros; do Domain, só enums e exceções.
 **Não pode usar:** entidades, policies e repositórios; a infraestrutura (exceto o ponto de entrada, que monta o
 container); o container dentro de telas e controllers (*service locator*); acesso direto a arquivo; regra de negócio
 (a tela só confere o que não existe no domínio, como "senha" e "confirmar senha" iguais).
@@ -43,3 +43,5 @@ command, chama a aplicação e converte a exceção do contexto na resposta.
 - [ ] Ações assíncronas com o indicador de ocupado ligado e desligado.
 - [ ] Outras telas abertas pelo navegador, pelo contrato.
 - [ ] Permissões no controller e, de novo, no service.
+- [ ] Code smells ([code-smells.md](code-smells.md)): a mesma escolha por tipo num lugar só, controller com um assunto só,
+      nada repetido entre telas.

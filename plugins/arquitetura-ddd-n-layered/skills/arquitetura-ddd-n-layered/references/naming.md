@@ -9,6 +9,6 @@ costume, sufixos usuais).
 | Policy / compartilhada | `<Entidade>Policy` / `<Conceito>Policy`, com `IsValid<Campo>` | `AccountPolicy.IsValidUsername`, `EmailPolicy` |
 | Exceção base / específica | `<Contexto>Exception` / `<Problema>Exception` | `LoginException`, `WrongCredentialsException` |
 | Contrato de repositório / implementação | `I<Entidade>Repository` / `<Entidade>Repository` | `IAccountRepository` |
-| Command / DTO | `<Ação><Entidade>Command` / `<Entidade>DTO` | `CreateAccountCommand`, `AccountDTO` |
-| Service / manager | `<Entidade>Service` / `<Nome>Manager` | `AccountService`, `LoginManager` |
+| Command / DTO / filtro | `<Ação><Entidade>Command` / `<Entidade>DTO` / `<Entidade>Filter` | `CreateAccountCommand`, `AccountDTO`, `AccountFilter` |
+| Service / manager | `<Entidade>Service`, ou `<Entidade><Assunto>Service` quando dividido / `<Nome>Manager` | `AccountService`, `ArmarioMovementService`, `LoginManager` |
 | Tela | `I<Tela>View`, `<Tela>Controller` e a view da plataforma | `ILoginView`, `LoginController` |

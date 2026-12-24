@@ -20,6 +20,8 @@ badges do `README.md`, e registre as decisões tomadas em [references/pragmatic-
   nomes, pastas e ferramentas da linguagem escolhida.
 - **Precedência:** depois de adaptado ao projeto, vale o `ARCHITECTURE.md` dele. Regra de negócio, inclusive quem pode
   fazer o quê, não entra na arquitetura: fica no `BUSINESS-RULES.md` (quando o projeto usa esse documento).
+- **Code smells:** as regras de [references/code-smells.md](references/code-smells.md) valem direto daqui e não são
+  copiadas. No `ARCHITECTURE.md` do projeto entra só a linha de cada checklist, citando esta skill no lugar do link.
 - **Quando não usar:** para outro tipo de projeto (script, biblioteca pequena, site estático), não force: proponha a
   estrutura que couber.
 - **Independência e integração opcional:** esta skill funciona sozinha em qualquer projeto ou em conjunto com a skill
@@ -77,9 +79,10 @@ toca.
 | Assunto | Arquivo | Leia quando |
 |---|---|---|
 | Domain (entidades, enums, policies, exceções, contratos de repositório, domain services e checklist) | [references/domain.md](references/domain.md) | Ao modelar ou revisar a camada `Domain` |
-| Aplicação / `AppLayer` (commands, DTOs, mapeamento, services, managers, portas, autorização, exceções e checklist) | [references/application.md](references/application.md) | Ao criar ou revisar casos de uso na camada de aplicação |
+| Aplicação / `AppLayer` (commands, DTOs, filtros, mapeamento, services, managers, portas, autorização, exceções e checklist) | [references/application.md](references/application.md) | Ao criar ou revisar casos de uso na camada de aplicação |
 | Infraestrutura (exceções técnicas, mapeamento, repositórios, auditoria, conexão, migrations, DI, logging e checklist) | [references/infrastructure.md](references/infrastructure.md) | Ao implementar persistência, portas técnicas, DI ou logging |
 | Interface com o usuário (MVP, view, controller, escopo, navegação, mensagens, tratamento global, API/CLI e checklist) | [references/interface.md](references/interface.md) | Ao criar ou revisar telas, controllers, endpoints ou comandos CLI |
 | Shared (utilitários puros e teste rápido) | [references/shared.md](references/shared.md) | Antes de colocar algo na camada `Shared` |
+| Code smells (dez regras com o sinal e o conserto em cada camada, e a lista "Não conserte") | [references/code-smells.md](references/code-smells.md) | Ao escrever ou revisar código e antes de propor uma refatoração |
 | Decisões deliberadas (DDD pragmático) e racional | [references/pragmatic-ddd.md](references/pragmatic-ddd.md) | Ao propor a arquitetura num projeto novo ou antes de propor alterar um ponto do padrão |
 | Padrões de nomes | [references/naming.md](references/naming.md) | Ao nomear entidades, policies, exceções, repositórios, commands, DTOs, services, managers ou telas |

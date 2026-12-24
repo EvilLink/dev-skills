@@ -8,12 +8,14 @@ devolve entidades para a interface.**
 ([pragmatic-ddd.md](pragmatic-ddd.md)), biblioteca de interface, acesso direto a arquivo ou criptografia (usa portas),
 classes concretas de outros contextos ou da infraestrutura.
 
-## Commands e DTOs
+## Commands, DTOs e filtros
 
 - **Command** (`<Ação><Entidade>Command`): a intenção de uma ação, só dados. No update, o ID e os campos alteráveis
   como `New<Campo>` opcionais (vazio = não alterar). Command não é retorno.
 - **DTO** (`<Entidade>DTO`): o que a interface recebe. **Nunca** tem senha, hash, token ou dado sensível. Pode conter
   DTOs relacionados, sem ciclos (o "filho" não traz a coleção do "pai" se a tela não precisa).
+- **Filtro** (`<Entidade>Filter`): os critérios de uma lista, só dados e todos opcionais. Vazio = não filtra, e os
+  preenchidos valem juntos.
 
 ## Mapeamento
 
@@ -40,6 +42,9 @@ Implementam os casos de uso. **Sem estado**, com tempo de vida de uma operação
 
 - **Campos únicos:** índice único no banco **e** checagem no passo 3. O índice garante; a checagem dá a mensagem.
 - **Escrita devolve o DTO** do que foi gravado, para quem chamou não precisar de outra consulta.
+- **Um método por lista, com filtro opcional:** sem filtro, vêm todos. Não crie um método para cada campo nem um
+  `GetAll`: cada critério novo seria mais um método, e eles não se combinam. Se a tabela é grande demais para carregar
+  inteira, o filtro é obrigatório, e a busca sem nenhum critério é recusada.
 - Consulta que devolve valor simples (uma lista de números, por exemplo) devolve o tipo simples, sem DTO.
 - Operações de entrada e saída (banco, arquivo, rede) assíncronas, quando a linguagem oferece; nunca bloqueie
   esperando uma operação assíncrona.
@@ -49,9 +54,9 @@ Implementam os casos de uso. **Sem estado**, com tempo de vida de uma operação
 | Tipo de método | Padrão | Não encontrado |
 |---|---|---|
 | Escrita | `Create`, `Update` (recebem o command) → DTO; `Delete` → nada | exceção específica |
-| Um item | `Get<Entidade>By<Campo>` → DTO | `<Entidade>NotFoundException` |
-| Lista | `Get<Entidades>By<Campo>` → lista de DTOs | lista vazia |
-| Todos | `GetAll<Entidades>` → lista de DTOs | lista vazia |
+| Um item, por campo único | `Get<Entidade>By<Campo>` → DTO | `<Entidade>NotFoundException` |
+| Lista | `Get<Entidades>(<Entidade>Filter)` → lista de DTOs | lista vazia |
+| Filhos de um item | `Get<Entidades>By<Pai>` → lista de DTOs | lista vazia |
 
 ## Managers
 
@@ -87,7 +92,7 @@ cada um pode) é regra de negócio: fica no `BUSINESS-RULES.md` do projeto, e o 
 
 ## Checklist: novo contexto na aplicação
 
-- [ ] Commands (update com `New<Campo>` opcionais) e DTOs sem dados sensíveis.
+- [ ] Commands (update com `New<Campo>` opcionais), DTOs sem dados sensíveis e listas com filtro, sem um método por campo.
 - [ ] Mapeamento entidade → DTO (e projeção para listas), sem DTO → entidade.
 - [ ] Interface pública do service e implementação interna.
 - [ ] Escrita na ordem: policies → autorização → banco → entidade → gravar.
@@ -95,5 +100,7 @@ cada um pode) é regra de negócio: fica no `BUSINESS-RULES.md` do projeto, e o 
 - [ ] Exceções de caso de uso herdando da base do Domain, uma por arquivo.
 - [ ] Nada de banco, interface, arquivo ou criptografia direto.
 - [ ] Registro na injeção de dependência (services por operação, managers como instância única).
+- [ ] Code smells ([code-smells.md](code-smells.md)): nada repetido entre services, método longo cortado pelos passos,
+      service com um assunto só, nenhuma consulta dentro de laço, `Get` que só lê.
 - [ ] Quando o projeto tem suíte de testes: testes unitários para as policies (funções puras) e para os casos de uso
       (services com dublês de repositório e portas).
