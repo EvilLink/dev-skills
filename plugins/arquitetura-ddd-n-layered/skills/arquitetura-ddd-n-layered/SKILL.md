@@ -1,6 +1,6 @@
 ---
 name: "arquitetura-ddd-n-layered"
-description: Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem para sistemas com regras de negócio e persistência (camadas Domain, AppLayer, Infrastructure, Interface/MVP e Shared; contextos, regras de dependência, decisões deliberadas, convenções de nomes e checklists de revisão). Use ao propor, estruturar, evoluir, documentar (ARCHITECTURE.md) ou revisar sistemas em DDD + N-Layered.
+description: Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem para sistemas com regras de negócio e persistência (camadas Domain, AppLayer, Infrastructure, Interface/MVP e Shared; contextos, regras de dependência, decisões deliberadas, code smells, convenções de nomes e checklists de revisão). Use ao propor, estruturar, evoluir, documentar (ARCHITECTURE.md), refatorar ou revisar sistemas em DDD + N-Layered.
 ---
 
 # Arquitetura de referência: DDD + N-Layered
@@ -9,7 +9,7 @@ A arquitetura que o usuário usa em sistemas com regras de negócio e persistên
 Vem do Sistema Exemplo e serve para qualquer linguagem. Os nomes e as ferramentas se adaptam à linguagem; as
 responsabilidades e as regras de dependência, não.
 
-**Versão do padrão: 18/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 24/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/pragmatic-ddd.md](references/pragmatic-ddd.md).
 

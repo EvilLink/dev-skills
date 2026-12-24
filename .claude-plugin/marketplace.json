@@ -12,7 +12,7 @@
     {
       "name": "arquitetura-ddd-n-layered",
       "source": "./plugins/arquitetura-ddd-n-layered",
-      "description": "Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem (Domain, AppLayer, Infrastructure, Interface/MVP, Shared e checklists)."
+      "description": "Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem (Domain, AppLayer, Infrastructure, Interface/MVP, Shared, code smells e checklists)."
     },
     {
       "name": "regras-de-tdd",
