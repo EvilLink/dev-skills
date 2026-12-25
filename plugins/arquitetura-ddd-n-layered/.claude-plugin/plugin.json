@@ -1,5 +1,5 @@
 {
   "name": "arquitetura-ddd-n-layered",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Arquitetura de referência DDD pragmático + N-Layered agnóstica de linguagem para sistemas com regras de negócio e persistência (camadas Domain, AppLayer, Infrastructure, Interface/MVP e Shared; contextos, regras de dependência, decisões deliberadas, code smells, convenções de nomes e checklists de revisão). Use ao projetar, estruturar, documentar (ARCHITECTURE.md), refatorar ou revisar código em arquitetura DDD + N-Layered."
 }

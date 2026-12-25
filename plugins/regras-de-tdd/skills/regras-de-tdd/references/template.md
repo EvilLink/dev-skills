@@ -131,6 +131,7 @@ usa, **sem mexer no resto**:
 Este projeto usa TDD. Antes de criar ou alterar comportamento, leia [TESTING.md](<caminho>/TESTING.md).
 Escreva o teste primeiro, rode e veja falhar pelo motivo esperado; só então implemente. Não enfraqueça, apague nem
 ignore teste que falha sem o "ok" do usuário.
+Para criar ou mudar as regras de teste, carregue antes o skill `regras-de-tdd`; sem ele, avise o usuário.
 ```
 
 Se o rigor combinado for menor (TDD só em parte do sistema), diga no trecho em que parte ele vale.

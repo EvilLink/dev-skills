@@ -12,7 +12,7 @@ qualquer pessoa ou agente de IA segue **mesmo sem este skill instalado**.
 O skill não fixa linguagem, framework nem arquitetura. Ele fixa o método (o ciclo do TDD) e o modo de descobrir o
 resto: o que é da stack sai do repositório ou de uma decisão do usuário.
 
-**Versão do padrão: 19/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 25/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rationale.md](references/rationale.md).
 
