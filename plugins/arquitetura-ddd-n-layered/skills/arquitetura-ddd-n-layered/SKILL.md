@@ -9,7 +9,7 @@ A arquitetura que o usuário usa em sistemas com regras de negócio e persistên
 Vem do Sistema Exemplo e serve para qualquer linguagem. Os nomes e as ferramentas se adaptam à linguagem; as
 responsabilidades e as regras de dependência, não.
 
-**Versão do padrão: 24/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 25/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/pragmatic-ddd.md](references/pragmatic-ddd.md).
 
@@ -81,7 +81,7 @@ toca.
 | Domain (entidades, enums, policies, exceções, contratos de repositório, domain services e checklist) | [references/domain.md](references/domain.md) | Ao modelar ou revisar a camada `Domain` |
 | Aplicação / `AppLayer` (commands, DTOs, filtros, mapeamento, services, managers, portas, autorização, exceções e checklist) | [references/application.md](references/application.md) | Ao criar ou revisar casos de uso na camada de aplicação |
 | Infraestrutura (exceções técnicas, mapeamento, repositórios, auditoria, conexão, migrations, DI, logging e checklist) | [references/infrastructure.md](references/infrastructure.md) | Ao implementar persistência, portas técnicas, DI ou logging |
-| Interface com o usuário (MVP, view, controller, escopo, navegação, mensagens, tratamento global, API/CLI e checklist) | [references/interface.md](references/interface.md) | Ao criar ou revisar telas, controllers, endpoints ou comandos CLI |
+| Interface com o usuário (MVP, view, controller, escopo, navegação, mensagens, layout, tratamento global, API/CLI e checklist) | [references/interface.md](references/interface.md) | Ao criar ou revisar telas, controllers, endpoints ou comandos CLI |
 | Shared (utilitários puros e teste rápido) | [references/shared.md](references/shared.md) | Antes de colocar algo na camada `Shared` |
 | Code smells (dez regras com o sinal e o conserto em cada camada, e a lista "Não conserte") | [references/code-smells.md](references/code-smells.md) | Ao escrever ou revisar código e antes de propor uma refatoração |
 | Decisões deliberadas (DDD pragmático) e racional | [references/pragmatic-ddd.md](references/pragmatic-ddd.md) | Ao propor a arquitetura num projeto novo ou antes de propor alterar um ponto do padrão |
