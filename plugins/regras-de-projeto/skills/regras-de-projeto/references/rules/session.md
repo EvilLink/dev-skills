@@ -44,6 +44,15 @@
    não houver mais `Pendente` no plano, os próximos são os `Adiado`.
 
 **Ao encerrar** (quando o usuário encerra a sessão, aceita a sua sugestão de encerrar no fim de um lote ou se despede:
-"por hoje é isso", "até amanhã", "vamos parar por aqui"; na dúvida, pergunte se é o fim da sessão): registre a sessão
-no LOG de cada plano trabalhado e, se houve trabalho fora dos planos, no `<DOCS>LOG.md`, pelo que diz "No fim da
-sessão" em [record.md](record.md).
+"por hoje é isso", "até amanhã", "vamos parar por aqui"; na dúvida, pergunte se é o fim da sessão), nesta ordem:
+
+1. **Registre a sessão** no LOG de cada plano trabalhado, no `<DOCS>LOG.md`, se houve trabalho fora dos planos, e no
+   `<DOCS>PROGRESS.md`, pelo que diz "No fim da sessão" em [record.md](record.md). Vem antes da pergunta do passo 2 para
+   nada se perder se o usuário sair sem responder.
+2. **Pergunte se o usuário quer atualizar as planilhas que existem** (a de cada plano trabalhado e a do projeto), numa
+   pergunta só, dizendo quais são, se a sessão mudou o avanço e ele ainda não pediu nem recusou isso depois do último
+   lote. Mande a pergunta e espere a resposta: a sugestão de commit vem depois dela. Com o "sim", atualize-as
+   ([spreadsheet.md](spreadsheet.md), "Atualizar") e acerte a entrada do LOG que você acabou de gravar. Sem planilha, não
+   pergunte nem ofereça criar: siga para o passo 3 na mesma mensagem.
+3. **Sugira o commit** do que ficou pendente, inclusive destes registros e das planilhas atualizadas, e pergunte quem faz
+   ([commits.md](commits.md)).

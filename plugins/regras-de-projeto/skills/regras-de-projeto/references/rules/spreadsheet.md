@@ -7,9 +7,11 @@ direto deste skill: não é copiado para o projeto.
 ## Regras da planilha
 
 - **Nada na planilha sem o usuário pedir.** A IA a **oferece uma vez**, porque o usuário pode não saber que ela
-  existe: a do plano, ao criar o plano; a do projeto inteiro, na montagem do primeiro. Aceitar a oferta vale como
-  pedido. Depois disso, a IA não a cria, não a atualiza e não volta a oferecer. Um pedido vale para aquela vez. Como
-  os dias que faltam entram todos juntos, nada se perde entre um pedido e outro.
+  existe: a do plano, ao criar o plano; a do projeto inteiro, na montagem do primeiro. Depois disso, não volta a oferecer
+  a que não existe. A que existe, ela **pergunta no fim da sessão** se o usuário quer atualizar ([session.md](session.md),
+  "Ao encerrar", passo 2), e não no registro de cada lote. Aceitar a oferta ou responder "sim" à pergunta vale como
+  pedido; sem resposta, a planilha fica como está. Um pedido vale para aquela vez. Como os dias que faltam entram todos
+  juntos, nada se perde entre um pedido e outro.
 - **A IA só mexe nela pelo `progress_spreadsheet.py`**, que muda as células dos números e deixa o resto como está. Nunca por
   outra biblioteca ou por um script próprio, que podem perder gráficos e formatação.
 - **O usuário faz nela o que quiser:** formatar, criar colunas, gráficos e abas, ou digitar os números à mão.
@@ -54,7 +56,7 @@ padrão do Python.
 
 ## Atualizar
 
-Só quando o usuário pedir.
+Só quando o usuário pedir ou responder "sim" à pergunta do fim da sessão.
 
 1. Peça ao usuário que feche a planilha, se ela estiver aberta no Excel, e rode
    `progress_spreadsheet.py --plan <PLAN> --update` (ou `--all --update`). O script confere a contagem com o último dia do

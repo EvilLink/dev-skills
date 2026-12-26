@@ -9,7 +9,7 @@ O padrão que o usuário segue em todos os repositórios, em qualquer linguagem 
 este skill resume o que lá funcionou, para repetir em qualquer projeto.
 O padrão não fixa tecnologia: as convenções da linguagem e da stack de cada projeto ficam no `CONVENTIONS.md` dele.
 
-**Versão do padrão: 26/12/2026, revisão 1.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
+**Versão do padrão: 26/12/2026, revisão 2.** Ao mudar este skill, atualize a versão aqui (numa data nova, a revisão
 volta a 1; no mesmo dia, a revisão sobe), sincronize a versão SemVer no `.claude-plugin/plugin.json` deste plugin e os
 badges do `README.md`, e registre as decisões tomadas em [references/rules/rationale.md](references/rules/rationale.md). Cada
 projeto registra, no pré-requisito do `AGENTS.md`, a versão mínima do skill que ele exige; ela sobe quando o projeto é
@@ -168,7 +168,7 @@ projeto.
 |---|---|---|
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--read` | Conta o avanço do plano ou do projeto inteiro e confere. Nunca grava | Para saber o avanço ou conferir |
 | `count_progress.py --plan <PLAN>` ou `--all`, com `--update` | Conta, grava os números no `<PLAN>-PROGRESS.md` ou no `<DOCS>PROGRESS.md` e confere. No `--plan`, passa também as pendências resolvidas para a tabela delas | No registro de cada lote (`--plan`) e no fim da sessão (`--all`) |
-| `progress_spreadsheet.py --plan <PLAN>` ou `--all`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano ou a do projeto inteiro | **Só quando o usuário pedir** |
+| `progress_spreadsheet.py --plan <PLAN>` ou `--all`, com `--create` ou `--update` | Cria ou atualiza a planilha do plano ou a do projeto inteiro | **Só quando o usuário pedir** ou, a que já existe, responder "sim" à pergunta do fim da sessão |
 
 Regras: [references/rules/counting.md](references/rules/counting.md) e
 [references/rules/spreadsheet.md](references/rules/spreadsheet.md).

@@ -78,8 +78,9 @@ Quando o usuário encerra a sessão ou se despede ([session.md](session.md)):
   criado ou encerrado, [plans.md](plans.md)): rode o `count_progress.py --all --update`, que grava o Avanço total e a
   linha do dia ([counting.md](counting.md), "Projeto inteiro") e tem de terminar com "Confere", sem avisos. Projeto
   ainda sem plano não tem esse arquivo.
-- Sugira o commit do que ficou pendente, inclusive destes registros, e pergunte quem faz ([commits.md](commits.md); a
-  branch deles está em "Branches").
+- **Depois destes registros**, siga os passos 2 e 3 de "Ao encerrar" ([session.md](session.md)): a pergunta das
+  planilhas e, por último, a sugestão do commit (a branch destes registros está em "Branches", de
+  [commits.md](commits.md)).
 
 ## Como escrever uma entrada
 
