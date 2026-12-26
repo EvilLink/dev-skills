@@ -20,8 +20,9 @@
   implementação".
 - **Dúvida no próprio diff:** ao recusar uma alteração, o usuário pode fazer uma pergunta. Responda à dúvida antes de
   reenviar a alteração.
-- **Fim de um lote:** termine o lote, com o registro, a sugestão de commit e a pergunta de quem faz
-  ([commits.md](commits.md)), e espere. Não adiante a proposta do próximo lote: quem diz quando seguir é o usuário.
+- **Fim de um lote:** termine o lote, com o registro, a sugestão de commit, a pergunta de quem faz
+  ([commits.md](commits.md)) e a avaliação da sessão ([item-flow.md](item-flow.md), passo 8), e espere. Não adiante a
+  proposta do próximo lote: quem diz quando seguir é o usuário.
 - **Decisões deliberadas** do `<ARCHITECTURE>` (o que se afasta do padrão de propósito): avise quando a proposta
   esbarrar nelas, sem "corrigi-las".
 - **Ponto em aberto** do `<PLAN>-PENDING.md` ou do `<DOCS>PENDING.md` não se resolve por conta própria:

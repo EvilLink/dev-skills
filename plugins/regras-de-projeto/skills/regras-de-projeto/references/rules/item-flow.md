@@ -28,8 +28,17 @@ cada item.
    testado), os desvios do padrão que você viu e não corrigiu e os riscos que restam.
 7. **Sugerir a mensagem do commit do lote e perguntar quem faz** (a IA ou o usuário), como em
    [commits.md](commits.md). Os comandos e o caminho de branch, push e PR, só se o usuário pedir.
+8. **Avaliar se vale seguir na mesma sessão**, na mesma mensagem do passo 7, se ainda houver lote a fazer. Olhe o
+   próximo lote só pela divisão aprovada, sem abrir os arquivos dele:
+   - **Continuar**, quando ele usa os arquivos ou as decisões desta conversa, que uma sessão nova teria de reler, ou
+     quando a conversa ainda está curta. Não diga nada a mais e espere.
+   - **Encerrar**, quando pouco da conversa serve para ele e ela já está longa (vários lotes feitos, ou já resumida pela
+     ferramenta): cada mensagem nova leva a conversa inteira junto. Sugira em uma ou duas linhas, com o motivo.
 
-**Onde parar:** no fim do lote, depois do passo 7. Antes dele, só num imprevisto ou numa confirmação ("Como alterar
+   Quem decide é o usuário: nunca encerre por conta própria. Se ele aceitar, siga "Ao encerrar", de
+   [session.md](session.md), para o "Ao retomar" ficar gravado antes da sessão nova.
+
+**Onde parar:** no fim do lote, depois do passo 8. Antes dele, só num imprevisto ou numa confirmação ("Como alterar
 arquivos" e "Peça confirmação antes de", abaixo, que não mudam com o lote); respondida, o lote segue.
 
 Trabalho fora dos planos segue o mesmo caminho, sem status nem lotes, e é registrado no registro geral

@@ -43,6 +43,7 @@
    pendentes da fase ainda não têm divisão aprovada, proponha-a antes (passo 0 do [item-flow.md](item-flow.md)). Quando
    não houver mais `Pendente` no plano, os próximos são os `Adiado`.
 
-**Ao encerrar** (quando o usuário encerra a sessão ou se despede: "por hoje é isso", "até amanhã", "vamos parar
-por aqui"; na dúvida, pergunte se é o fim da sessão): registre a sessão no LOG de cada plano trabalhado e, se houve
-trabalho fora dos planos, no `<DOCS>LOG.md`, pelo que diz "No fim da sessão" em [record.md](record.md).
+**Ao encerrar** (quando o usuário encerra a sessão, aceita a sua sugestão de encerrar no fim de um lote ou se despede:
+"por hoje é isso", "até amanhã", "vamos parar por aqui"; na dúvida, pergunte se é o fim da sessão): registre a sessão
+no LOG de cada plano trabalhado e, se houve trabalho fora dos planos, no `<DOCS>LOG.md`, pelo que diz "No fim da
+sessão" em [record.md](record.md).
